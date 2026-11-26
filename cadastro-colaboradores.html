@@ -10,6 +10,7 @@
 <link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/mop-shell.css?v=20261116-cadastro">
 <link rel="stylesheet" href="css/cadastro-colaboradores.css?v=20261116-ui1">
+<style>.cvx-field [aria-invalid="true"]{border-color:#e05a5a!important;outline:1px solid #e05a5a}.cvx-field-error{display:block;color:#d94848;font-size:.85rem;font-weight:600}.cvx-field-error[hidden]{display:none}</style>
 </head>
 <body>
 <div class="mop-shell" id="cadastroShell" hidden>
@@ -69,7 +70,6 @@
             <p class="cvx-hint">Nenhuma opção é obrigatória para realizar o cadastro.</p>
           </fieldset>
           <div class="cvx-form-footer">
-            <button type="button" class="cvx-btn cvx-btn--outline" id="validar">Conferir preenchimento</button>
             <button type="submit" class="cvx-btn cvx-btn--primary" id="solicitar" disabled>Solicitar cadastro</button>
           </div>
           <p class="cvx-banner cvx-banner--warning" id="avisoBloqueio">O envio só será habilitado após a instalação do robô e a liberação da fila segura.</p>
@@ -126,7 +126,7 @@
           <li><b>Login no DNA</b><span>Autenticação segura na conta operacional.</span></li>
           <li><b>Cadastro na loja</b><span>Loja, perfil, subperfil e SSO são conferidos; Funções Consig permanecem inalteradas.</span></li>
           <li><b>Validação de CPF</b><span>Solicitação somente após cadastro confirmado.</span></li>
-          <li><b>Acompanhamento</b><span>Consulta a cada minuto, por até 10 minutos.</span></li>
+          <li><b>Acompanhamento</b><span>Consultas periódicas, conforme o prazo de monitoramento do robô.</span></li>
           <li><b>Resultado final</b><span>Validado, não validado ou revisão necessária.</span></li>
         </ol>
       </article>
@@ -147,5 +147,5 @@
 <p id="cadastroDenied" class="cvx-denied" hidden>Acesso administrativo não autorizado. <a href="index.html">Voltar ao CREDVIX HUB</a></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script><script src="js/mop-shell.js?v=20261117-hub1"></script>
-<script src="js/cadastro-colaboradores.js?v=20261117-rls-catalogo-v5"></script>
+<script src="js/cadastro-colaboradores.js?v=20261126-validacao-v6"></script>
 </body></html>

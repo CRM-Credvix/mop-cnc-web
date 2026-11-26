@@ -123,10 +123,6 @@
     if (!cadastroAtivo || !user || enviando) return;
     if(!conferir()) return;
     const cpf=form.elements.namedItem('cpf').value.replace(/\D/g,'');
-    if(!validarCPF(cpf)){
-      $('formFeedback').textContent='CPF inválido. Nenhum pedido foi enviado.';
-      return;
-    }
     const dados={
       idempotencia,
       nome:form.elements.namedItem('nome').value.trim(),
@@ -142,10 +138,20 @@
     $('formFeedback').textContent='Enviando pedido à API segura…';
     try {
       const {data,error}=await client.functions.invoke('cadastro-dna-criar',{body:dados});
-      if(error || !data?.id)throw new Error('RESPOSTA_NAO_CONFIRMADA');
+      if(error) {
+        const mensagem=await mensagemRecusa(error);
+        if(mensagem) {
+          $('formFeedback').textContent=mensagem;
+          await carregarConfig();
+          await carregarPedidos();
+          return;
+        }
+        throw new Error('RESPOSTA_NAO_CONFIRMADA');
+      }
+      if(!data?.id)throw new Error('RESPOSTA_NAO_CONFIRMADA');
       $('formFeedback').textContent='Pedido '+String(data.id).slice(0,8)+
         ' registrado. Acompanhe a fila; isso ainda não confirma cadastro no DNA.';
-      form.reset();idempotencia=crypto.randomUUID();validarLojaDigitada();
+      form.reset();idempotencia=crypto.randomUUID();limparErrosCampos();validarLojaDigitada();
       await carregarConfig();
       await carregarPedidos();
       aba('acompanhamento');
@@ -186,21 +192,97 @@
     $('resumoSubperfil').textContent = PERFIS[perfil] || '—';
   }
   function limparFeedback() { $('formFeedback').textContent=''; }
-  function conferir() {
-    const perfil = form.elements.namedItem('perfil').value;
-    const loja = form.elements.namedItem('loja').value;
-    const nome = form.elements.namedItem('nome').value.trim();
-    const cpf = form.elements.namedItem('cpf').value.replace(/\D/g,'');
-    const tel = form.elements.namedItem('telefone').value.replace(/\D/g,'');
-    const data = form.elements.namedItem('nascimento').value;
-    const email = form.elements.namedItem('email').value;
-    const valido = nome.split(/\s+/).length >= 2 && cpf.length === 11 &&
-      tel.length >= 10 && tel.length <= 13 && Boolean(data) &&
-      /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) && !!perfil && !!loja;
-    $('formFeedback').textContent = valido
-      ? 'Campos preenchidos. Nenhum dado foi transmitido pela conferência; use Solicitar cadastro para enviar o piloto autorizado.'
-      : 'Confira nome completo, CPF, nascimento, e-mail, telefone, loja e perfil. Nenhum dado foi transmitido.';
-    return valido;
+  const camposValidacao=['nome','cpf','nascimento','email','telefone','lojaBusca','perfil'];
+  function erroCampo(nome) {
+    const campo=form.elements.namedItem(nome);
+    const v=campo.value.trim();
+    if(nome==='nome') {
+      const n=v.replace(/\s+/g,' ');
+      return n.length>=5 && n.length<=140 && n.includes(' ') ? '' : 'Informe o nome completo (nome e sobrenome).';
+    }
+    if(nome==='cpf') return validarCPF(v.replace(/\D/g,'')) ? '' : 'Informe um CPF válido com 11 dígitos.';
+    if(nome==='nascimento') {
+      const d=new Date(v+'T12:00:00Z');
+      return /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(d.getTime()) && d.toISOString().slice(0,10)===v && d<=new Date() ? '' : 'Informe uma data de nascimento válida, não futura.';
+    }
+    if(nome==='email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length<=254 ? '' : 'Informe um e-mail válido.';
+    if(nome==='telefone') return /^\d{10,11}$/.test(v.replace(/\D/g,'')) ? '' : 'Informe o DDD e o telefone com 10 ou 11 dígitos.';
+    if(nome==='lojaBusca') return form.elements.namedItem('loja').value && catalogoLojas.some(l=>l.codigo===form.elements.namedItem('loja').value) ? '' : 'Selecione uma loja válida do catálogo.';
+    if(nome==='perfil') return Object.hasOwn(PERFIS,v) ? '' : 'Selecione o perfil.';
+    return '';
+  }
+  function marcarCampo(nome,mensagem) {
+    const campo=form.elements.namedItem(nome);
+    const id='erro-cadastro-'+nome;
+    let aviso=$(id);
+    if(!aviso){
+      aviso=document.createElement('span');
+      aviso.id=id;aviso.className='cvx-field-error';
+      aviso.hidden=true;
+      campo.closest('label').append(aviso);
+      const descritos=(campo.getAttribute('aria-describedby')||'').split(/\s+/).filter(Boolean);
+      campo.setAttribute('aria-describedby',[...new Set([...descritos,id])].join(' '));
+    }
+    aviso.textContent=mensagem;aviso.hidden=!mensagem;
+    if(mensagem)campo.setAttribute('aria-invalid','true');
+    else campo.removeAttribute('aria-invalid');
+  }
+  function limparErrosCampos(){
+    for(const nome of camposValidacao)marcarCampo(nome,'');
+  }
+  function conferir(){
+    validarLojaDigitada();
+    const invalidos=[];
+    for(const nome of camposValidacao){
+      const erro=erroCampo(nome);
+      marcarCampo(nome,erro);
+      if(erro)invalidos.push(nome);
+    }
+    if(invalidos.length){
+      $('formFeedback').textContent='Corrija os campos destacados. Nenhum pedido foi enviado.';
+      form.elements.namedItem(invalidos[0]).focus();
+      return false;
+    }
+    return true;
+  }
+  const mensagensRecusa=Object.freeze({
+    CPF_JA_SOLICITADO:'Este CPF já possui uma solicitação registrada. Consulte o acompanhamento; não será criado outro pedido.',
+    IDEMPOTENCIA_CONFLITANTE:'Os dados divergem da solicitação anterior. Consulte o acompanhamento antes de iniciar outra solicitação.',
+    PILOTO_JA_CONSUMIDO:'O piloto já possui um pedido. Consulte o acompanhamento.',
+    PILOTO_DESABILITADO:'O piloto não está disponível para esta conta.',
+    PILOTO_REQUER_FILA_VAZIA:'Existem pedidos em andamento. Aguarde a conclusão da fila.',
+    CONFLITO_REGISTRO:'Conflito de registro. Consulte o acompanhamento ou solicite revisão administrativa.',
+    '23505':'Conflito de registro. Consulte o acompanhamento ou solicite revisão administrativa.',
+    LOJA_INVALIDA:'A loja informada não está ativa ou autorizada. Selecione outra loja.',
+    LOJAS_INVALIDAS:'Selecione uma loja válida.',
+    COLABORADOR_INVALIDO:'Confira o nome completo e o CPF.',
+    DATA_INVALIDA:'Confira a data de nascimento.',
+    EMAIL_INVALIDO:'Confira o e-mail.',
+    TELEFONE_INVALIDO:'Confira o telefone com DDD.',
+    PERFIL_OU_SUBPERFIL_INVALIDO:'Confira o perfil escolhido.',
+    IDEMPOTENCIA_INVALIDA:'Identificador da solicitação inválido. Consulte o acompanhamento antes de recarregar a página.',
+    PARAMETROS_INVALIDOS:'Os dados foram recusados. Confira os campos.',
+    DADOS_INVALIDOS:'Os dados foram recusados. Confira os campos.',
+    ENTRADA_INVALIDA:'Os dados foram recusados. Confira os campos.',
+    '22023':'Os dados foram recusados. Confira os campos.',
+    '42501':'A solicitação não está autorizada. Confira as permissões e a disponibilidade do piloto.',
+    ACESSO_ADMIN_NEGADO:'Sua conta não está autorizada a enviar esta solicitação.',
+    SESSAO_INVALIDA:'Sua sessão expirou. Entre novamente antes de solicitar.',
+    AUTENTICACAO_OBRIGATORIA:'Entre novamente antes de solicitar.',
+    ORIGEM_NAO_PERMITIDA:'Endereço do site não autorizado. Contate o administrador.',
+    REQUISICAO_GRANDE:'Os dados excedem o limite permitido.'
+  });
+  async function mensagemRecusa(error){
+    const resposta=error?.context;
+    if(!resposta || ![400,401,403,409,413].includes(resposta.status))return '';
+    let code='';
+    try{code=(await resposta.json())?.erro||'';}catch(_){}
+    if(Object.hasOwn(mensagensRecusa,code))return mensagensRecusa[code];
+    if(resposta.status===409)return mensagensRecusa.CONFLITO_REGISTRO;
+    if(resposta.status===401)return mensagensRecusa.SESSAO_INVALIDA;
+    if(resposta.status===403)return mensagensRecusa.ACESSO_ADMIN_NEGADO;
+    if(resposta.status===413)return mensagensRecusa.REQUISICAO_GRANDE;
+    return mensagensRecusa.DADOS_INVALIDOS;
   }
   function mostrarDetalhe(item) {
     $('eventosLista').replaceChildren();
@@ -296,6 +378,7 @@
       : pesquisa ? 'Loja não confirmada. Digite o código completo ou selecione uma sugestão.'
         : 'Digite o código ou parte do nome e escolha uma loja.';
     resumo();
+    if($('lojaBusca').hasAttribute('aria-invalid'))marcarCampo('lojaBusca',erroCampo('lojaBusca'));
     return Boolean(selecionada);
   }
   let consultaLojaSeq = 0;
@@ -399,8 +482,16 @@
   });
   $('lojaBusca').addEventListener('change',verificarCodigoLoja);
   $('lojaBusca').addEventListener('blur',verificarCodigoLoja);
-  form.addEventListener('input',limparFeedback);
-  $('validar').addEventListener('click',conferir);
+  form.addEventListener('input',event=>{
+    limparFeedback();
+    const nome=event.target.name;
+    if(camposValidacao.includes(nome) && event.target.hasAttribute('aria-invalid'))marcarCampo(nome,erroCampo(nome));
+  });
+  for(const nome of camposValidacao){
+    const campo=form.elements.namedItem(nome);
+    campo.addEventListener('blur',()=>{if(campo.value.trim() || campo.hasAttribute('aria-invalid'))marcarCampo(nome,erroCampo(nome));});
+    campo.addEventListener('change',()=>{if(nome!=='lojaBusca')marcarCampo(nome,erroCampo(nome));});
+  }
   form.addEventListener('submit',event => {event.preventDefault();enviarCadastro();});
   $('testarConexao').addEventListener('click',testarConexao);
   $('atualizar').addEventListener('click',atualizarConexao);
