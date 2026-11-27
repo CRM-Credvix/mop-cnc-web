@@ -1,4 +1,4 @@
-/* Cadastro DNA — solicitacao cifrada pelo servidor; piloto unico com controle de permissao. */
+/* Cadastro DNA — solicitacao cifrada pelo servidor; fila supervisionada com controle de permissao. */
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
@@ -32,24 +32,31 @@
   }
   async function carregarConfig() {
     let piloto = false;
-    let pilotoOcupado = false;
     try {
       const [producao,teste] = await Promise.all([
         client.from('dna_cadastro_config').select('ativo').eq('chave','cadastro_ativo').single(),
         client.from('dna_cadastro_piloto').select('habilitado,pedido_id,utilizado').eq('chave','piloto').maybeSingle()
       ]);
-      piloto = !teste.error && teste.data?.habilitado === true
-        && !teste.data?.pedido_id && teste.data?.utilizado !== true;
-      pilotoOcupado = !teste.error && teste.data?.habilitado === true && !piloto;
+      piloto = !teste.error && teste.data?.habilitado === true && !producao.error && producao.data?.ativo === false;
       cadastroAtivo = (!producao.error && producao.data?.ativo === true) || piloto;
-    } catch (_) {cadastroAtivo=false;}
+    } catch (_) {cadastroAtivo=false;piloto=false;}
     $('solicitar').disabled=enviando||!cadastroAtivo;
-    $('cadastroEstado').textContent=piloto ? '● Piloto disponível'
-      : cadastroAtivo ? '● Solicitações habilitadas' : pilotoOcupado ? '● Piloto em andamento' : '● Em homologação';
+    $('cadastroEstado').textContent=piloto ? '● Fila supervisionada disponível'
+      : cadastroAtivo ? '● Solicitações habilitadas' : '● Em homologação';
     $('avisoBloqueio').textContent=piloto
-      ? 'PILOTO SUPERVISIONADO: um pedido por vez. Após a conclusão, uma nova solicitação será liberada automaticamente. Use apenas colaborador autorizado.'
+      ? 'FILA SUPERVISIONADA: envie vários pedidos, um formulário por colaborador. O robô RC20 processa os pedidos em ordem, um por vez. Use apenas colaboradores autorizados.'
       : cadastroAtivo ? 'A solicitação será registrada na fila segura. O resultado depende do robô Windows.'
-      : pilotoOcupado ? 'Há um piloto em andamento. Uma nova solicitação será liberada automaticamente após a conclusão.' : 'O envio permanece bloqueado. A produção não foi habilitada e o piloto não está disponível.';
+      : 'O envio permanece bloqueado. A produção não foi habilitada e o piloto não está disponível.';
+  }
+  async function atualizarMetricasCadastro(){
+    const grupos=[['metricPendentes',['na_fila']],['metricExecucao',['processando','aguardando_validacao']],
+      ['metricValidados',['ativo']],['metricRevisao',['revisao','erro']]];
+    await Promise.all(grupos.map(async ([id,estados])=>{
+      try{
+        const {count,error}=await client.from('dna_cadastro_solicitacoes').select('id',{count:'exact',head:true}).in('status',estados);
+        $(id).textContent=!error && Number.isInteger(count)?String(count):'—';
+      }catch(_){$(id).textContent='—';}
+    }));
   }
   async function carregarPedidos() {
     if (!user) return;
@@ -80,9 +87,9 @@
         tr.append(td);corpo.append(tr);
       }
       $('filaCadastroInfo').textContent=pedidos.length+
-        ' solicitações encontradas. A exibição não comprova execução no DNA.';
+        ' pedidos recentes exibidos (até 50). Os indicadores acima contabilizam todos os pedidos autorizados.';
     }catch(_){$('filaCadastroInfo').textContent='Fila indisponível ou sem permissão para este usuário.';}
-    finally{$('atualizarCadastros').disabled=false;}
+    finally{$('atualizarCadastros').disabled=false;await atualizarMetricasCadastro();}
   }
   async function mostrarEventos(pedidoId) {
     const lista=$('eventosLista');
@@ -252,7 +259,7 @@
     IDEMPOTENCIA_CONFLITANTE:'Os dados divergem da solicitação anterior. Consulte o acompanhamento antes de iniciar outra solicitação.',
     PILOTO_JA_CONSUMIDO:'O piloto já possui um pedido. Consulte o acompanhamento.',
     PILOTO_DESABILITADO:'O piloto não está disponível para esta conta.',
-    PILOTO_REQUER_FILA_VAZIA:'Existem pedidos em andamento. Aguarde a conclusão da fila.',
+    PILOTO_REQUER_FILA_VAZIA:'Existe uma inconsistência na fila supervisionada. Consulte o acompanhamento antes de reenviar.',
     CONFLITO_REGISTRO:'Conflito de registro. Consulte o acompanhamento ou solicite revisão administrativa.',
     '23505':'Conflito de registro. Consulte o acompanhamento ou solicite revisão administrativa.',
     LOJA_INVALIDA:'A loja informada não está ativa ou autorizada. Selecione outra loja.',
@@ -335,7 +342,7 @@
         td.textContent='Nenhum teste de conectividade cadastrado.';
         tr.append(td);corpo.append(tr);
       }
-      $('metricPendentes').textContent = String(testes.filter(t => t.status==='pendente').length);
+
       $('filaInfo').textContent = testes.length
         ? testes.length + ' testes de conectividade listados. Nenhum cadastro DNA executado.'
         : 'Nenhum teste registrado. O cadastro automático ainda não está habilitado.';
