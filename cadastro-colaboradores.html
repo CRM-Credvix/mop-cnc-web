@@ -95,12 +95,12 @@
   </section>
 
   <section data-view="acompanhamento" hidden aria-label="Acompanhamento do Cadastro DNA">
-    <div class="cvx-section-title"><div><h2>Acompanhamento do Cadastro DNA</h2><p>Acompanhe os pedidos reais de homologação e os testes de conectividade em seções separadas.</p></div><span class="cvx-live">○ Integração operacional pendente</span></div>
+    <div class="cvx-section-title"><div><h2>Acompanhamento do Cadastro DNA</h2><p>Acompanhe os pedidos reais de homologação e os testes de conectividade em seções separadas.</p></div><span class="cvx-live">○ Fila supervisionada</span></div>
     <div class="cvx-metrics">
-      <div class="cvx-metric"><span>◷ Pendentes</span><strong id="metricPendentes">—</strong><small>Fila de cadastros não ativada</small></div>
-      <div class="cvx-metric"><span>↻ Em execução</span><strong>—</strong><small>Robô não conectado</small></div>
-      <div class="cvx-metric"><span>✓ Validados</span><strong>—</strong><small>Sem integração com o DNA</small></div>
-      <div class="cvx-metric"><span>! Revisão</span><strong>—</strong><small>Sem dados operacionais</small></div>
+      <div class="cvx-metric"><span>◷ Pendentes</span><strong id="metricPendentes">—</strong><small>Aguardando o robô</small></div>
+      <div class="cvx-metric"><span>↻ Em execução</span><strong id="metricExecucao">—</strong><small>Cadastro ou validação</small></div>
+      <div class="cvx-metric"><span>✓ Validados</span><strong id="metricValidados">—</strong><small>CPF válido e usuário ativo</small></div>
+      <div class="cvx-metric"><span>! Revisão</span><strong id="metricRevisao">—</strong><small>Recusas e revisões</small></div>
     </div>
     <article class="cvx-card cvx-panel" style="margin-bottom:18px">
       <div class="cvx-panel-header"><div><h3>Pedidos de cadastro DNA</h3><p>Status de solicitações reais. Nenhum CPF completo é exibido.</p></div><button class="cvx-btn cvx-btn--outline" type="button" id="atualizarCadastros">Atualizar pedidos</button></div>
@@ -108,7 +108,7 @@
       <div class="cvx-table-scroll"><table><thead><tr><th>Pedido</th><th>CPF final</th><th>Loja</th><th>Perfil</th><th>Etapa</th><th>Status</th><th>Atualizado</th><th>Ação</th></tr></thead><tbody id="filaCadastroRows"></tbody></table></div>
     </article>
     <article class="cvx-card cvx-panel">
-      <div class="cvx-panel-header"><div><h3>Fila de solicitações</h3><p>Esta tabela mostra somente testes de conectividade, sem dados pessoais.</p></div><div class="cvx-actions"><button type="button" class="cvx-btn cvx-btn--outline" id="testarConexao" disabled>Enviar teste de conexão</button><button type="button" class="cvx-btn cvx-btn--outline" id="atualizar" disabled>Atualizar</button></div></div>
+      <div class="cvx-panel-header"><div><h3>Testes de conexão</h3><p>Esta tabela mostra somente testes de conectividade, sem dados pessoais.</p></div><div class="cvx-actions"><button type="button" class="cvx-btn cvx-btn--outline" id="testarConexao" disabled>Enviar teste de conexão</button><button type="button" class="cvx-btn cvx-btn--outline" id="atualizar" disabled>Atualizar</button></div></div>
       <p class="cvx-info" id="filaInfo" role="status">Aguardando autenticação…</p>
       <div class="cvx-table-scroll"><table><thead><tr><th>ID do teste</th><th>Tipo</th><th>Etapa</th><th>Status</th><th>Atualizado</th><th>Ação</th></tr></thead><tbody id="filaRows"></tbody></table></div>
       <p class="cvx-footnote">Atualização automática a cada 15 segundos enquanto esta página estiver visível.</p>
@@ -147,5 +147,5 @@
 <p id="cadastroDenied" class="cvx-denied" hidden>Acesso administrativo não autorizado. <a href="index.html">Voltar ao CREDVIX HUB</a></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script><script src="js/mop-shell.js?v=20261117-hub1"></script>
-<script src="js/cadastro-colaboradores.js?v=20261127-piloto-reutilizavel-v7"></script>
+<script src="js/cadastro-colaboradores.js?v=20261127-fila-rc20-v8"></script>
 </body></html>
