@@ -32,6 +32,7 @@
   }
   async function carregarConfig() {
     let piloto = false;
+    let pilotoOcupado = false;
     try {
       const [producao,teste] = await Promise.all([
         client.from('dna_cadastro_config').select('ativo').eq('chave','cadastro_ativo').single(),
@@ -39,15 +40,16 @@
       ]);
       piloto = !teste.error && teste.data?.habilitado === true
         && !teste.data?.pedido_id && teste.data?.utilizado !== true;
+      pilotoOcupado = !teste.error && teste.data?.habilitado === true && !piloto;
       cadastroAtivo = (!producao.error && producao.data?.ativo === true) || piloto;
     } catch (_) {cadastroAtivo=false;}
-    $('solicitar').disabled=!cadastroAtivo;
-    $('cadastroEstado').textContent=piloto ? '● Piloto único autorizado'
-      : cadastroAtivo ? '● Solicitações habilitadas' : '● Em homologação';
+    $('solicitar').disabled=enviando||!cadastroAtivo;
+    $('cadastroEstado').textContent=piloto ? '● Piloto disponível'
+      : cadastroAtivo ? '● Solicitações habilitadas' : pilotoOcupado ? '● Piloto em andamento' : '● Em homologação';
     $('avisoBloqueio').textContent=piloto
-      ? 'PILOTO SUPERVISIONADO: somente um pedido poderá ser enviado. A gravação no DNA poderá ocorrer ao executar o piloto no Windows. Use apenas colaborador autorizado.'
+      ? 'PILOTO SUPERVISIONADO: um pedido por vez. Após a conclusão, uma nova solicitação será liberada automaticamente. Use apenas colaborador autorizado.'
       : cadastroAtivo ? 'A solicitação será registrada na fila segura. O resultado depende do robô Windows.'
-      : 'O envio permanece bloqueado. A produção não foi habilitada e o piloto não está disponível.';
+      : pilotoOcupado ? 'Há um piloto em andamento. Uma nova solicitação será liberada automaticamente após a conclusão.' : 'O envio permanece bloqueado. A produção não foi habilitada e o piloto não está disponível.';
   }
   async function carregarPedidos() {
     if (!user) return;
@@ -463,7 +465,7 @@
       await carregarPedidos();
       await atualizarConexao();
       atualizacao = window.setInterval(() => {
-        if (user && !document.hidden) {atualizarConexao();carregarPedidos();}
+        if (user && !document.hidden) {atualizarConexao();carregarPedidos();if(!enviando)carregarConfig();}
       },15000);
     } catch (_) {
       $('cadastroDenied').hidden=false;
