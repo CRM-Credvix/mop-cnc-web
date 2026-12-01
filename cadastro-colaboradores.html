@@ -11,6 +11,7 @@
 <link rel="stylesheet" href="css/mop-shell.css?v=20261116-cadastro">
 <link rel="stylesheet" href="css/cadastro-colaboradores.css?v=20261116-ui1">
 <style>.cvx-field [aria-invalid="true"]{border-color:#e05a5a!important;outline:1px solid #e05a5a}.cvx-field-error{display:block;color:#d94848;font-size:.85rem;font-weight:600}.cvx-field-error[hidden]{display:none}</style>
+<style>.cvx-cancelar-pedido{margin-inline-start:8px;min-width:34px;min-height:32px;border:1px solid #b95757;border-radius:6px;background:transparent!important;color:#f0a4a4!important;font-size:20px;line-height:1;cursor:pointer}.cvx-cancelar-pedido:hover{background:#782c2c!important;color:#fff!important}.cvx-cancelar-pedido:focus-visible{outline:2px solid #f0a4a4;outline-offset:2px}.cvx-cancelar-pedido:disabled{opacity:.5;cursor:not-allowed}</style>
 </head>
 <body>
 <div class="mop-shell" id="cadastroShell" hidden>
@@ -105,7 +106,10 @@
     <article class="cvx-card cvx-panel" style="margin-bottom:18px">
       <div class="cvx-panel-header"><div><h3>Pedidos de cadastro DNA</h3><p>Status de solicitações reais. Nenhum CPF completo é exibido.</p></div><button class="cvx-btn cvx-btn--outline" type="button" id="atualizarCadastros">Atualizar pedidos</button></div>
       <p class="cvx-info" id="filaCadastroInfo" role="status">Verificando disponibilidade da fila…</p>
+      <p class="cvx-info" id="cancelamentoFeedback" role="status" aria-live="polite"></p>
+      <p class="cvx-hint">Use × para cancelar pedidos ainda na fila. Pedidos reservados pelo robô não podem ser interrompidos por aqui.</p>
       <div class="cvx-table-scroll"><table><thead><tr><th>Pedido</th><th>CPF final</th><th>Loja</th><th>Perfil</th><th>Etapa</th><th>Status</th><th>Atualizado</th><th>Ação</th></tr></thead><tbody id="filaCadastroRows"></tbody></table></div>
+      <div class="cvx-actions" aria-label="Paginação dos pedidos"><button class="cvx-btn cvx-btn--outline" type="button" id="pedidosAnterior" disabled>Anterior</button><span id="pedidosPagina" aria-live="polite">Página 1</span><button class="cvx-btn cvx-btn--outline" type="button" id="pedidosProximo" disabled>Próxima</button></div>
     </article>
     <article class="cvx-card cvx-panel">
       <div class="cvx-panel-header"><div><h3>Testes de conexão</h3><p>Esta tabela mostra somente testes de conectividade, sem dados pessoais.</p></div><div class="cvx-actions"><button type="button" class="cvx-btn cvx-btn--outline" id="testarConexao" disabled>Enviar teste de conexão</button><button type="button" class="cvx-btn cvx-btn--outline" id="atualizar" disabled>Atualizar</button></div></div>
@@ -147,5 +151,5 @@
 <p id="cadastroDenied" class="cvx-denied" hidden>Acesso administrativo não autorizado. <a href="index.html">Voltar ao CREDVIX HUB</a></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script><script src="js/mop-shell.js?v=20261117-hub1"></script>
-<script src="js/cadastro-colaboradores.js?v=20261127-fila-rc20-v8"></script>
+<script src="js/cadastro-colaboradores.js?v=20261201-fila-livre-cancelamento-v9"></script>
 </body></html>
