@@ -15,11 +15,14 @@
   let enviando = false;
   let idempotencia = crypto.randomUUID();
   let pedidos = [];
+  let paginaPedidos=0, totalPedidos=0, carregandoPedidos=false;
+  const TAM_PAGINA=50;
+  const cancelandoPedidos=new Set();
   let catalogoLojas = [];
   const ESTADOS = Object.freeze({
     na_fila:'Na fila',processando:'Em execução',
     aguardando_validacao:'Validando CPF',ativo:'Validado',
-    erro:'Erro',revisao:'Revisão necessária'
+    erro:'Erro',revisao:'Revisão necessária',cancelado:'Cancelado'
   });
   function validarCPF(cpf) {
     if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
@@ -41,10 +44,10 @@
       cadastroAtivo = (!producao.error && producao.data?.ativo === true) || piloto;
     } catch (_) {cadastroAtivo=false;piloto=false;}
     $('solicitar').disabled=enviando||!cadastroAtivo;
-    $('cadastroEstado').textContent=piloto ? '● Fila supervisionada disponível'
+    $('cadastroEstado').textContent=piloto ? '● Fila aberta'
       : cadastroAtivo ? '● Solicitações habilitadas' : '● Em homologação';
     $('avisoBloqueio').textContent=piloto
-      ? 'FILA SUPERVISIONADA: envie vários pedidos, um formulário por colaborador. O robô RC20 processa os pedidos em ordem, um por vez. Use apenas colaboradores autorizados.'
+      ? 'Fila aberta: envie quantos pedidos precisar, sem esperar os anteriores. O robô processa um por vez. Cancele pedidos ainda na fila pelo X no Acompanhamento.'
       : cadastroAtivo ? 'A solicitação será registrada na fila segura. O resultado depende do robô Windows.'
       : 'O envio permanece bloqueado. A produção não foi habilitada e o piloto não está disponível.';
   }
@@ -54,20 +57,54 @@
     await Promise.all(grupos.map(async ([id,estados])=>{
       try{
         const {count,error}=await client.from('dna_cadastro_solicitacoes').select('id',{count:'exact',head:true}).in('status',estados);
-        $(id).textContent=!error && Number.isInteger(count)?String(count):'—';
-      }catch(_){$(id).textContent='—';}
+        if($(id))$(id).textContent=!error && Number.isInteger(count)?String(count):'—';
+      }catch(_){if($(id))$(id).textContent='—';}
     }));
   }
+  function atualizarPaginacao(){
+    const anterior=$('pedidosAnterior'),proximo=$('pedidosProximo'),pagina=$('pedidosPagina');
+    if(anterior)anterior.disabled=carregandoPedidos||paginaPedidos===0;
+    if(proximo)proximo.disabled=carregandoPedidos||(paginaPedidos+1)*TAM_PAGINA>=totalPedidos;
+    if(pagina)pagina.textContent='Página '+(paginaPedidos+1)+' de '+Math.max(1,Math.ceil(totalPedidos/TAM_PAGINA));
+  }
+  async function cancelarPedido(pedido,botao){
+    if(!user||pedido.status!=='na_fila'||cancelandoPedidos.has(pedido.id))return;
+    if(!window.confirm('Cancelar o pedido '+String(pedido.id).slice(0,8)+'? O histórico será preservado.'))return;
+    cancelandoPedidos.add(pedido.id);botao.disabled=true;
+    const feedback=$('cancelamentoFeedback');
+    if(feedback)feedback.textContent='Cancelando pedido…';
+    try{
+      const {data,error}=await client.functions.invoke('cadastro-dna-cancelar',{body:{id:pedido.id}});
+      if(error){
+        let codigo='';
+        try{codigo=(await error.context?.json())?.erro||'';}catch(_){}
+        if(codigo==='PEDIDO_NAO_CANCELAVEL'){
+          if(feedback)feedback.textContent='O pedido já foi reservado ou concluído. Não é possível interromper uma gravação no DNA.';
+        }else{
+          if(feedback)feedback.textContent='Não foi possível confirmar o cancelamento. Atualize o acompanhamento antes de tentar novamente.';
+        }
+      }else if(data?.status==='cancelado'){
+        if(feedback)feedback.textContent='Pedido '+String(pedido.id).slice(0,8)+' cancelado. O histórico foi mantido.';
+      }else if(feedback)feedback.textContent='Cancelamento não confirmado. Atualize o acompanhamento.';
+    }catch(_){
+      if(feedback)feedback.textContent='Cancelamento não confirmado. Atualize o acompanhamento.';
+    }finally{
+      cancelandoPedidos.delete(pedido.id);botao.disabled=false;
+      await carregarPedidos();await carregarConfig();
+    }
+  }
   async function carregarPedidos() {
-    if (!user) return;
+    if (!user||carregandoPedidos) return;
+    carregandoPedidos=true;
     const corpo=$('filaCadastroRows');
-    $('atualizarCadastros').disabled=true;
+    $('atualizarCadastros').disabled=true;atualizarPaginacao();
     try {
-      const {data,error}=await client.from('dna_cadastro_solicitacoes')
-        .select('id,cpf_final4,lojas,perfil,subperfil,status,etapa,motivo_publico,atualizado_em')
-        .order('criado_em',{ascending:false}).limit(50);
+      const inicio=paginaPedidos*TAM_PAGINA;
+      const {data,error,count}=await client.from('dna_cadastro_solicitacoes')
+        .select('id,cpf_final4,lojas,perfil,subperfil,status,etapa,motivo_publico,atualizado_em',{count:'exact'})
+        .order('criado_em',{ascending:false}).order('id',{ascending:false}).range(inicio,inicio+TAM_PAGINA-1);
       if(error)throw new Error('fila_inacessivel');
-      pedidos=data||[];
+      pedidos=data||[];totalPedidos=count??pedidos.length;
       corpo.replaceChildren();
       for(const pedido of pedidos){
         const tr=document.createElement('tr');
@@ -79,17 +116,26 @@
         const td=document.createElement('td'),botao=document.createElement('button');
         botao.type='button';botao.textContent='Detalhes';
         botao.addEventListener('click',()=>mostrarPedido(pedido));
-        td.append(botao);tr.append(td);corpo.append(tr);
+        td.append(botao);
+        if(pedido.status==='na_fila'){
+          const cancelar=document.createElement('button');
+          cancelar.type='button';cancelar.textContent='×';cancelar.className='cvx-cancelar-pedido';
+          cancelar.title='Cancelar pedido ainda na fila';
+          cancelar.setAttribute('aria-label','Cancelar pedido '+String(pedido.id).slice(0,8));
+          cancelar.disabled=cancelandoPedidos.has(pedido.id);
+          cancelar.addEventListener('click',()=>cancelarPedido(pedido,cancelar));
+          td.append(cancelar);
+        }
+        tr.append(td);corpo.append(tr);
       }
       if(!pedidos.length){
         const tr=document.createElement('tr'),td=document.createElement('td');
-        td.colSpan=8;td.textContent='Nenhuma solicitação de cadastro registrada.';
+        td.colSpan=8;td.textContent='Nenhuma solicitação nesta página.';
         tr.append(td);corpo.append(tr);
       }
-      $('filaCadastroInfo').textContent=pedidos.length+
-        ' pedidos recentes exibidos (até 50). Os indicadores acima contabilizam todos os pedidos autorizados.';
+      $('filaCadastroInfo').textContent=totalPedidos+' solicitações registradas. '+pedidos.length+' nesta página.';
     }catch(_){$('filaCadastroInfo').textContent='Fila indisponível ou sem permissão para este usuário.';}
-    finally{$('atualizarCadastros').disabled=false;await atualizarMetricasCadastro();}
+    finally{carregandoPedidos=false;$('atualizarCadastros').disabled=false;atualizarPaginacao();await atualizarMetricasCadastro();}
   }
   async function mostrarEventos(pedidoId) {
     const lista=$('eventosLista');
@@ -160,7 +206,7 @@
       if(!data?.id)throw new Error('RESPOSTA_NAO_CONFIRMADA');
       $('formFeedback').textContent='Pedido '+String(data.id).slice(0,8)+
         ' registrado. Acompanhe a fila; isso ainda não confirma cadastro no DNA.';
-      form.reset();idempotencia=crypto.randomUUID();limparErrosCampos();validarLojaDigitada();
+      form.reset();idempotencia=crypto.randomUUID();paginaPedidos=0;limparErrosCampos();validarLojaDigitada();
       await carregarConfig();
       await carregarPedidos();
       aba('acompanhamento');
@@ -505,6 +551,8 @@
   $('testarConexao').addEventListener('click',testarConexao);
   $('atualizar').addEventListener('click',atualizarConexao);
   $('atualizarCadastros').addEventListener('click',carregarPedidos);
+  $('pedidosAnterior')?.addEventListener('click',()=>{if(!carregandoPedidos&&paginaPedidos>0){paginaPedidos--;carregarPedidos();}});
+  $('pedidosProximo')?.addEventListener('click',()=>{if(!carregandoPedidos&&(paginaPedidos+1)*TAM_PAGINA<totalPedidos){paginaPedidos++;carregarPedidos();}});
   window.addEventListener('hashchange',()=>aba(location.hash.slice(1),false));
   window.addEventListener('pagehide',()=>{if(atualizacao)clearInterval(atualizacao);});
   resumo();
