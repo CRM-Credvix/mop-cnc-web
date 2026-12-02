@@ -123,8 +123,8 @@
           const td=document.createElement('td');td.textContent=String(val||'—');tr.append(td);
         }
         const td=document.createElement('td'),botao=document.createElement('button');
-        botao.type='button';botao.textContent='Detalhes';
-        botao.addEventListener('click',()=>mostrarPedido(pedido));
+        botao.type='button';botao.textContent='Visualizar pedido';botao.className='cvx-btn cvx-btn--outline';
+        botao.addEventListener('click',()=>mostrarPedido(pedido,botao));
         td.append(botao);
         if(!somenteLeitura&&pedido.status==='na_fila'){
           const cancelar=document.createElement('button');
@@ -172,8 +172,34 @@
       $('eventosInfo').textContent='Não foi possível acessar os eventos desta solicitação.';
     }
   }
-  function mostrarPedido(pedido){
-    mostrarEventos(pedido.id);
+  function formatarCPF(value){
+    const v=String(value||'').replace(/\D/g,'');
+    return v.length===11?v.replace(/(\d{3})(\d{3})(\d{3})(\d{2})/,'$1.$2.$3-$4'):String(value||'—');
+  }
+  function formatarTelefone(value){
+    const v=String(value||'').replace(/\D/g,'');
+    if(v.length===11)return v.replace(/(\d{2})(\d{5})(\d{4})/,'($1) $2-$3');
+    if(v.length===10)return v.replace(/(\d{2})(\d{4})(\d{4})/,'($1) $2-$3');
+    return String(value||'—');
+  }
+  function formatarNascimento(value){
+    const v=String(value||'');
+    const m=/^(\d{4})-(\d{2})-(\d{2})$/.exec(v);
+    return m?m[3]+'/'+m[2]+'/'+m[1]:(v||'—');
+  }
+  function limparDadosColaborador(){
+    const card=$('dadosColaboradorCard');
+    if(card)card.hidden=true;
+    for(const id of ['colaboradorNome','colaboradorCpf','colaboradorNascimento','colaboradorEmail',
+      'colaboradorTelefone','colaboradorLoja','colaboradorPerfil','colaboradorSubperfil']){
+      if($(id))$(id).textContent='—';
+    }
+    if($('dadosColaboradorInfo'))$('dadosColaboradorInfo').textContent='';
+  }
+  async function mostrarPedido(pedido,botao){
+    const textoOriginal=botao?.textContent||'Visualizar pedido';
+    if(botao){botao.disabled=true;botao.textContent='Carregando…';}
+    limparDadosColaborador();
     $('detalheId').textContent=String(pedido.id).slice(0,8);
     $('detalheEtapa').textContent=pedido.etapa||'—';
     $('detalheAtualizado').textContent=dataPt(pedido.atualizado_em);
@@ -181,7 +207,31 @@
     $('detalheStatus').textContent=ESTADOS[pedido.status]||pedido.status;
     $('detalheTexto').textContent=pedido.motivo_publico||
       'Acompanhe o pedido no DNA. Sem confirmação explícita, o status não será Validado.';
+    $('dadosColaboradorCard').hidden=false;
+    $('dadosColaboradorInfo').textContent='Carregando dados protegidos do colaborador…';
     aba('detalhe');
+    try{
+      const {data,error}=await client.functions.invoke('cadastro-dna-detalhe',{body:{id:pedido.id}});
+      if(error||!data?.colaborador)throw new Error('DETALHE_INDISPONIVEL');
+      const c=data.colaborador;
+      $('colaboradorNome').textContent=String(c.nome||'—');
+      $('colaboradorCpf').textContent=formatarCPF(c.cpf);
+      $('colaboradorNascimento').textContent=formatarNascimento(c.nascimento);
+      $('colaboradorEmail').textContent=String(c.email||'—');
+      $('colaboradorTelefone').textContent=formatarTelefone(c.telefone);
+      $('colaboradorLoja').textContent=Array.isArray(c.lojas)&&c.lojas.length
+        ? c.lojas.map(l=>String(l.codigo||'')+(l.nome?' — '+String(l.nome):'')).join(', ')
+        : '—';
+      $('colaboradorPerfil').textContent=c.perfil==='CONSULTOR'?'Consultor':
+        c.perfil==='SUPERVISOR'?'Supervisor':String(c.perfil||'—');
+      $('colaboradorSubperfil').textContent=String(c.subperfil||'—').replaceAll('_',' ');
+      $('dadosColaboradorInfo').textContent='Dados descriptografados apenas para esta visualização. O acesso foi registrado no histórico.';
+    }catch(_){
+      $('dadosColaboradorInfo').textContent='Não foi possível carregar os dados protegidos deste pedido.';
+    }finally{
+      await mostrarEventos(pedido.id);
+      if(botao){botao.disabled=false;botao.textContent=textoOriginal;}
+    }
   }
   async function enviarCadastro() {
     if(somenteLeitura){
@@ -241,6 +291,7 @@
   function aba(nome, atualizarHash = true) {
     if (!['solicitacao','acompanhamento','detalhe'].includes(nome)) nome='solicitacao';
     if(somenteLeitura&&nome==='solicitacao') nome='acompanhamento';
+    if(nome!=='detalhe')limparDadosColaborador();
     document.querySelectorAll('[data-view]').forEach(p => p.hidden = p.dataset.view !== nome);
     document.querySelectorAll('[data-tab]').forEach(btn => {
       if (btn.dataset.tab === nome) btn.setAttribute('aria-current','page');
@@ -354,6 +405,7 @@
     return mensagensRecusa.DADOS_INVALIDOS;
   }
   function mostrarDetalhe(item) {
+    limparDadosColaborador();
     $('eventosLista').replaceChildren();
     $('eventosInfo').textContent='Este registro é somente um teste de conectividade.';
     $('detalheId').textContent = item ? String(item.id).slice(0,8) : '—';
