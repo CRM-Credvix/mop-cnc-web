@@ -104,10 +104,10 @@
       <div class="cvx-metric"><span>! Revisão</span><strong id="metricRevisao">—</strong><small>Recusas e revisões</small></div>
     </div>
     <article class="cvx-card cvx-panel" style="margin-bottom:18px">
-      <div class="cvx-panel-header"><div><h3>Pedidos de cadastro DNA</h3><p>Status de solicitações reais. Nenhum CPF completo é exibido.</p></div><button class="cvx-btn cvx-btn--outline" type="button" id="atualizarCadastros">Atualizar pedidos</button></div>
+      <div class="cvx-panel-header"><div><h3>Pedidos de cadastro DNA</h3><p>Pedidos reais. Dados completos e comprovantes ficam protegidos no acesso individual.</p></div><button class="cvx-btn cvx-btn--outline" type="button" id="atualizarCadastros">Atualizar pedidos</button></div>
       <p class="cvx-info" id="filaCadastroInfo" role="status">Verificando disponibilidade da fila…</p>
       <p class="cvx-info" id="cancelamentoFeedback" role="status" aria-live="polite"></p>
-      <p class="cvx-hint">Use × para cancelar pedidos ainda na fila. Pedidos reservados pelo robô não podem ser interrompidos por aqui.</p>
+      <p class="cvx-hint">Visualizar pedido abre os dados; ↻ repete pedidos encerrados; Comprovante abre a captura do DNA quando disponível; × cancela pedidos ainda na fila.</p>
       <div class="cvx-table-scroll"><table><thead><tr><th>Pedido</th><th>CPF final</th><th>Loja</th><th>Perfil</th><th>Etapa</th><th>Status</th><th>Atualizado</th><th>Ação</th></tr></thead><tbody id="filaCadastroRows"></tbody></table></div>
       <div class="cvx-actions" aria-label="Paginação dos pedidos"><button class="cvx-btn cvx-btn--outline" type="button" id="pedidosAnterior" disabled>Anterior</button><span id="pedidosPagina" aria-live="polite">Página 1</span><button class="cvx-btn cvx-btn--outline" type="button" id="pedidosProximo" disabled>Próxima</button></div>
     </article>
@@ -155,7 +155,7 @@
           <div class="cvx-summary-row"><span>Etapa</span><strong id="detalheEtapa">—</strong></div>
           <div class="cvx-summary-row"><span>Última atualização</span><strong id="detalheAtualizado">—</strong></div>
         </article>
-        <article class="cvx-card"><h2>⌘ &nbsp; Histórico da solicitação</h2><p id="eventosInfo" role="status">Selecione uma solicitação para consultar o histórico.</p><ol class="cvx-timeline" id="eventosLista"></ol><p class="cvx-hint">Apenas eventos técnicos autorizados; imagens serão liberadas somente após validação do armazenamento privado.</p></article>
+        <article class="cvx-card"><h2>⌘ &nbsp; Histórico da solicitação</h2><p id="eventosInfo" role="status">Selecione uma solicitação para consultar o histórico.</p><ol class="cvx-timeline" id="eventosLista"></ol><p class="cvx-hint">Eventos técnicos autorizados. Comprovantes validados podem ser visualizados no acompanhamento.</p></article>
       </div>
     </div>
     <div class="cvx-detail-actions"><button type="button" class="cvx-btn cvx-btn--outline" id="voltarFila">Voltar ao acompanhamento</button></div>
@@ -164,5 +164,18 @@
 <p id="cadastroDenied" class="cvx-denied" hidden>Acesso administrativo não autorizado. <a href="index.html">Voltar ao CREDVIX HUB</a></p>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script><script src="js/mop-shell.js?v=20261117-hub1"></script>
-<script src="js/cadastro-colaboradores.js?v=20261202-visualizar-pedido-v1"></script>
+<dialog id="comprovanteModal" aria-labelledby="comprovanteTitulo" class="cvx-comprovante-modal">
+  <div class="cvx-panel-header"><h2 id="comprovanteTitulo">Comprovante DNA</h2><button type="button" class="cvx-btn cvx-btn--outline" id="comprovanteFechar" aria-label="Fechar comprovante">×</button></div>
+  <p id="comprovanteInfo" class="cvx-info" role="status" aria-live="polite"></p>
+  <img id="comprovanteImagem" alt="Captura protegida da tela de manutenção do usuário no DNA" hidden>
+  <div class="cvx-actions"><a id="comprovanteDownload" class="cvx-btn cvx-btn--primary" hidden>Salvar PNG</a></div>
+</dialog>
+<style>
+.cvx-acao-icon{margin:2px 0 2px 6px;white-space:nowrap}
+.cvx-comprovante-modal{width:min(1200px,94vw);max-height:92vh;overflow:auto;background:#241b15;color:#f4ece6;border:1px solid #77513a;border-radius:12px;padding:20px}
+.cvx-comprovante-modal::backdrop{background:rgba(0,0,0,.72)}
+.cvx-comprovante-modal img{max-width:100%;height:auto;border:1px solid #77513a;margin-block:12px}
+.cvx-comprovante-modal [hidden]{display:none!important}
+</style>
+<script src="js/cadastro-colaboradores.js?v=20261202-comprovante-repeticao-v2"></script>
 </body></html>
