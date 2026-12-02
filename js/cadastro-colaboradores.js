@@ -20,6 +20,9 @@
   let paginaPedidos=0, totalPedidos=0, carregandoPedidos=false;
   const TAM_PAGINA=50;
   const cancelandoPedidos=new Set();
+  const repetindoPedidos=new Set();
+  const TERMINAIS=new Set(['ativo','erro','revisao','cancelado']);
+  let comprovanteUrl=null, comprovanteSeq=0;
   let catalogoLojas = [];
   const ESTADOS = Object.freeze({
     na_fila:'Na fila',processando:'Em execução',
@@ -102,6 +105,61 @@
       await carregarPedidos();await carregarConfig();
     }
   }
+  async function repetirPedido(pedido,botao){
+    if(somenteLeitura||!user||!cadastroAtivo||!TERMINAIS.has(pedido.status)||repetindoPedidos.has(pedido.id))return;
+    if(!window.confirm('Repetir este pedido com os mesmos dados? Será criada uma nova solicitação; o robô consultará o DNA antes de gravar.'))return;
+    const chave='dna-repeticao:'+user.id+':'+pedido.id;
+    let idem;
+    try{idem=sessionStorage.getItem(chave)||crypto.randomUUID();sessionStorage.setItem(chave,idem);}
+    catch(_){$('cancelamentoFeedback').textContent='Armazenamento da sessão indisponível. Nenhuma repetição foi enviada.';return;}
+    repetindoPedidos.add(pedido.id);botao.disabled=true;
+    const feedback=$('cancelamentoFeedback');
+    feedback.textContent='Repetindo solicitação…';
+    try{
+      const {data,error}=await client.functions.invoke('cadastro-dna-criar',{body:{acao:'repetir',id:pedido.id,idempotencia:idem}});
+      if(error||!data?.id){
+        const motivo=error?await mensagemRecusa(error):'';
+        feedback.textContent=motivo||'Repetição não confirmada. Tente novamente pelo mesmo botão; a tentativa será identificada pela mesma chave.';
+        return;
+      }
+      sessionStorage.removeItem(chave);
+      feedback.textContent='Novo pedido '+String(data.id).slice(0,8)+' enviado à fila. O pedido original permanece no histórico.';
+      paginaPedidos=0;
+    }catch(_){feedback.textContent='Repetição não confirmada. Use o mesmo botão para consultar ou repetir a tentativa com segurança.';}
+    finally{repetindoPedidos.delete(pedido.id);botao.disabled=false;await carregarPedidos();await carregarConfig();}
+  }
+  function limparComprovante(){
+    comprovanteSeq++;
+    if(comprovanteUrl){URL.revokeObjectURL(comprovanteUrl);comprovanteUrl=null;}
+    $('comprovanteImagem')?.removeAttribute('src');
+    $('comprovanteDownload')?.removeAttribute('href');
+    if($('comprovanteImagem'))$('comprovanteImagem').hidden=true;
+    if($('comprovanteDownload'))$('comprovanteDownload').hidden=true;
+    if($('comprovanteInfo'))$('comprovanteInfo').textContent='';
+  }
+  async function abrirComprovante(pedido){
+    if(!user||pedido.status!=='ativo')return;
+    limparComprovante();
+    const seq=comprovanteSeq,usuario=user.id;
+    const modal=$('comprovanteModal'),info=$('comprovanteInfo');
+    $('comprovanteTitulo').textContent='Comprovante DNA — pedido '+String(pedido.id).slice(0,8);
+    info.textContent='Consultando captura protegida…';
+    if(!modal.open)modal.showModal();
+    try{
+      const {data,error}=await client.functions.invoke('cadastro-dna-detalhe',{body:{acao:'comprovante',id:pedido.id}});
+      if(seq!==comprovanteSeq||!modal.open||user?.id!==usuario)return;
+      if(error)throw Error('CAPTURA_INDISPONIVEL');
+      if(data?.disponivel!==true){info.textContent='Nenhuma captura foi publicada para este pedido. Cadastros anteriores à atualização não possuem comprovante automático.';return;}
+      if(typeof data.png!=='string'||data.png.length>2700000)throw Error('PNG_INVALIDO');
+      const bytes=Uint8Array.from(atob(data.png),c=>c.charCodeAt(0));
+      if(![137,80,78,71,13,10,26,10].every((v,i)=>bytes[i]===v))throw Error('PNG_INVALIDO');
+      comprovanteUrl=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
+      $('comprovanteImagem').src=comprovanteUrl;$('comprovanteImagem').hidden=false;
+      const download=$('comprovanteDownload');download.href=comprovanteUrl;
+      download.download='comprovante-dna-'+String(pedido.id).slice(0,8)+'.png';download.hidden=false;
+      info.textContent='Captura real do DNA • '+dataPt(data.criado_em);
+    }catch(_){if(seq===comprovanteSeq)info.textContent='Não foi possível carregar o comprovante protegido.';}
+  }
   async function carregarPedidos() {
     if (!user||carregandoPedidos) return;
     carregandoPedidos=true;
@@ -126,6 +184,19 @@
         botao.type='button';botao.textContent='Visualizar pedido';botao.className='cvx-btn cvx-btn--outline';
         botao.addEventListener('click',()=>mostrarPedido(pedido,botao));
         td.append(botao);
+        if(!somenteLeitura&&TERMINAIS.has(pedido.status)){
+          const repetir=document.createElement('button');
+          repetir.type='button';repetir.textContent='↻';repetir.className='cvx-btn cvx-btn--outline cvx-acao-icon';
+          repetir.title='Repetir cadastro';repetir.setAttribute('aria-label','Repetir cadastro '+String(pedido.id).slice(0,8));
+          repetir.disabled=repetindoPedidos.has(pedido.id)||!cadastroAtivo;
+          repetir.addEventListener('click',()=>repetirPedido(pedido,repetir));td.append(repetir);
+        }
+        if(pedido.status==='ativo'){
+          const print=document.createElement('button');
+          print.type='button';print.textContent='Comprovante';print.className='cvx-btn cvx-btn--outline cvx-acao-icon';
+          print.title='Visualizar e salvar captura real do DNA';
+          print.addEventListener('click',()=>abrirComprovante(pedido));td.append(print);
+        }
         if(!somenteLeitura&&pedido.status==='na_fila'){
           const cancelar=document.createElement('button');
           cancelar.type='button';cancelar.textContent='×';cancelar.className='cvx-cancelar-pedido';
@@ -629,6 +700,9 @@
   form.addEventListener('submit',event => {event.preventDefault();enviarCadastro();});
   $('testarConexao').addEventListener('click',testarConexao);
   $('atualizar').addEventListener('click',atualizarConexao);
+  $('comprovanteFechar').addEventListener('click',()=>$('comprovanteModal').close());
+  $('comprovanteModal').addEventListener('close',limparComprovante);
+  window.addEventListener('pagehide',limparComprovante);
   $('atualizarCadastros').addEventListener('click',carregarPedidos);
   $('pedidosAnterior')?.addEventListener('click',()=>{if(!carregandoPedidos&&paginaPedidos>0){paginaPedidos--;carregarPedidos();}});
   $('pedidosProximo')?.addEventListener('click',()=>{if(!carregandoPedidos&&(paginaPedidos+1)*TAM_PAGINA<totalPedidos){paginaPedidos++;carregarPedidos();}});
