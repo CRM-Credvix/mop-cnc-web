@@ -7,7 +7,9 @@
   const FILA = 'dna_cadastro_conexao_testes';
   const PERFIS = Object.freeze({CONSULTOR:'Consultor 2',SUPERVISOR:'Supervisor 2'});
   const ALLOWED_EMAILS = new Set(['crm@credvix.com','rh@credvix.com']);
+  const RH_EMAIL = 'rh@credvix.com';
   let user = null;
+  let somenteLeitura = false;
   let carregando = false;
   let testes = [];
   let atualizacao = null;
@@ -34,6 +36,13 @@
     return true;
   }
   async function carregarConfig() {
+    if(somenteLeitura){
+      cadastroAtivo=false;
+      $('solicitar').disabled=true;
+      $('cadastroEstado').textContent='● Somente leitura';
+      $('avisoBloqueio').textContent='Esta conta possui acesso somente para acompanhamento. Novas solicitações estão desabilitadas.';
+      return;
+    }
     let piloto = false;
     try {
       const [producao,teste] = await Promise.all([
@@ -68,7 +77,7 @@
     if(pagina)pagina.textContent='Página '+(paginaPedidos+1)+' de '+Math.max(1,Math.ceil(totalPedidos/TAM_PAGINA));
   }
   async function cancelarPedido(pedido,botao){
-    if(!user||pedido.status!=='na_fila'||cancelandoPedidos.has(pedido.id))return;
+    if(somenteLeitura||!user||pedido.status!=='na_fila'||cancelandoPedidos.has(pedido.id))return;
     if(!window.confirm('Cancelar o pedido '+String(pedido.id).slice(0,8)+'? O histórico será preservado.'))return;
     cancelandoPedidos.add(pedido.id);botao.disabled=true;
     const feedback=$('cancelamentoFeedback');
@@ -117,7 +126,7 @@
         botao.type='button';botao.textContent='Detalhes';
         botao.addEventListener('click',()=>mostrarPedido(pedido));
         td.append(botao);
-        if(pedido.status==='na_fila'){
+        if(!somenteLeitura&&pedido.status==='na_fila'){
           const cancelar=document.createElement('button');
           cancelar.type='button';cancelar.textContent='×';cancelar.className='cvx-cancelar-pedido';
           cancelar.title='Cancelar pedido ainda na fila';
@@ -175,6 +184,10 @@
     aba('detalhe');
   }
   async function enviarCadastro() {
+    if(somenteLeitura){
+      $('formFeedback').textContent='Esta conta possui acesso somente para acompanhamento e não pode criar solicitações.';
+      return;
+    }
     if (!cadastroAtivo || !user || enviando) return;
     if(!conferir()) return;
     const cpf=form.elements.namedItem('cpf').value.replace(/\D/g,'');
@@ -216,7 +229,7 @@
       // Sem resposta conclusiva, NUNCA gerar nova idempotencia nem repetir automaticamente.
     }finally{
       enviando=false;
-      $('solicitar').disabled=!cadastroAtivo;
+      $('solicitar').disabled=somenteLeitura||!cadastroAtivo;
     }
   }
   const html = document.documentElement;
@@ -227,6 +240,7 @@
   }
   function aba(nome, atualizarHash = true) {
     if (!['solicitacao','acompanhamento','detalhe'].includes(nome)) nome='solicitacao';
+    if(somenteLeitura&&nome==='solicitacao') nome='acompanhamento';
     document.querySelectorAll('[data-view]').forEach(p => p.hidden = p.dataset.view !== nome);
     document.querySelectorAll('[data-tab]').forEach(btn => {
       if (btn.dataset.tab === nome) btn.setAttribute('aria-current','page');
@@ -400,6 +414,10 @@
     }
   }
   async function testarConexao() {
+    if(somenteLeitura){
+      $('filaInfo').textContent='Esta conta possui acesso somente para acompanhamento.';
+      return;
+    }
     if (!user) return;
     $('testarConexao').disabled=true;
     $('filaInfo').textContent='Enviando teste de conectividade sem dados pessoais…';
@@ -500,10 +518,19 @@
         return;
       }
       user=data.user;
+      somenteLeitura=(data.user.email||'').trim().toLowerCase()===RH_EMAIL;
       $('cadastroShell').hidden=false;
       window.MOP_SHELL?.setUser(user);
       $('atualizar').disabled=false;
-      $('testarConexao').disabled=false;
+      $('testarConexao').disabled=somenteLeitura;
+      if(somenteLeitura){
+        const tabSolicitacao=document.querySelector('[data-tab="solicitacao"]');
+        if(tabSolicitacao)tabSolicitacao.hidden=true;
+        $('testarConexao').hidden=true;
+        const dicaCancelamento=$('cancelamentoFeedback')?.nextElementSibling;
+        if(dicaCancelamento?.classList.contains('cvx-hint'))dicaCancelamento.hidden=true;
+        aba('acompanhamento',false);
+      }
       const lojas = await client.from('franquias_mop')
         .select('codigo,nome').eq('ativo',true).order('nome').limit(2000);
       if (!lojas.error && Array.isArray(lojas.data)) {
