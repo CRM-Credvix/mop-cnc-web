@@ -32,6 +32,9 @@ jobs:
         with:
           path: "."
 
+      - name: Allow artifact metadata to propagate
+        run: sleep 12
+
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
