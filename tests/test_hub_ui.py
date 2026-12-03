@@ -1,0 +1,121 @@
+"""Isolated browser smoke tests. All external requests are blocked; Supabase is simulated."""
+import functools
+import pathlib
+import threading
+from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
+from playwright.sync_api import sync_playwright, expect
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+MOCK = (ROOT / "tests" / "hub-supabase-mock.js").read_text(encoding="utf-8")
+server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(SimpleHTTPRequestHandler, directory=str(ROOT)))
+threading.Thread(target=server.serve_forever, daemon=True).start()
+BASE = f"http://127.0.0.1:{server.server_port}/"
+
+def new_page(browser, width=1440, email=None):
+    context = browser.new_context(viewport={"width":width,"height":900}, reduced_motion="reduce")
+    def handle(route):
+        url = route.request.url
+        if url.startswith(BASE):
+            route.continue_()
+        elif "cdn.jsdelivr.net/npm/@supabase/supabase-js" in url:
+            route.fulfill(status=200, content_type="application/javascript", body=MOCK)
+        elif "fonts.googleapis.com" in url:
+            route.fulfill(status=200,content_type="text/css",body="")
+        else:
+            route.abort()
+    context.route("**/*", handle)
+    if email:
+        context.add_init_script("if(!sessionStorage.getItem('qa-user'))sessionStorage.setItem('qa-user',"+repr(email)+");")
+    page = context.new_page()
+    errors=[]
+    page.on("pageerror", lambda e: errors.append(str(e)))
+    return context,page,errors
+
+def check_width(page):
+    size=page.evaluate("({scroll:document.documentElement.scrollWidth,width:innerWidth})")
+    assert size["scroll"]<=size["width"]+1, size
+
+def run():
+    with sync_playwright() as p:
+        browser=p.chromium.launch()
+        c,page,err=new_page(browser)
+        page.goto(BASE+"index.html")
+        page.locator("#loginUser").fill("operador@example.invalid")
+        page.locator("#loginPass").fill("wrong")
+        page.locator("#togglePass").click()
+        expect(page.locator("#loginPass")).to_have_attribute("type","text")
+        page.locator("#loginForm button[type=submit]").click()
+        expect(page.locator("#loginError")).to_be_visible()
+        page.locator("#loginPass").fill("synthetic-test-password")
+        page.locator("#loginForm button[type=submit]").click()
+        expect(page.locator("#metricSent")).to_have_text("9")
+        expect(page.locator("[data-hub-admin]").first).to_be_hidden()
+        page.locator('[data-mop-route="app"]').click()
+        page.locator("#franchiseSearch").fill("12345")
+        page.locator("#franchiseSearch").press("ArrowDown")
+        page.keyboard.press("Enter")
+        expect(page.locator("#franchiseCode")).to_have_value("12345")
+        page.locator("#whatsapp").fill("(27) 99999-9999")
+        page.locator("#requestForm button[type=submit]").click()
+        expect(page.locator("#requestFeedback")).to_contain_text("#99")
+        expect(page.locator(".hub-toast")).to_be_visible()
+        assert page.evaluate("QA_CALLS.filter(c=>c.method==='insert').length")==1
+        page.locator('[data-mop-route="history"]').click()
+        expect(page.locator("#historyCount")).to_contain_text("de 37")
+        page.locator("#historyNext").click()
+        expect(page.locator("#historyCount")).to_contain_text("16")
+        page.locator("#statusFilter").select_option("enviado")
+        expect(page.locator("#historyCount")).to_contain_text("de 9")
+        page.locator("#historySearch").fill("nothing")
+        expect(page.locator("#historyEmpty")).to_be_visible()
+        page.locator("#clearFilters").click()
+        page.locator("#historyFrom").fill("2026-11-30")
+        expect(page.locator("#historyCount")).to_contain_text("de 1")
+        page.locator("#clearFilters").click()
+        page.locator("#historyOrder").select_option("asc")
+        page.locator("#historyTableBody .table-action").first.click()
+        expect(page.locator("#detailId")).not_to_have_text("—")
+        page.locator("#logoutButton").click()
+        expect(page.locator("#loginForm")).to_be_visible()
+        assert not err, err
+        c.close()
+        print("PASS login, navigation, request, filters, pagination, detail and logout (mock)")
+        for width in [320,390,768,1024,1440]:
+            c,page,err=new_page(browser,width,"crm@credvix.com")
+            for path,selector in [("app.html","#metricSent"),("historico.html","#historyCount"),("cadastro-colaboradores.html","#cadastroShell"),("perfis-dna.html","#dnaShell")]:
+                page.goto(BASE+path)
+                expect(page.locator(selector)).to_be_visible()
+                if path=="app.html": expect(page.locator(selector)).to_have_text("9")
+                if path=="historico.html": expect(page.locator(selector)).to_contain_text("de 36")
+                for theme in ["light","dark","system"]:
+                    page.evaluate("(theme)=>MOPTheme.setPreference(theme)",theme)
+                    check_width(page)
+                if width<640:
+                    page.locator(".mop-nav__toggle").click()
+                    expect(page.locator(".mop-nav__panel")).to_be_visible()
+                    page.keyboard.press("Escape")
+                    expect(page.locator(".mop-nav__panel")).to_be_hidden()
+            assert not err, (width,err)
+            c.close()
+            c,page,err=new_page(browser,width)
+            for path,selector in [("index.html","#loginForm"),("primeiro-acesso.html?modo=recuperar","#firstAccessForm")]:
+                page.goto(BASE+path)
+                expect(page.locator(selector)).to_be_visible()
+                check_width(page)
+            assert not err, err
+            c.close()
+            print("PASS viewport",width)
+        c,page,err=new_page(browser,1440,"rh@credvix.com")
+        page.goto(BASE+"app.html")
+        expect(page.locator("#cadastroShell")).to_be_visible()
+        expect(page.locator('[data-tab="solicitacao"]')).to_be_hidden()
+        expect(page.locator('[data-mop-route="overview"]')).to_have_count(0)
+        assert not err,err
+        c.close()
+        browser.close()
+        print("PASS RH read-only navigation (mock)")
+
+try:
+    run()
+finally:
+    server.shutdown()
