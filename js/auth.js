@@ -11,7 +11,7 @@
     erro:'Não foi possível validar seu acesso. Tente novamente.'
   };
 
-  toggle?.addEventListener('click',()=>{pass.type=pass.type==='password'?'text':'password';});
+  toggle?.addEventListener('click',()=>{const show=pass.type==='password';pass.type=show?'text':'password';toggle.textContent=show?'Ocultar':'Mostrar';toggle.setAttribute('aria-pressed',String(show));toggle.setAttribute('aria-label',show?'Ocultar senha':'Mostrar senha');});
 
   function showError(message){error.className='field-error';error.textContent=message;error.hidden=false;}
   async function enter(){
@@ -29,7 +29,7 @@
       showError(messages['sem-loja']);
       return false;
     }
-    location.replace('app.html');
+    location.replace('app.html#visao-geral');
     return true;
   }
 
@@ -51,8 +51,11 @@
 
   form?.addEventListener('submit',async(e)=>{
     e.preventDefault();
+    if(button.disabled)return;
     error.hidden=true;
+    if(!email.validity.valid||!pass.value){showError('Informe um e-mail válido e sua senha.');(!email.validity.valid?email:pass).focus();return;}
     button.disabled=true;
+    form.setAttribute('aria-busy','true');
     button.textContent='Entrando...';
     try{
       const {error:signInError}=await window.MOP_SUPABASE.auth.signInWithPassword({
@@ -63,6 +66,7 @@
     }catch(e){showError(messages.erro);}
     finally{
       button.disabled=false;
+      form.removeAttribute('aria-busy');
       button.innerHTML='Entrar <span aria-hidden="true">→</span>';
     }
   });

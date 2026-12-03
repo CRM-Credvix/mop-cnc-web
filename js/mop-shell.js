@@ -5,12 +5,13 @@
   const MAX_AGE = 8 * 60 * 60 * 1000;
   const ADMIN_EMAIL = 'crm@credvix.com';
   const RH_EMAIL = 'rh@credvix.com';
-  const VERSION = 'v2026-11-17-hub';
+  const VERSION = 'v2026-12-03-ux1';
   const isDna = /(?:^|\/)perfis-dna\.html$/i.test(location.pathname);
   const isCadastro = /(?:^|\/)cadastro-colaboradores\.html$/i.test(location.pathname);
   const routes = ['gestao', 'acompanhamento', 'auditoria'];
   const menu = Object.freeze([
-    {id:'app',label:'Nova solicitação',icon:'⌂',href:'app.html'},
+    {id:'overview',label:'Visão geral',icon:'▦',href:'app.html#visao-geral'},
+    {id:'app',label:'Nova solicitação',icon:'⌂',href:'app.html#nova-solicitacao'},
     {id:'history',label:'Histórico de emissões',icon:'◷',href:'historico.html'},
     {id:'help',label:'Ajuda',icon:'?',href:'app.html#ajuda'},
     {id:'cadastro',label:'Cadastro de colaboradores',icon:'+',href:'cadastro-colaboradores.html',admin:true},
@@ -44,7 +45,7 @@
     }
     const path=location.pathname.toLowerCase();
     if (path.endsWith('/historico.html')||path.endsWith('/pedido.html')) return 'history';
-    return location.hash==='#ajuda'?'help':'app';
+    return location.hash==='#ajuda'?'help':location.hash==='#nova-solicitacao'?'app':'overview';
   }
 
   function menuItem(item) {
@@ -70,7 +71,7 @@
       : role==='rh'
       ? menu.filter(item=>item.id==='cadastro')
       : [];
-    const homeHref=role==='rh'?'cadastro-colaboradores.html':'app.html';
+    const homeHref=role==='rh'?'cadastro-colaboradores.html':'app.html#visao-geral';
     const product='<strong>CREDVIX HUB</strong><span>Plataforma Interna</span>';
     host.innerHTML=`
       <div class="mop-nav__backdrop" data-mop-nav-dismiss aria-hidden="true"></div>

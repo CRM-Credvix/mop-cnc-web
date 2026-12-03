@@ -23,7 +23,7 @@
   async function template(url, signal) {
     const key = url.pathname;
     if (cache.has(key)) return cache.get(key).cloneNode(true);
-    const response = await fetch(`${url.pathname}?mopView=20261023-01`, {
+    const response = await fetch(`${url.pathname}?mopView=20261203-ux1`, {
       credentials: 'same-origin', signal, cache: 'default', headers: { 'Accept': 'text/html' }
     });
     if (!response.ok) throw new Error('Falha ao buscar a tela: ' + response.status);
