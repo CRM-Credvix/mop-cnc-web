@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nova solicitação | CREDVIX HUB</title>
+  <title>Visão geral | CREDVIX HUB</title>
   <script src="js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,7 +12,7 @@
   <link rel="stylesheet" href="css/app.css" />
 
   <link rel="stylesheet" href="css/mop-shell.css?v=20261023-02b">
-  <link rel="stylesheet" href="css/hub-ui.css?v=20261203-ux1">
+  <link rel="stylesheet" href="css/hub-ui.css?v=20261203-ux2">
 </head>
 <body>
   <div class="mop-shell">
@@ -47,7 +47,7 @@
         <section class="page-header" id="nova-solicitacao">
           <div>
             <p class="eyebrow eyebrow--dark">EMISSÃO DE DOCUMENTO</p>
-            <h1>Solicitação de Emissão <span class="brand-text">MOP - CNC</span></h1>
+            <h2 class="hub-section-title">Solicitação de Emissão <span class="brand-text">MOP - CNC</span></h2>
             <p>Selecione a franquia, informe o WhatsApp e envie a solicitação para a fila.</p>
           </div>
         </section>
@@ -62,7 +62,7 @@
               <label for="franchiseSearch">Franquia <b>*</b></label>
               <div class="search-input"><span>⌕</span><input id="franchiseSearch" type="text" autocomplete="off" placeholder="Busque pelo código ou nome da franquia..." role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="franchiseOptions" aria-describedby="franchiseError" /></div>
               <input id="franchiseCode" type="hidden" />
-              <div id="franchiseOptions" class="combo-options" role="listbox" hidden></div>
+              <div id="franchiseOptions" class="combo-options" role="listbox" aria-label="Franquias disponíveis" hidden></div>
               <small>Digite o código ou parte do nome da franquia.</small>
               <p class="field-error" id="franchiseError" hidden>Selecione uma franquia válida da lista.</p>
             </div>
@@ -109,12 +109,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/data.js?v=20261117-rh1"></script>
-  <script src="js/mop-shell.js?v=20261203-ux1"></script>
-  <script src="js/app.js?v=20261203-ux1"></script>
-  <script src="js/history.js?v=20261203-ux1"></script>
+  <script src="js/mop-shell.js?v=20261203-ux2"></script>
+  <script src="js/app.js?v=20261203-ux2"></script>
+  <script src="js/history.js?v=20261203-ux2"></script>
   <script src="js/detail.js?v=20261023-01"></script>
-  <script src="js/emissoes-router.js?v=20261203-ux1"></script>
+  <script src="js/emissoes-router.js?v=20261203-ux2"></script>
 
-  <script src="js/hub-ui.js?v=20261203-ux1" defer></script>
+  <script src="js/hub-ui.js?v=20261203-ux2" defer></script>
 </body>
 </html>

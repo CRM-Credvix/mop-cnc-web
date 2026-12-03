@@ -110,3 +110,13 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--hub-text);box-shadow:0 0 0 
 @media(max-width:639px){.hub-quick-grid,.filter-bar{grid-template-columns:1fr}.hub-overview-card{padding:16px}.metric-card{padding:12px;gap:8px}.metric-card strong{font-size:26px}.metric-card small{overflow-wrap:anywhere}.section-heading--between{align-items:flex-start;flex-wrap:wrap}.cvx-page-title{flex-wrap:wrap}.dna-page-head{flex-wrap:wrap}.dna-layout,.cvx-two-col{grid-template-columns:minmax(0,1fr)}.theme-choice{min-height:30px}.hub-toast{bottom:12px;right:12px;max-width:calc(100vw - 24px)}}
 @media(max-width:360px){.metric-grid{grid-template-columns:1fr}.login-brand{padding:24px}.hub-pagination .button{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hub-skeleton{animation:none}.hub-quick,.button{transition:none}.button:hover{transform:none}}
+
+/* Follow-up: high zoom, mobile navigation and input focus. */
+.hub-section-title{font-family:var(--font-display);font-size:clamp(25px,2.5vw,32px);line-height:1.25;margin-bottom:8px}
+body.login-page::before{display:none}
+.login-panel{min-height:0}
+.search-input:focus-within,.input-with-action:focus-within{outline:2px solid var(--hub-focus);outline-offset:2px}
+.hub-toast span{flex:1;min-width:0;overflow-wrap:anywhere}
+@media(max-width:860px){.login-brand{display:flex}.login-panel{min-height:0}.theme-switcher-login{top:16px;right:16px}.login-shell{min-height:100dvh}}
+@media(min-width:640px) and (max-width:1023px){.mop-nav__section{font-size:0}}
+@media(max-width:639px){body:not(.mop-nav--open) .mop-nav__panel{visibility:hidden}body.mop-nav--open .mop-nav__panel{visibility:visible}.mop-shared-topbar .theme-choice{min-width:32px;min-height:36px}.mop-shared-topbar #logoutButton{min-height:44px}}

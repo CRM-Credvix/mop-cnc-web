@@ -42,5 +42,6 @@
     document.title='Recuperar senha | CREDVIX HUB';
     document.querySelector('.login-card .eyebrow').textContent='RECUPERAÇÃO DE SENHA';
     document.getElementById('first-title').textContent='Recupere seu acesso';
+    document.querySelector('.login-card .text-muted').textContent='Informe seu e-mail autorizado para receber um link e definir uma nova senha.';
   }
 })();
