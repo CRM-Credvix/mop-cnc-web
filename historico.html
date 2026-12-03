@@ -12,6 +12,11 @@
   <link rel="stylesheet" href="css/app.css" />
 
   <link rel="stylesheet" href="css/mop-shell.css?v=20261023-02b">
+  <link rel="stylesheet" href="css/hub-ui.css?v=20261203-ux2">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 </head>
 <body>
   <div class="mop-shell">
@@ -24,12 +29,16 @@
           <div class="filter-bar">
             <label class="field field--compact"><span>Buscar</span><input id="historySearch" type="search" placeholder="Pedido, franquia ou WhatsApp" /></label>
             <label class="field field--compact"><span>Status</span><select id="statusFilter"><option value="">Todos os status</option><option value="na_fila">Na fila</option><option value="emitindo">Emitindo</option><option value="enviado">Enviado</option><option value="erro">Erro</option></select></label>
-            <button class="button button--secondary" id="clearFilters">Limpar filtros</button>
+            <label class="field field--compact"><span>De</span><input id="historyFrom" type="date"></label>
+            <label class="field field--compact"><span>Até</span><input id="historyTo" type="date"></label>
+            <label class="field field--compact"><span>Ordenar</span><select id="historyOrder"><option value="desc">Mais recentes</option><option value="asc">Mais antigas</option></select></label>
+            <button type="button" class="button button--secondary" id="clearFilters">Limpar filtros</button>
           </div>
           <div class="table-wrap">
             <table class="data-table"><thead><tr><th>Pedido</th><th>Data e hora</th><th>Franquia</th><th>WhatsApp</th><th>Status</th><th>Ações</th></tr></thead><tbody id="historyTableBody"></tbody></table>
           </div>
-          <div class="empty-state" id="historyEmpty" hidden>Nenhum pedido encontrado com os filtros atuais.</div>
+          <div class="empty-state" id="historyEmpty" role="status" hidden>Nenhum pedido encontrado com os filtros atuais.</div>
+          <div class="hub-pagination" aria-label="Paginação do histórico"><span id="historyCount" role="status">Carregando histórico…</span><div><button type="button" class="button button--secondary" id="historyPrev" disabled>Anterior</button><button type="button" class="button button--secondary" id="historyNext" disabled>Próxima</button></div></div>
         </section>
       </main>
     </div>
@@ -37,11 +46,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/data.js?v=20261117-rh1"></script>
-  <script src="js/mop-shell.js?v=20261117-hub1"></script>
-  <script src="js/app.js?v=20261023-01"></script>
-  <script src="js/history.js?v=20261023-01"></script>
+  <script src="js/mop-shell.js?v=20261203-ux2"></script>
+  <script src="js/app.js?v=20261203-ux2"></script>
+  <script src="js/history.js?v=20261203-ux2"></script>
   <script src="js/detail.js?v=20261023-01"></script>
-  <script src="js/emissoes-router.js?v=20261117-hub1"></script>
+  <script src="js/emissoes-router.js?v=20261203-ux2"></script>
 
+  <script src="js/hub-ui.js?v=20261203-ux2" defer></script>
 </body>
 </html>

@@ -26,7 +26,7 @@
 
   form.addEventListener('submit',async(e)=>{
     e.preventDefault();
-    if(!ready)return;
+    if(!ready||button.disabled)return;
     feedback.hidden=true;
     if(pass.value.length<12||pass.value.length>128){
       showError('Use uma senha entre 12 e 128 caracteres.');return;

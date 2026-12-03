@@ -9,6 +9,7 @@
 
   form.addEventListener('submit',async(e)=>{
     e.preventDefault();
+    if(button.disabled)return;
     feedback.hidden=true;
     button.disabled=true;
     button.textContent='Enviando...';
@@ -21,7 +22,7 @@
       });
       if(error) throw error;
       feedback.className='inline-alert success';
-      feedback.textContent='Se o e-mail estiver cadastrado, o link de primeiro acesso foi enviado. Verifique a caixa de entrada e o spam.';
+      feedback.textContent='Se o e-mail estiver autorizado, o link para definir sua senha foi enviado. Verifique a caixa de entrada e o spam.';
       feedback.hidden=false;
       form.reset();
     }catch(error){

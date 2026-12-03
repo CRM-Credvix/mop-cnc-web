@@ -23,7 +23,7 @@
   async function template(url, signal) {
     const key = url.pathname;
     if (cache.has(key)) return cache.get(key).cloneNode(true);
-    const response = await fetch(`${url.pathname}?mopView=20261023-01`, {
+    const response = await fetch(`${url.pathname}?mopView=20261203-ux2`, {
       credentials: 'same-origin', signal, cache: 'default', headers: { 'Accept': 'text/html' }
     });
     if (!response.ok) throw new Error('Falha ao buscar a tela: ' + response.status);
@@ -40,15 +40,18 @@
     const initializer = window.MOP_EMISSOES?.[desc.script];
     if (typeof initializer !== 'function') throw new Error('Inicializador ausente: ' + desc.script);
     await initializer(authenticatedUser, { signal });
+    if(signal.aborted||location.pathname!==url.pathname||location.search!==url.search||location.hash!==url.hash)return;
     const hash = url.hash.slice(1);
     if (hash) document.getElementById(hash)?.scrollIntoView({ block: 'start' });
   }
 
   async function navigate(targetUrl, options = {}) {
     const url = new URL(targetUrl, location.href);
+    if(options.push!==false&&currentMain()?.querySelector('#requestForm[aria-busy="true"]'))return;
     if (!descriptor(url)) { location.assign(url.href); return; }
     if (url.pathname === location.pathname && url.search === location.search && url.hash !== location.hash) {
       if (options.push !== false) history.pushState({ mopRoute: true }, '', fileHref(url));
+      document.title=(url.hash==='#nova-solicitacao'?'Nova solicitação':url.hash==='#ajuda'?'Ajuda':'Visão geral')+' | CREDVIX HUB';
       window.MOP_SHELL?.syncRoute();
       const section = url.hash ? document.getElementById(url.hash.slice(1)) : null;
       if (section) section.scrollIntoView({ block: 'start' });
@@ -67,7 +70,7 @@
       const swap = () => {
         currentMain()?.replaceWith(incoming);
         if (options.push !== false) history.pushState({ mopRoute: true }, '', fileHref(url));
-        document.title = (url.pathname.endsWith('/historico.html') ? 'Histórico de emissões' : url.pathname.endsWith('/pedido.html') ? 'Detalhes do pedido' : 'Nova solicitação') + ' | CREDVIX HUB';
+        document.title = (url.pathname.endsWith('/historico.html') ? 'Histórico de emissões' : url.pathname.endsWith('/pedido.html') ? 'Detalhes do pedido' : url.hash==='#nova-solicitacao'?'Nova solicitação':url.hash==='#ajuda'?'Ajuda':'Visão geral') + ' | CREDVIX HUB';
         window.MOP_SHELL?.syncRoute();
         scrollTo(0, 0);
       };
@@ -107,7 +110,10 @@
       document.addEventListener('click', interceptClick);
       window.addEventListener('popstate', () => void navigate(location.href, { push: false }));
       const url = new URL(location.href);
-      await mount(url, new AbortController().signal);
+      const initialController=new AbortController();
+      activeController=initialController;
+      await mount(url,initialController.signal);
+      if(activeController===initialController)activeController=null;
     } catch (_) {
       window.MOP_DATA.showPageError('Não foi possível inicializar a tela. Recarregue a página.');
     }

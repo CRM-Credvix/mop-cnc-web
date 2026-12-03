@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Nova solicitação | CREDVIX HUB</title>
+  <title>Visão geral | CREDVIX HUB</title>
   <script src="js/theme.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -12,6 +12,11 @@
   <link rel="stylesheet" href="css/app.css" />
 
   <link rel="stylesheet" href="css/mop-shell.css?v=20261023-02b">
+  <link rel="stylesheet" href="css/hub-ui.css?v=20261203-ux2">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
 </head>
 <body>
   <div class="mop-shell">
@@ -21,10 +26,32 @@
       <header class="topbar mop-shared-topbar" data-mop-shell-topbar></header>
 
       <main class="content">
-        <section class="page-header">
+        <section id="visao-geral" class="hub-overview" aria-labelledby="hub-overview-title">
+          <header class="page-header"><div><p class="eyebrow eyebrow--dark">CENTRAL OPERACIONAL</p><h1 id="hub-overview-title">Visão <span class="brand-text">geral</span></h1><p>Acompanhe suas solicitações MOP e acesse os módulos disponíveis.</p></div></header>
+          <p class="hub-context">Resumo das últimas 50 solicitações MOP disponíveis para seu acesso.</p>
+        <section class="metric-grid" aria-label="Resumo de status">
+          <article class="metric-card"><div class="metric-icon metric-icon--neutral">◷</div><div><span>Na fila</span><strong id="metricQueue">—</strong><small>Aguardando processamento</small></div></article>
+          <article class="metric-card"><div class="metric-icon metric-icon--warning">⚙</div><div><span>Emitindo</span><strong id="metricProcessing">—</strong><small>Em processamento</small></div></article>
+          <article class="metric-card"><div class="metric-icon metric-icon--success">✓</div><div><span>Enviado</span><strong id="metricSent">—</strong><small>Concluído com sucesso</small></div></article>
+          <article class="metric-card"><div class="metric-icon metric-icon--danger">!</div><div><span>Erro</span><strong id="metricError">—</strong><small>Requer verificação</small></div></article>
+        </section>
+
+
+          <section class="card hub-overview-card">
+            <div><h2>Acesso rápido</h2><div class="hub-quick-grid">
+              <a href="app.html#nova-solicitacao" class="hub-quick"><strong>Emissão MOP - CNC</strong><span>Solicitar documentos →</span></a>
+              <a href="historico.html" class="hub-quick"><strong>Histórico de emissões</strong><span>Acompanhar pedidos →</span></a>
+              <a href="cadastro-colaboradores.html" class="hub-quick" data-hub-admin hidden><strong>Cadastro DNA</strong><span>Gerenciar solicitações →</span></a>
+              <a href="perfis-dna.html#gestao" class="hub-quick" data-hub-admin hidden><strong>Padronização DNA</strong><span>Gerenciar perfis →</span></a>
+            </div></div>
+            <div class="hub-distribution"><h2>Distribuição por status</h2><p id="hubChartText" role="status">Carregando resumo…</p><div class="hub-chart" id="hubChart" aria-hidden="true"></div><div class="hub-legend"><span>● Na fila</span><span>● Emitindo</span><span>● Enviado</span><span>● Erro</span></div></div>
+          </section>
+        </section>
+
+        <section class="page-header" id="nova-solicitacao">
           <div>
             <p class="eyebrow eyebrow--dark">EMISSÃO DE DOCUMENTO</p>
-            <h1>Solicitação de Emissão <span class="brand-text">MOP - CNC</span></h1>
+            <h2 class="hub-section-title">Solicitação de Emissão <span class="brand-text">MOP - CNC</span></h2>
             <p>Selecione a franquia, informe o WhatsApp e envie a solicitação para a fila.</p>
           </div>
         </section>
@@ -37,16 +64,16 @@
           <form id="requestForm" class="request-form" novalidate>
             <div class="field combobox" id="franchiseCombobox">
               <label for="franchiseSearch">Franquia <b>*</b></label>
-              <div class="search-input"><span>⌕</span><input id="franchiseSearch" type="text" autocomplete="off" placeholder="Busque pelo código ou nome da franquia..." aria-autocomplete="list" aria-controls="franchiseOptions" /></div>
+              <div class="search-input"><span>⌕</span><input id="franchiseSearch" type="text" autocomplete="off" placeholder="Busque pelo código ou nome da franquia..." role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="franchiseOptions" aria-describedby="franchiseError" /></div>
               <input id="franchiseCode" type="hidden" />
-              <div id="franchiseOptions" class="combo-options" role="listbox" hidden></div>
+              <div id="franchiseOptions" class="combo-options" role="listbox" aria-label="Franquias disponíveis" hidden></div>
               <small>Digite o código ou parte do nome da franquia.</small>
               <p class="field-error" id="franchiseError" hidden>Selecione uma franquia válida da lista.</p>
             </div>
 
             <label class="field">
               <span>WhatsApp <b>*</b></span>
-              <div class="search-input"><span>◉</span><input id="whatsapp" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="(27) 99999-9999 ou +55 27 99999-9999" /></div>
+              <div class="search-input"><span>◉</span><input id="whatsapp" aria-describedby="whatsappError" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="(27) 99999-9999 ou +55 27 99999-9999" /></div>
               <small>Informe DDD + número. O prefixo do Brasil (+55 ou 55) é opcional.</small>
               <p class="field-error" id="whatsappError" hidden>Informe um WhatsApp válido com DDD e número.</p>
             </label>
@@ -55,14 +82,7 @@
               <button class="button button--primary button--lg" type="submit"><span>➤</span> Solicitar emissão</button>
             </div>
           </form>
-          <div id="requestFeedback" class="inline-alert" hidden></div>
-        </section>
-
-        <section class="metric-grid" aria-label="Resumo de status">
-          <article class="metric-card"><div class="metric-icon metric-icon--neutral">◷</div><div><span>Na fila</span><strong id="metricQueue">0</strong><small>Aguardando processamento</small></div></article>
-          <article class="metric-card"><div class="metric-icon metric-icon--warning">⚙</div><div><span>Emitindo</span><strong id="metricProcessing">0</strong><small>Em processamento</small></div></article>
-          <article class="metric-card"><div class="metric-icon metric-icon--success">✓</div><div><span>Enviado</span><strong id="metricSent">0</strong><small>Concluído com sucesso</small></div></article>
-          <article class="metric-card"><div class="metric-icon metric-icon--danger">!</div><div><span>Erro</span><strong id="metricError">0</strong><small>Requer verificação</small></div></article>
+          <div id="requestFeedback" class="inline-alert" role="status" aria-live="polite" hidden></div>
         </section>
 
         <section class="card history-card">
@@ -83,7 +103,7 @@
           <div>
             <p class="eyebrow eyebrow--dark">AJUDA</p>
             <h2>Como funciona?</h2>
-            <p>Selecione a franquia, informe o WhatsApp que receberá o arquivo e clique em <strong>Solicitar emissão</strong>. A solicitação entra na fila e é processada automaticamente. Você pode acompanhar o andamento pelo Histórico. Quando concluída, a planilha MOP - CNC é enviada ao WhatsApp informado por meio de um link temporário. Se ocorrer algum problema, o pedido será marcado como Erro e o motivo ficará disponível nos detalhes da solicitação.</p>
+            <div class="hub-faq"><details open><summary>Como solicitar uma emissão?</summary><p>Selecione a franquia, informe o WhatsApp que receberá o arquivo e clique em <strong>Solicitar emissão</strong>.</p></details><details><summary>Como acompanho o pedido?</summary><p>A solicitação entra na fila e é processada automaticamente. Acompanhe o andamento pelo Histórico.</p></details><details><summary>Como recebo o arquivo?</summary><p>Quando concluída, a planilha MOP - CNC é enviada ao WhatsApp informado por meio de um link temporário.</p></details><details><summary>O que faço se houver erro?</summary><p>O pedido será marcado como Erro e o motivo ficará disponível nos detalhes da solicitação.</p></details></div>
           </div>
         </section>
       </main>
@@ -93,11 +113,12 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/data.js?v=20261117-rh1"></script>
-  <script src="js/mop-shell.js?v=20261117-hub1"></script>
-  <script src="js/app.js?v=20261105-todas-lojas"></script>
-  <script src="js/history.js?v=20261023-01"></script>
+  <script src="js/mop-shell.js?v=20261203-ux2"></script>
+  <script src="js/app.js?v=20261203-ux2"></script>
+  <script src="js/history.js?v=20261203-ux2"></script>
   <script src="js/detail.js?v=20261023-01"></script>
-  <script src="js/emissoes-router.js?v=20261117-hub1"></script>
+  <script src="js/emissoes-router.js?v=20261203-ux2"></script>
 
+  <script src="js/hub-ui.js?v=20261203-ux2" defer></script>
 </body>
 </html>

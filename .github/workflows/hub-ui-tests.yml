@@ -1,0 +1,25 @@
+name: HUB UI smoke tests
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  smoke:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install isolated browser test dependencies
+        run: |
+          python -m pip install playwright==1.54.0
+          python -m playwright install --with-deps chromium
+      - name: Check browser JavaScript syntax
+        run: |
+          for file in js/*.js; do node --check "$file"; done
+      - name: Run UI tests without real Supabase calls
+        run: python tests/test_hub_ui.py

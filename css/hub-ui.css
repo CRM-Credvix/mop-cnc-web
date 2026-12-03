@@ -1,0 +1,122 @@
+/* Credvix HUB — shared visual layer. Loaded after existing module styles. */
+:root {
+  --hub-bg:#f6f4f1;--hub-card:#fff;--hub-raised:#faf9f8;
+  --hub-text:#201b18;--hub-muted:#665d56;--hub-border:#ded5cf;
+  --hub-control:#8b7e74;--hub-brand:#f27010;--hub-action:#b04307;
+  --hub-accent:#a43d06;--hub-hover:#963a05;--hub-focus:#b04307;
+  --hub-success:#1f7050;--hub-warning:#8f5107;--hub-error:#a83125;--hub-info:#265f82;
+  --hub-radius:16px;--hub-max:1500px;--hub-gap:20px;
+  --mop-sidebar-w:288px;--mop-nav-font-size:14px;
+}
+html[data-theme="dark"]{
+  --hub-bg:#171411;--hub-card:#241f1b;--hub-raised:#302923;
+  --hub-text:#f7f4f1;--hub-muted:#beb5ae;--hub-border:#50463e;
+  --hub-control:#887a70;--hub-accent:#ff9c55;--hub-focus:#ffad72;
+  --hub-success:#91e4b9;--hub-warning:#ffd08b;--hub-error:#ffa89c;--hub-info:#9ad8f5;
+}
+body{font-family:var(--font-ui);font-size:15px;line-height:1.55}
+body:not(.login-page):not(.dna-body),body:not(.login-page) .app-main{background:var(--hub-bg);color:var(--hub-text)}
+[hidden]{display:none!important}
+.hub-sr{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+:where(a,button,input,select,textarea,summary):focus-visible{outline:2px solid var(--hub-focus);outline-offset:3px}
+:where(button):disabled{cursor:not-allowed;opacity:.65}
+body .mop-shell .content,body .mop-shell .cvx-cadastro,body .mop-shell .dna-page-content{width:100%;max-width:var(--hub-max);margin-inline:auto;padding:clamp(16px,2.6vw,32px)!important;min-width:0}
+body .mop-shell .content [id]{scroll-margin-top:92px}
+.page-header h1,.cvx-cadastro h1,.dna-page-head h1{font-family:var(--font-display);font-size:clamp(25px,2.5vw,32px);line-height:1.25}
+.page-header p:last-child,.section-heading p,.field small,.breadcrumb,.login-note,.text-muted,.cvx-cadastro p,.cvx-hint,.dna-body .dna-card p,.dna-page-head p,.dna-helper-line{color:var(--hub-muted);font-size:14px;line-height:1.55}
+.eyebrow--dark,.brand-text,.text-link,.cvx-cadastro h1 span,.cvx-cadastro .cvx-eyebrow,.dna-body .dna-page-head h1 span,.dna-body .dna-eyebrow{color:var(--hub-accent)!important}
+.cvx-cadastro .cvx-eyebrow{font-size:12px!important}
+body .mop-shell .mop-shared-topbar{background:var(--hub-card);border-color:var(--hub-border);color:var(--hub-text)}
+.mop-nav__item{border-radius:10px;min-height:46px}
+.mop-nav__label{white-space:normal;overflow-wrap:normal;text-overflow:clip}
+.mop-nav__item[aria-current="page"]{background:#3b291d;border-color:#91542c;color:#fff;box-shadow:inset 3px 0 0 var(--hub-brand)}
+.mop-nav__section{font-size:12px}.mop-nav__admin{min-height:0}
+.mop-nav__icon svg{width:19px;height:19px}
+.card,.metric-card,.login-card,.cvx-card,.cvx-metric,.dna-card,.dna-stat-card,html[data-theme="dark"] .card,html[data-theme="dark"] .metric-card,html[data-theme="dark"] .login-card,html[data-theme="dark"] .cvx-card,html[data-theme="dark"] .cvx-metric,html[data-theme="dark"] .dna-body .dna-card,html[data-theme="dark"] .dna-body .dna-stat-card{background:var(--hub-card);color:var(--hub-text);border:1px solid var(--hub-border);border-radius:var(--hub-radius);box-shadow:none}
+.request-card,.history-card,.help-card,.detail-card,.cvx-card,.dna-card{padding:clamp(16px,2vw,24px);min-width:0}
+.section-heading h2,.cvx-cadastro h2,.dna-card h2,.hub-overview-card h2{font-family:var(--font-display);font-size:18px;line-height:1.35}
+.metric-grid,.cvx-metrics,.dna-stat-grid{gap:16px}
+.metric-card,.cvx-metric,.dna-stat-card{min-width:0;padding:18px}
+.metric-card strong,.cvx-metric strong,.dna-stat-card strong{font-size:30px;font-variant-numeric:tabular-nums;line-height:1.25}
+.metric-card span,.cvx-metric span,.dna-stat-card span{font-size:14px}
+.metric-card small,.cvx-metric small,.dna-stat-card small{font-size:12px;color:var(--hub-muted)}
+.field>span,.field>label,.field label,.cvx-field,.dna-field-head label,.dna-field-split label,.dna-filter-grid label{font-size:14px}
+.field input,.field select,.input-with-action,.search-input,.cvx-cadastro .cvx-field input,.cvx-cadastro .cvx-field select,.dna-body #dnaNames,.dna-body #dnaAuditSearch,.dna-body .dna-filter-grid input,.dna-body .dna-filter-grid select,
+html[data-theme="dark"] .field input,html[data-theme="dark"] .field select,html[data-theme="dark"] .input-with-action,html[data-theme="dark"] .search-input,html[data-theme="dark"] .cvx-cadastro .cvx-field input,html[data-theme="dark"] .cvx-cadastro .cvx-field select,html[data-theme="dark"] .dna-body #dnaNames,html[data-theme="dark"] .dna-body #dnaAuditSearch,html[data-theme="dark"] .dna-body .dna-filter-grid input,html[data-theme="dark"] .dna-body .dna-filter-grid select{
+  background:var(--hub-raised);color:var(--hub-text);border-color:var(--hub-control);font-size:14px;border-radius:10px;min-width:0
+}
+.field input:not([type="hidden"]),.field select,.search-input,.cvx-field input,.cvx-field select,.dna-filter-grid input,.dna-filter-grid select,#dnaAuditSearch{min-height:44px}
+.search-input input,.input-with-action input{border:0!important;background:transparent!important;min-height:40px!important;box-shadow:none!important}
+.input-with-action .icon-button{width:auto;min-width:72px;height:44px;font-size:13px;padding:0 10px;color:var(--hub-accent)}
+.field input::placeholder,.cvx-field input::placeholder,.dna-body textarea::placeholder{color:var(--hub-muted);opacity:1}
+input:-webkit-autofill{-webkit-text-fill-color:var(--hub-text);box-shadow:0 0 0 1000px var(--hub-raised) inset}
+.field-error,.cvx-field-error,.dna-input-error{color:var(--hub-error)!important;font-size:13px!important}
+[aria-invalid="true"]{border-color:var(--hub-error)!important}
+.button,.cvx-btn,.dna-button{min-height:44px;border-radius:10px;font-size:14px;font-weight:600}
+.button--primary,.cvx-btn--primary,.dna-button--primary,html[data-theme="dark"] .button--primary,html[data-theme="dark"] .dna-body .dna-button--primary{background:var(--hub-action);color:#fff;box-shadow:none}
+.button--primary:hover,.cvx-btn--primary:hover,.dna-button--primary:hover,html[data-theme="dark"] .button--primary:hover,html[data-theme="dark"] .dna-body .dna-button--primary:hover{background:var(--hub-hover);transform:none}
+.button--secondary,.cvx-btn--outline,.dna-button--secondary{border-color:var(--hub-control)}
+.button:hover{transform:none}.button:focus-visible,.cvx-btn:focus-visible,.dna-button:focus-visible{outline:2px solid var(--hub-focus);outline-offset:3px}
+.avatar{background:var(--hub-action);color:#fff}
+.table-wrap,.cvx-table-scroll,.dna-table-shell{max-width:100%;overflow-x:auto;border-color:var(--hub-border);border-radius:12px}
+.data-table th,.data-table td,.cvx-table-scroll th,.cvx-table-scroll td,.dna-table thead th,.dna-table tbody td{font-size:13px;line-height:1.5;padding:12px;border-bottom-color:var(--hub-border)}
+.data-table td small{font-size:12px;line-height:1.5}
+.data-table th,.cvx-table-scroll th,.dna-table thead th,html[data-theme="dark"] .data-table th{background:var(--hub-raised);color:var(--hub-text)}
+.data-table tbody tr:hover,html[data-theme="dark"] .data-table tbody tr:hover{background:var(--hub-raised)}
+.table-action{min-width:44px;min-height:44px;font-size:18px}
+.status-badge{font-size:12px;font-weight:600;padding:5px 9px}
+.status-enviado,html[data-theme="dark"] .status-enviado{color:var(--hub-success)}
+.status-emitindo,html[data-theme="dark"] .status-emitindo{color:var(--hub-warning)}
+.status-erro,html[data-theme="dark"] .status-erro{color:var(--hub-error)}
+.status-na_fila,html[data-theme="dark"] .status-na_fila{color:var(--hub-info)}
+.cvx-cadastro{--cvx-orange:var(--hub-accent);--cvx-border:var(--hub-border);--cvx-ink:var(--hub-text);--cvx-muted:var(--hub-muted);--cvx-bg:var(--hub-bg)}
+.dna-body{--dna-bg:var(--hub-bg);--dna-card:var(--hub-card);--dna-surface:var(--hub-raised);--dna-text:var(--hub-text);--dna-muted:var(--hub-muted);--dna-border:var(--hub-border);--dna-border-strong:var(--hub-control);--dna-orange:var(--hub-accent)}
+.cvx-tabs button,.dna-local-tabs button{font-size:14px;min-height:44px}
+.cvx-step,.cvx-summary-row>span,.cvx-rule p,.dna-reference-grid span,.dna-profile-option small{color:var(--hub-muted);font-size:13px}
+.cvx-step.current,.cvx-tabs button[aria-current="page"],.dna-local-tabs button[aria-current="page"]{color:var(--hub-accent)}
+.cvx-step.current b{background:var(--hub-action)}
+.cvx-switch-row input:focus-visible+.cvx-switch-visual{outline:2px solid var(--hub-focus);outline-offset:3px}
+.dna-profile-grid{gap:12px}.dna-profile-option{min-width:0;border-radius:12px}.dna-profile-option.active{border-color:var(--hub-focus)}
+.login-card{width:min(500px,100%);padding:clamp(24px,4vw,40px);box-shadow:none}
+.login-brand{background:linear-gradient(145deg,#171411,#35271e);padding:clamp(32px,6vw,96px)}
+.login-brand h1{font-size:clamp(36px,4.5vw,60px);line-height:1.1}
+.login-lead{font-size:17px}.brand-lockup--hero{margin-bottom:32px}
+.login-panel{background:var(--hub-bg);padding:clamp(20px,4vw,56px);padding-top:80px}
+.login-card h2{font-size:clamp(24px,3vw,30px);line-height:1.25}
+.login-note{text-align:left;margin-bottom:16px}.hub-login-links{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px;font-size:14px}
+.hub-overview{display:grid;gap:16px;margin-bottom:32px}
+.hub-overview .page-header,.hub-overview .metric-grid{margin:0}
+.hub-context{margin:0;color:var(--hub-muted);font-size:13px}
+.hub-overview-card{padding:24px;display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:24px}
+.hub-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.hub-quick{display:grid;gap:5px;min-width:0;background:var(--hub-raised);border:1px solid var(--hub-border);border-radius:12px;padding:16px;transition:border-color .15s}
+.hub-quick:hover{border-color:var(--hub-focus)}.hub-quick span{font-size:13px;color:var(--hub-accent)}
+.hub-distribution p{color:var(--hub-muted);font-size:13px}
+.hub-chart{display:flex;height:16px;overflow:hidden;gap:2px;border-radius:8px;background:var(--hub-raised);margin:12px 0}
+.hub-chart span{flex-basis:0;min-width:0}.hub-chart-na_fila{background:#397394}.hub-chart-emitindo{background:#a96109}.hub-chart-enviado{background:#27825d}.hub-chart-erro{background:#b63b27}
+.hub-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px}
+.hub-legend span:nth-child(1){color:var(--hub-info)}.hub-legend span:nth-child(2){color:var(--hub-warning)}.hub-legend span:nth-child(3){color:var(--hub-success)}.hub-legend span:nth-child(4){color:var(--hub-error)}
+.hub-faq details{border-top:1px solid var(--hub-border);padding:12px 0}.hub-faq summary{cursor:pointer;font-weight:600;min-height:32px}.hub-faq p{margin:8px 0;color:var(--hub-muted)}
+.filter-bar{grid-template-columns:minmax(180px,2fr) repeat(4,minmax(130px,1fr));align-items:end;gap:12px}
+.filter-bar #clearFilters{justify-self:start}
+.hub-pagination{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px;color:var(--hub-muted);font-size:13px}.hub-pagination>div{display:flex;gap:8px}
+.hub-skeleton{display:block;height:14px;max-width:85%;border-radius:6px;background:var(--hub-border);animation:hub-pulse 1.2s ease-in-out infinite alternate}
+@keyframes hub-pulse{to{opacity:.45}}
+.hub-toast{position:fixed;z-index:1000;right:20px;bottom:20px;max-width:min(420px,calc(100vw - 40px));background:var(--hub-card);color:var(--hub-text);border:1px solid var(--hub-border);border-left:4px solid var(--hub-success);border-radius:12px;padding:16px;box-shadow:0 12px 36px #0003;display:flex;align-items:flex-start;gap:12px;font-size:14px}
+.hub-toast[data-error="true"]{border-left-color:var(--hub-error)}.hub-toast button{border:0;background:transparent;color:var(--hub-text);font-size:20px;min-width:44px;min-height:44px;flex:none}
+@media(min-width:1024px){.cvx-aside{position:sticky;top:92px}.dna-layout--primary>.dna-sidebar-stack{position:sticky;top:92px}}
+@media(max-width:1200px){.filter-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-overview-card{grid-template-columns:1fr}}
+@media(max-width:860px){.login-shell{grid-template-columns:1fr}.login-brand{padding:32px}.login-features{display:none}.login-panel{padding:76px 16px 32px}.brand-lockup--hero{font-size:30px;margin-bottom:18px}.login-brand h1{font-size:34px}.login-lead{margin-bottom:0}.dna-banner{flex-wrap:wrap}.dna-card,.cvx-card{padding:16px}.request-form{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:639px){.hub-quick-grid,.filter-bar{grid-template-columns:1fr}.hub-overview-card{padding:16px}.metric-card{padding:12px;gap:8px}.metric-card strong{font-size:26px}.metric-card small{overflow-wrap:anywhere}.section-heading--between{align-items:flex-start;flex-wrap:wrap}.cvx-page-title{flex-wrap:wrap}.dna-page-head{flex-wrap:wrap}.dna-layout,.cvx-two-col{grid-template-columns:minmax(0,1fr)}.theme-choice{min-height:30px}.hub-toast{bottom:12px;right:12px;max-width:calc(100vw - 24px)}}
+@media(max-width:360px){.metric-grid{grid-template-columns:1fr}.login-brand{padding:24px}.hub-pagination .button{padding-inline:10px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hub-skeleton{animation:none}.hub-quick,.button{transition:none}.button:hover{transform:none}}
+
+/* Follow-up: high zoom, mobile navigation and input focus. */
+.hub-section-title{font-family:var(--font-display);font-size:clamp(25px,2.5vw,32px);line-height:1.25;margin-bottom:8px}
+body.login-page::before{display:none}
+.login-panel{min-height:0}
+.search-input:focus-within,.input-with-action:focus-within{outline:2px solid var(--hub-focus);outline-offset:2px}
+.hub-toast span{flex:1;min-width:0;overflow-wrap:anywhere}
+@media(max-width:860px){.login-brand{display:flex}.login-panel{min-height:0}.theme-switcher-login{top:16px;right:16px}.login-shell{min-height:100dvh}}
+@media(min-width:640px) and (max-width:1023px){.mop-nav__section{font-size:0}}
+@media(max-width:639px){body:not(.mop-nav--open) .mop-nav__panel{visibility:hidden}body.mop-nav--open .mop-nav__panel{visibility:visible}.mop-shared-topbar .theme-choice{min-width:32px;min-height:36px}.mop-shared-topbar #logoutButton{min-height:44px}}
