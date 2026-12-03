@@ -32,6 +32,7 @@
   const review=new Set(['revisao','falha_estado_desconhecido','bloqueado','falha_sem_gravar']);
   let active=new Set(), ready=false, sending=false, loading=false, retriesDigest='',retryKey='';
   let modeAddEnabled=false;
+  const reauthorizing=new Set();
   let cachedLotes=[],cachedItems=[];
   const selected=()=>document.querySelector('input[name="dnaProfile"]:checked')?.value||'';
   const selectedMode=()=>document.querySelector('input[name="dnaMode"]:checked')?.value||'completa';
@@ -136,11 +137,35 @@
     if(code==='DNA_REGRA_NEGOCIO_RECUSADA')return 'DNA recusou a alteração — consulte o relatório da execução';
     return states[item.estado]||item.estado||'Estado inválido';
   }
+  function podeReautorizar(item){
+    return item.estado==='revisao' && item.iniciado_em===null &&
+      item.resultado?.motivo==='autorizacao_expirada_sem_execucao';
+  }
+  async function reautorizar(item,botao){
+    if(!podeReautorizar(item)||reauthorizing.has(item.id))return;
+    if(!window.confirm('Reautorizar esta solicitação expirada que não chegou a ser executada? O pedido original voltará para a fila e será consultado pelo robô.'))return;
+    reauthorizing.add(item.id);botao.disabled=true;
+    const info=$('dnaReauthFeedback');
+    if(info)safeText(info,'Conferindo reautorização no Supabase...');
+    try{
+      const {data,error}=await client.rpc('dna_web_reautorizar_nao_iniciada',{p_item:item.id});
+      if(error){
+        const code=String(error.code||'');
+        throw Error(code==='42501'?'Acesso não autorizado.':'Não foi possível confirmar a reautorização. Atualize a fila antes de tentar novamente.');
+      }
+      if(data!==true)throw Error('Solicitação não elegível ou já modificada. Atualize a fila.');
+      if(info)safeText(info,'Solicitação reautorizada e devolvida à fila. O agente fará a leitura do DNA antes de qualquer gravação.');
+    }catch(err){
+      if(info)safeText(info,err?.message||'Falha na reautorização. Nenhuma repetição confirmada.');
+    }finally{
+      reauthorizing.delete(item.id);botao.disabled=false;await loadQueue();
+    }
+  }
   function cell(row,value){
     const td=row.insertCell();
     safeText(td,value);
   }
-  function renderRows(tbody,items){
+  function renderRows(tbody,items,withActions=false){
     tbody.replaceChildren();
     for(const item of items){
       const lote=cachedLotes.find(x=>x.id===item.lote_id);
@@ -152,10 +177,21 @@
       cell(tr,'•••'+item.cpf_final4);
       cell(tr,(modeLabels[lote.modalidade]||'Modalidade não identificada')+' · '+situation(item));
       cell(tr,fmtDate(item.atualizado_em));
+      if(withActions){
+        const td=tr.insertCell();
+        if(podeReautorizar(item)){
+          const botao=document.createElement('button');
+          botao.type='button';botao.className='dna-button dna-button--secondary';
+          botao.textContent='Reautorizar';botao.title='Somente solicitação expirada sem início de execução';
+          botao.disabled=reauthorizing.has(item.id);
+          botao.addEventListener('click',()=>reautorizar(item,botao));
+          td.append(botao);
+        }else{safeText(td,'—');}
+      }
     }
     if(!tbody.children.length){
       const tr=tbody.insertRow(),td=tr.insertCell();
-      td.colSpan=6;td.className='dna-empty-row';
+      td.colSpan=withActions?7:6;td.className='dna-empty-row';
       td.textContent='Nenhuma solicitação de padronização registrada.';
     }
   }
@@ -193,7 +229,7 @@
   function render(){
     cachedItems.sort((a,b)=>new Date(b.atualizado_em||0)-new Date(a.atualizado_em||0));
     renderRows($('dnaRecentRows'),cachedItems.slice(0,6));
-    renderRows($('dnaQueueRows'),cachedItems.slice(0,150));
+    renderRows($('dnaQueueRows'),cachedItems.slice(0,150),true);
     updateAudit();
     updateMetrics();
   }
@@ -210,7 +246,7 @@
       cachedItems=[];
       if(cachedLotes.length){
         const {data,error:itemError}=await client.from('dna_web_itens')
-          .select('lote_id,ordem,nome,cpf_final4,estado,resultado,atualizado_em')
+          .select('id,lote_id,ordem,nome,cpf_final4,estado,iniciado_em,resultado,atualizado_em')
           .in('lote_id',cachedLotes.map(x=>x.id)).order('atualizado_em',{ascending:false}).limit(3500);
         if(itemError)throw itemError;
         cachedItems=data||[];
