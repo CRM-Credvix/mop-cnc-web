@@ -9,7 +9,7 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="css/tokens.css"><link rel="stylesheet" href="css/app.css">
 <link rel="stylesheet" href="css/mop-shell.css?v=20261116-cadastro">
-<link rel="stylesheet" href="css/cadastro-colaboradores.css?v=20261116-ui1">
+<link rel="stylesheet" href="css/cadastro-colaboradores.css?v=20261203-acompanhamento-v3">
 <style>.cvx-field [aria-invalid="true"]{border-color:#e05a5a!important;outline:1px solid #e05a5a}.cvx-field-error{display:block;color:#d94848;font-size:.85rem;font-weight:600}.cvx-field-error[hidden]{display:none}</style>
 <style>.cvx-cancelar-pedido{margin-inline-start:8px;min-width:34px;min-height:32px;border:1px solid #b95757;border-radius:6px;background:transparent!important;color:#f0a4a4!important;font-size:20px;line-height:1;cursor:pointer}.cvx-cancelar-pedido:hover{background:#782c2c!important;color:#fff!important}.cvx-cancelar-pedido:focus-visible{outline:2px solid #f0a4a4;outline-offset:2px}.cvx-cancelar-pedido:disabled{opacity:.5;cursor:not-allowed}</style>
 </head>
@@ -96,27 +96,27 @@
   </section>
 
   <section data-view="acompanhamento" hidden aria-label="Acompanhamento do Cadastro DNA">
-    <div class="cvx-section-title"><div><h2>Acompanhamento do Cadastro DNA</h2><p>Acompanhe os pedidos reais de homologação e os testes de conectividade em seções separadas.</p></div><span class="cvx-live">○ Fila supervisionada</span></div>
+    <div class="cvx-section-title"><div><h2>Acompanhamento do Cadastro DNA</h2><p>Consulte o andamento, os resultados e os comprovantes dos cadastros em um só lugar.</p></div><span class="cvx-live">○ Fila supervisionada</span></div>
     <div class="cvx-metrics">
       <div class="cvx-metric"><span>◷ Pendentes</span><strong id="metricPendentes">—</strong><small>Aguardando o robô</small></div>
       <div class="cvx-metric"><span>↻ Em execução</span><strong id="metricExecucao">—</strong><small>Cadastro ou validação</small></div>
       <div class="cvx-metric"><span>✓ Validados</span><strong id="metricValidados">—</strong><small>CPF válido e usuário ativo</small></div>
       <div class="cvx-metric"><span>! Revisão</span><strong id="metricRevisao">—</strong><small>Recusas e revisões</small></div>
     </div>
-    <article class="cvx-card cvx-panel" style="margin-bottom:18px">
-      <div class="cvx-panel-header"><div><h3>Pedidos de cadastro DNA</h3><p>Pedidos reais. Dados completos e comprovantes ficam protegidos no acesso individual.</p></div><button class="cvx-btn cvx-btn--outline" type="button" id="atualizarCadastros">Atualizar pedidos</button></div>
+    <article class="cvx-card cvx-panel cvx-pedidos-panel" style="margin-bottom:18px">
+      <div class="cvx-panel-header"><div><h3>Solicitações de cadastro</h3><p>Histórico de pedidos e resultados do DNA.</p></div><button class="cvx-btn cvx-btn--outline" type="button" id="atualizarCadastros">↻ &nbsp; Atualizar</button></div>
       <p class="cvx-info" id="filaCadastroInfo" role="status">Verificando disponibilidade da fila…</p>
       <p class="cvx-info" id="cancelamentoFeedback" role="status" aria-live="polite"></p>
-      <p class="cvx-hint">Visualizar pedido abre os dados; ↻ repete pedidos encerrados; Comprovante abre a captura do DNA quando disponível; × cancela pedidos ainda na fila.</p>
-      <div class="cvx-table-scroll"><table><thead><tr><th>Pedido</th><th>CPF final</th><th>Loja</th><th>Perfil</th><th>Etapa</th><th>Status</th><th>Atualizado</th><th>Ação</th></tr></thead><tbody id="filaCadastroRows"></tbody></table></div>
+      <p class="cvx-hint">↻ Repetir pedido · × Cancelar pedido pendente</p>
+      <div class="cvx-table-scroll cvx-pedidos-scroll"><table class="cvx-pedidos-table"><thead><tr><th scope="col">Pedido</th><th scope="col">Colaborador</th><th scope="col">Loja</th><th scope="col">Perfil</th><th scope="col">Status e andamento</th><th scope="col">Atualizado</th><th scope="col">Ações</th></tr></thead><tbody id="filaCadastroRows"></tbody></table></div>
       <div class="cvx-actions" aria-label="Paginação dos pedidos"><button class="cvx-btn cvx-btn--outline" type="button" id="pedidosAnterior" disabled>Anterior</button><span id="pedidosPagina" aria-live="polite">Página 1</span><button class="cvx-btn cvx-btn--outline" type="button" id="pedidosProximo" disabled>Próxima</button></div>
     </article>
-    <article class="cvx-card cvx-panel">
-      <div class="cvx-panel-header"><div><h3>Testes de conexão</h3><p>Esta tabela mostra somente testes de conectividade, sem dados pessoais.</p></div><div class="cvx-actions"><button type="button" class="cvx-btn cvx-btn--outline" id="testarConexao" disabled>Enviar teste de conexão</button><button type="button" class="cvx-btn cvx-btn--outline" id="atualizar" disabled>Atualizar</button></div></div>
+    <details class="cvx-card cvx-panel cvx-testes-panel"><summary>Testes de conexão <span>Ferramentas de diagnóstico</span></summary>
+      <div class="cvx-panel-header"><div><h3>Conectividade</h3><p>Esta tabela mostra somente testes de conectividade, sem dados pessoais.</p></div><div class="cvx-actions"><button type="button" class="cvx-btn cvx-btn--outline" id="testarConexao" disabled>Enviar teste de conexão</button><button type="button" class="cvx-btn cvx-btn--outline" id="atualizar" disabled>Atualizar</button></div></div>
       <p class="cvx-info" id="filaInfo" role="status">Aguardando autenticação…</p>
-      <div class="cvx-table-scroll"><table><thead><tr><th>ID do teste</th><th>Tipo</th><th>Etapa</th><th>Status</th><th>Atualizado</th><th>Ação</th></tr></thead><tbody id="filaRows"></tbody></table></div>
+      <div class="cvx-table-scroll"><table><thead><tr><th>Tipo</th><th>Status</th><th>Atualizado</th><th>Ação</th></tr></thead><tbody id="filaRows"></tbody></table></div>
       <p class="cvx-footnote">Atualização automática a cada 15 segundos enquanto esta página estiver visível.</p>
-    </article>
+    </details>
   </section>
 
   <section data-view="detalhe" hidden aria-label="Detalhe da solicitação">
@@ -151,9 +151,10 @@
         <article class="cvx-card"><h2>◷ &nbsp; Status da solicitação</h2>
           <div class="cvx-big-state" id="detalheStatus">Aguardando homologação</div><p id="detalheTexto">Selecione um teste de conectividade no acompanhamento para visualizar seu registro.</p></article>
         <article class="cvx-card"><h2>▤ &nbsp; Resumo</h2>
-          <div class="cvx-summary-row"><span>ID de teste</span><strong id="detalheId">—</strong></div>
+          <div class="cvx-summary-row"><span>Referência</span><strong id="detalheId">—</strong></div>
           <div class="cvx-summary-row"><span>Etapa</span><strong id="detalheEtapa">—</strong></div>
           <div class="cvx-summary-row"><span>Última atualização</span><strong id="detalheAtualizado">—</strong></div>
+          <details id="detalheTecnico" class="cvx-tecnico" hidden><summary>Informações técnicas</summary><div><span>Identificador interno</span><code id="detalheUuid">—</code></div><div><span>Código da etapa</span><code id="detalheCodigoEtapa">—</code></div></details>
         </article>
         <article class="cvx-card"><h2>⌘ &nbsp; Histórico da solicitação</h2><p id="eventosInfo" role="status">Selecione uma solicitação para consultar o histórico.</p><ol class="cvx-timeline" id="eventosLista"></ol><p class="cvx-hint">Eventos técnicos autorizados. Comprovantes validados podem ser visualizados no acompanhamento.</p></article>
       </div>
@@ -177,5 +178,5 @@
 .cvx-comprovante-modal img{max-width:100%;height:auto;border:1px solid #77513a;margin-block:12px}
 .cvx-comprovante-modal [hidden]{display:none!important}
 </style>
-<script src="js/cadastro-colaboradores.js?v=20261202-comprovante-repeticao-v2"></script>
+<script src="js/cadastro-colaboradores.js?v=20261203-acompanhamento-v3"></script>
 </body></html>

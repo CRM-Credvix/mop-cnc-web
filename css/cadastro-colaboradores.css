@@ -98,3 +98,48 @@ html[data-theme="dark"] .cvx-radio-choice,html[data-theme="dark"] .cvx-info{back
 html[data-theme="dark"] .cvx-big-state{background:#492b1b;color:#ffe0c5}
 html[data-theme="dark"] .cvx-banner--warning{background:#3c2a1c;color:#ffd6af!important;border-color:#85502b}
 html[data-theme="dark"] .cvx-tabs button[aria-current=page]{color:#ff9b4a}
+
+/* Acompanhamento — interface operacional v3, light e dark. */
+.cvx-pedidos-panel{padding:22px;overflow:hidden}
+.cvx-pedidos-panel .cvx-panel-header{margin-bottom:9px}
+.cvx-pedidos-panel #filaCadastroInfo{background:transparent!important;color:var(--cvx-muted)!important;padding:3px 0;margin:7px 0}
+.cvx-pedidos-panel #cancelamentoFeedback:empty{display:none}
+.cvx-pedidos-scroll{border:1px solid var(--cvx-border);border-radius:12px;margin:14px 0 16px}
+.cvx-pedidos-scroll .cvx-pedidos-table{min-width:900px;font-size:12px}
+.cvx-pedidos-table thead{background:#f7f3ef}
+.cvx-pedidos-scroll .cvx-pedidos-table th{padding:12px 14px;color:var(--cvx-muted);font-size:11px;font-weight:700}
+.cvx-pedidos-scroll .cvx-pedidos-table td{padding:14px;vertical-align:middle;border-color:var(--cvx-border);overflow-wrap:normal}
+.cvx-pedidos-table tbody tr:last-child td{border-bottom:0}
+.cvx-pedidos-table tbody tr:hover{background:#faf6f2}
+.cvx-pedido-numero{font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
+.cvx-pedido-cpf,.cvx-pedido-loja,.cvx-pedido-data{font-variant-numeric:tabular-nums;white-space:nowrap}
+.cvx-pedido-cpf,.cvx-pedido-data{color:var(--cvx-muted)}
+.cvx-pedido-estado{min-width:175px}
+.cvx-status{display:inline-flex;align-items:center;gap:6px;padding:6px 10px;border-radius:999px;font-size:11px;line-height:1.25;font-weight:750;white-space:nowrap;background:#efebe7;color:#5f554f}
+.cvx-status::before{content:"";width:7px;height:7px;flex:0 0 7px;border-radius:50%;background:currentColor}
+.cvx-status--ativo{background:#e6f4eb;color:#17653b}
+.cvx-status--revisao{background:#fff0d8;color:#8c4a08}
+.cvx-status--erro{background:#fde8e7;color:#9b2727}
+.cvx-status--processando,.cvx-status--aguardando_validacao{background:#e8f0fc;color:#2356a0}
+.cvx-pedido-etapa{display:block;color:var(--cvx-muted);font-size:11px;margin-top:6px;line-height:1.4}
+.cvx-pedido-acoes-grupo{display:flex;gap:6px;align-items:center;flex-wrap:wrap;min-width:175px}
+.cvx-pedidos-scroll .cvx-pedido-acoes-grupo button{margin:0;min-height:34px;padding:7px 10px;font-size:11px;line-height:1.2;white-space:nowrap}
+.cvx-pedidos-scroll .cvx-pedido-acoes-grupo button.cvx-acao-icon{min-width:34px}
+.cvx-pedidos-scroll .cvx-pedido-acoes-grupo button.cvx-cancelar-pedido{font-size:19px}
+.cvx-testes-panel>summary,.cvx-tecnico>summary{cursor:pointer;font-weight:700;font-size:13px}
+.cvx-testes-panel>summary span{font-weight:400;color:var(--cvx-muted);font-size:12px;margin-left:8px}
+.cvx-testes-panel[open]>summary{margin-bottom:18px}
+.cvx-tecnico{margin-top:8px;padding:12px 0;border-top:1px solid var(--cvx-border)}
+.cvx-tecnico div{margin-top:12px;font-size:11px;color:var(--cvx-muted)}
+.cvx-tecnico code{display:block;margin-top:5px;overflow-wrap:anywhere;white-space:normal}
+.cvx-big-state[data-status="ativo"]{background:#e6f4eb;color:#17653b}
+.cvx-big-state[data-status="revisao"]{background:#fff0d8;color:#8c4a08}
+html[data-theme="dark"] .cvx-pedidos-table thead{background:#30251f}
+html[data-theme="dark"] .cvx-pedidos-table tbody tr:hover{background:#2d241f}
+html[data-theme="dark"] .cvx-status{background:#493d37;color:#e2d4cc}
+html[data-theme="dark"] .cvx-status--ativo,html[data-theme="dark"] .cvx-big-state[data-status="ativo"]{background:#183b2a;color:#b1e9c7}
+html[data-theme="dark"] .cvx-status--revisao,html[data-theme="dark"] .cvx-big-state[data-status="revisao"]{background:#49351d;color:#ffd49c}
+html[data-theme="dark"] .cvx-status--erro{background:#482629;color:#ffb5b5}
+html[data-theme="dark"] .cvx-status--processando,html[data-theme="dark"] .cvx-status--aguardando_validacao{background:#253950;color:#bfdcff}
+html[data-theme="dark"] .cvx-pedidos-scroll .cvx-pedido-acoes-grupo button.cvx-btn--outline{background:#2b231f;color:#f1be91;border-color:#96613f}
+@media(max-width:760px){.cvx-pedidos-panel{padding:14px}.cvx-pedidos-scroll .cvx-pedidos-table td,.cvx-pedidos-scroll .cvx-pedidos-table th{padding:12px 9px}.cvx-testes-panel>summary span{display:block;margin:5px 0 0 14px}}

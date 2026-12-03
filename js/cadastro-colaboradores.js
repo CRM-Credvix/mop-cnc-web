@@ -29,6 +29,47 @@
     aguardando_validacao:'Validando CPF',ativo:'Validado',
     erro:'Erro',revisao:'Revisão necessária',cancelado:'Cancelado'
   });
+  function numeroPedido(pedido){
+    const n=String(pedido?.numero_pedido??'');
+    return /^[1-9][0-9]*$/.test(n)?'#'+n.padStart(3,'0'):'—';
+  }
+  function rotuloStatus(status){return Object.hasOwn(ESTADOS,status)?ESTADOS[status]:'Status indisponível';}
+  function rotuloEtapa(pedido){
+    const status=pedido?.status, etapa=pedido?.etapa;
+    if(status==='ativo')return 'CPF e usuário confirmados';
+    if(status==='na_fila')return 'Aguardando processamento';
+    if(status==='aguardando_validacao')return 'Aguardando resposta do DNA';
+    if(status==='processando')return etapa==='validando'?'Consultando CPF':'Cadastro em andamento';
+    if(status==='cancelado')return 'Pedido cancelado';
+    const motivos={
+      dna_limite_supervisor_atingido:'Limite de supervisores',
+      dna_resposta_recusa_indicada:'Recusa do DNA',
+      contrato_cadastro_incompativel:'Dados incompatíveis',
+      cpf_existente_conflito_sso_sem_troca:'Divergência de SSO',
+      ausente_dna_gravacao_anterior_nao_conciliada:'Conferência de cadastro anterior',
+      ausente_dna_validacao_anterior_nao_conciliada:'Conferência de validação anterior',
+      controle_local_preexistente:'Conferência de histórico',
+      historico_local_consulta_nao_confirmada:'Conferência de histórico',
+      motor_nao_confirmou_envio:'Envio não confirmado',
+      piloto_cpf_sem_evidencia_ativo:'Ativação não confirmada',
+      piloto_monitoramento_sem_resultado:'Validação sem confirmação',
+      verificacao_manual:'Conferência necessária',
+      reserva_expirada:'Execução interrompida'
+    };
+    if(Object.hasOwn(motivos,etapa))return motivos[etapa];
+    return status==='revisao'?'Conferência necessária':status==='erro'?'Falha de processamento':'Etapa indisponível';
+  }
+  function estiloStatus(status){
+    return Object.hasOwn(ESTADOS,status)?status:'desconhecido';
+  }
+  function rotuloPerfil(perfil){return perfil==='CONSULTOR'?'Consultor':perfil==='SUPERVISOR'?'Supervisor':'—';}
+  function rotuloTeste(status){return status==='recebido'?'Recebido':status==='erro'?'Falha':status==='pendente'?'Aguardando robô':'—';}
+  function dadosTecnicos(id,etapa){
+    const painel=$('detalheTecnico');
+    painel.hidden=!id;painel.open=false;
+    $('detalheUuid').textContent=id||'—';
+    $('detalheCodigoEtapa').textContent=etapa||'—';
+  }
   function validarCPF(cpf) {
     if (!/^\d{11}$/.test(cpf) || /^(\d)\1{10}$/.test(cpf)) return false;
     for (let n=9;n<=10;n++) {
@@ -81,7 +122,7 @@
   }
   async function cancelarPedido(pedido,botao){
     if(somenteLeitura||!user||pedido.status!=='na_fila'||cancelandoPedidos.has(pedido.id))return;
-    if(!window.confirm('Cancelar o pedido '+String(pedido.id).slice(0,8)+'? O histórico será preservado.'))return;
+    if(!window.confirm('Cancelar o pedido '+numeroPedido(pedido)+'? O histórico será preservado.'))return;
     cancelandoPedidos.add(pedido.id);botao.disabled=true;
     const feedback=$('cancelamentoFeedback');
     if(feedback)feedback.textContent='Cancelando pedido…';
@@ -96,7 +137,7 @@
           if(feedback)feedback.textContent='Não foi possível confirmar o cancelamento. Atualize o acompanhamento antes de tentar novamente.';
         }
       }else if(data?.status==='cancelado'){
-        if(feedback)feedback.textContent='Pedido '+String(pedido.id).slice(0,8)+' cancelado. O histórico foi mantido.';
+        if(feedback)feedback.textContent='Pedido '+numeroPedido(pedido)+' cancelado. O histórico foi mantido.';
       }else if(feedback)feedback.textContent='Cancelamento não confirmado. Atualize o acompanhamento.';
     }catch(_){
       if(feedback)feedback.textContent='Cancelamento não confirmado. Atualize o acompanhamento.';
@@ -123,7 +164,7 @@
         return;
       }
       sessionStorage.removeItem(chave);
-      feedback.textContent='Novo pedido '+String(data.id).slice(0,8)+' enviado à fila. O pedido original permanece no histórico.';
+      feedback.textContent='Novo pedido enviado à fila. O pedido original permanece no histórico.';
       paginaPedidos=0;
     }catch(_){feedback.textContent='Repetição não confirmada. Use o mesmo botão para consultar ou repetir a tentativa com segurança.';}
     finally{repetindoPedidos.delete(pedido.id);botao.disabled=false;await carregarPedidos();await carregarConfig();}
@@ -142,7 +183,7 @@
     limparComprovante();
     const seq=comprovanteSeq,usuario=user.id;
     const modal=$('comprovanteModal'),info=$('comprovanteInfo');
-    $('comprovanteTitulo').textContent='Comprovante DNA — pedido '+String(pedido.id).slice(0,8);
+    $('comprovanteTitulo').textContent='Comprovante DNA — pedido '+numeroPedido(pedido);
     info.textContent='Consultando captura protegida…';
     if(!modal.open)modal.showModal();
     try{
@@ -156,7 +197,7 @@
       comprovanteUrl=URL.createObjectURL(new Blob([bytes],{type:'image/png'}));
       $('comprovanteImagem').src=comprovanteUrl;$('comprovanteImagem').hidden=false;
       const download=$('comprovanteDownload');download.href=comprovanteUrl;
-      download.download='comprovante-dna-'+String(pedido.id).slice(0,8)+'.png';download.hidden=false;
+      download.download='comprovante-dna-'+numeroPedido(pedido).replace('#','')+'.png';download.hidden=false;
       info.textContent='Captura real do DNA • '+dataPt(data.criado_em);
     }catch(_){if(seq===comprovanteSeq)info.textContent='Não foi possível carregar o comprovante protegido.';}
   }
@@ -168,49 +209,56 @@
     try {
       const inicio=paginaPedidos*TAM_PAGINA;
       const {data,error,count}=await client.from('dna_cadastro_solicitacoes')
-        .select('id,cpf_final4,lojas,perfil,subperfil,status,etapa,motivo_publico,atualizado_em',{count:'exact'})
+        .select('id,numero_pedido,cpf_final4,lojas,perfil,subperfil,status,etapa,motivo_publico,atualizado_em',{count:'exact'})
         .order('criado_em',{ascending:false}).order('id',{ascending:false}).range(inicio,inicio+TAM_PAGINA-1);
       if(error)throw new Error('fila_inacessivel');
       pedidos=data||[];totalPedidos=count??pedidos.length;
       corpo.replaceChildren();
       for(const pedido of pedidos){
         const tr=document.createElement('tr');
-        for(const val of [String(pedido.id).slice(0,8),'***'+pedido.cpf_final4,
-          (pedido.lojas||[]).join(', '),pedido.perfil,pedido.etapa,
-          ESTADOS[pedido.status]||pedido.status,dataPt(pedido.atualizado_em)]){
-          const td=document.createElement('td');td.textContent=String(val||'—');tr.append(td);
-        }
+        const celula=(valor,classe)=>{const td=document.createElement('td');td.textContent=String(valor||'—');if(classe)td.className=classe;tr.append(td);return td;};
+        celula(numeroPedido(pedido),'cvx-pedido-numero');
+        celula('CPF •••• '+String(pedido.cpf_final4||'—'),'cvx-pedido-cpf');
+        celula((pedido.lojas||[]).join(', '),'cvx-pedido-loja');
+        celula(rotuloPerfil(pedido.perfil));
+        const estado=document.createElement('td');estado.className='cvx-pedido-estado';
+        const badge=document.createElement('span');badge.className='cvx-status cvx-status--'+estiloStatus(pedido.status);badge.textContent=rotuloStatus(pedido.status);
+        const etapa=document.createElement('small');etapa.className='cvx-pedido-etapa';etapa.textContent=rotuloEtapa(pedido);
+        estado.append(badge,etapa);tr.append(estado);
+        const atualizado=celula(dataPt(pedido.atualizado_em),'cvx-pedido-data');
         const td=document.createElement('td'),botao=document.createElement('button');
-        botao.type='button';botao.textContent='Visualizar pedido';botao.className='cvx-btn cvx-btn--outline';
+        td.className='cvx-pedido-acoes';const grupo=document.createElement('div');grupo.className='cvx-pedido-acoes-grupo';td.append(grupo);
+        botao.type='button';botao.textContent='Visualizar';botao.className='cvx-btn cvx-btn--outline';
+        botao.title='Visualizar pedido '+numeroPedido(pedido);botao.setAttribute('aria-label',botao.title);
         botao.addEventListener('click',()=>mostrarPedido(pedido,botao));
-        td.append(botao);
+        grupo.append(botao);
         if(!somenteLeitura&&TERMINAIS.has(pedido.status)){
           const repetir=document.createElement('button');
           repetir.type='button';repetir.textContent='↻';repetir.className='cvx-btn cvx-btn--outline cvx-acao-icon';
-          repetir.title='Repetir cadastro';repetir.setAttribute('aria-label','Repetir cadastro '+String(pedido.id).slice(0,8));
+          repetir.title='Repetir cadastro';repetir.setAttribute('aria-label','Repetir cadastro '+numeroPedido(pedido));
           repetir.disabled=repetindoPedidos.has(pedido.id)||!cadastroAtivo;
-          repetir.addEventListener('click',()=>repetirPedido(pedido,repetir));td.append(repetir);
+          repetir.addEventListener('click',()=>repetirPedido(pedido,repetir));grupo.append(repetir);
         }
         if(pedido.status==='ativo'){
           const print=document.createElement('button');
           print.type='button';print.textContent='Comprovante';print.className='cvx-btn cvx-btn--outline cvx-acao-icon';
           print.title='Visualizar e salvar captura real do DNA';
-          print.addEventListener('click',()=>abrirComprovante(pedido));td.append(print);
+          print.addEventListener('click',()=>abrirComprovante(pedido));grupo.append(print);
         }
         if(!somenteLeitura&&pedido.status==='na_fila'){
           const cancelar=document.createElement('button');
           cancelar.type='button';cancelar.textContent='×';cancelar.className='cvx-cancelar-pedido';
           cancelar.title='Cancelar pedido ainda na fila';
-          cancelar.setAttribute('aria-label','Cancelar pedido '+String(pedido.id).slice(0,8));
+          cancelar.setAttribute('aria-label','Cancelar pedido '+numeroPedido(pedido));
           cancelar.disabled=cancelandoPedidos.has(pedido.id);
           cancelar.addEventListener('click',()=>cancelarPedido(pedido,cancelar));
-          td.append(cancelar);
+          grupo.append(cancelar);
         }
         tr.append(td);corpo.append(tr);
       }
       if(!pedidos.length){
         const tr=document.createElement('tr'),td=document.createElement('td');
-        td.colSpan=8;td.textContent='Nenhuma solicitação nesta página.';
+        td.colSpan=7;td.textContent='Nenhuma solicitação nesta página.';
         tr.append(td);corpo.append(tr);
       }
       $('filaCadastroInfo').textContent=totalPedidos+' solicitações registradas. '+pedidos.length+' nesta página.';
@@ -271,11 +319,13 @@
     const textoOriginal=botao?.textContent||'Visualizar pedido';
     if(botao){botao.disabled=true;botao.textContent='Carregando…';}
     limparDadosColaborador();
-    $('detalheId').textContent=String(pedido.id).slice(0,8);
-    $('detalheEtapa').textContent=pedido.etapa||'—';
+    $('detalheId').textContent=numeroPedido(pedido);
+    $('detalheEtapa').textContent=rotuloEtapa(pedido);
+    dadosTecnicos(pedido.id,pedido.etapa);
     $('detalheAtualizado').textContent=dataPt(pedido.atualizado_em);
-    $('detalheSituacao').textContent=ESTADOS[pedido.status]||pedido.status;
-    $('detalheStatus').textContent=ESTADOS[pedido.status]||pedido.status;
+    $('detalheSituacao').textContent=rotuloStatus(pedido.status);
+    $('detalheStatus').textContent=rotuloStatus(pedido.status);
+    $('detalheStatus').dataset.status=estiloStatus(pedido.status);
     $('detalheTexto').textContent=pedido.motivo_publico||
       'Acompanhe o pedido no DNA. Sem confirmação explícita, o status não será Validado.';
     $('dadosColaboradorCard').hidden=false;
@@ -338,8 +388,7 @@
         throw new Error('RESPOSTA_NAO_CONFIRMADA');
       }
       if(!data?.id)throw new Error('RESPOSTA_NAO_CONFIRMADA');
-      $('formFeedback').textContent='Pedido '+String(data.id).slice(0,8)+
-        ' registrado. Acompanhe a fila; isso ainda não confirma cadastro no DNA.';
+      $('formFeedback').textContent='Pedido registrado. Acompanhe a fila; isso ainda não confirma cadastro no DNA.';
       form.reset();idempotencia=crypto.randomUUID();paginaPedidos=0;limparErrosCampos();validarLojaDigitada();
       await carregarConfig();
       await carregarPedidos();
@@ -362,7 +411,7 @@
   function aba(nome, atualizarHash = true) {
     if (!['solicitacao','acompanhamento','detalhe'].includes(nome)) nome='solicitacao';
     if(somenteLeitura&&nome==='solicitacao') nome='acompanhamento';
-    if(nome!=='detalhe')limparDadosColaborador();
+    if(nome!=='detalhe'){limparDadosColaborador();dadosTecnicos(null,null);}
     document.querySelectorAll('[data-view]').forEach(p => p.hidden = p.dataset.view !== nome);
     document.querySelectorAll('[data-tab]').forEach(btn => {
       if (btn.dataset.tab === nome) btn.setAttribute('aria-current','page');
@@ -479,8 +528,10 @@
     limparDadosColaborador();
     $('eventosLista').replaceChildren();
     $('eventosInfo').textContent='Este registro é somente um teste de conectividade.';
-    $('detalheId').textContent = item ? String(item.id).slice(0,8) : '—';
-    $('detalheEtapa').textContent = item?.etapa || '—';
+    $('detalheId').textContent = item ? 'Teste de conexão' : '—';
+    $('detalheEtapa').textContent = item ? rotuloTeste(item.status) : '—';
+    delete $('detalheStatus').dataset.status;
+    dadosTecnicos(item?.id,item?.etapa);
     $('detalheAtualizado').textContent = item ? dataPt(item.atualizado_em) : '—';
     $('detalheSituacao').textContent = item ? 'Teste de conectividade' : 'Fluxo ilustrativo';
     $('detalheStatus').textContent = item?.status === 'recebido' ? 'Teste recebido' :
@@ -505,8 +556,7 @@
       corpo.replaceChildren();
       for (const item of testes) {
         const tr = document.createElement('tr');
-        for (const valor of [String(item.id).slice(0,8), 'Conectividade', 
-          String(item.etapa), String(item.status),dataPt(item.atualizado_em)]) {
+        for (const valor of ['Conectividade', rotuloTeste(item.status),dataPt(item.atualizado_em)]) {
           const td = document.createElement('td');
           td.textContent = valor;
           tr.append(td);
@@ -521,14 +571,14 @@
       if (!testes.length) {
         const tr = document.createElement('tr');
         const td = document.createElement('td');
-        td.colSpan=6;
+        td.colSpan=4;
         td.textContent='Nenhum teste de conectividade cadastrado.';
         tr.append(td);corpo.append(tr);
       }
 
       $('filaInfo').textContent = testes.length
         ? testes.length + ' testes de conectividade listados. Nenhum cadastro DNA executado.'
-        : 'Nenhum teste registrado. O cadastro automático ainda não está habilitado.';
+        : 'Nenhum teste de conectividade registrado.';
     } catch (_) {
       $('filaInfo').textContent='Não foi possível consultar a fila de testes. Verifique a sessão.';
     } finally {
