@@ -14,9 +14,7 @@
     {id:'history',label:'Histórico de emissões',icon:'◷',href:'historico.html'},
     {id:'help',label:'Ajuda',icon:'?',href:'app.html#ajuda'},
     {id:'cadastro',label:'Cadastro de colaboradores',icon:'+',href:'cadastro-colaboradores.html',admin:true},
-    {id:'gestao',label:'Padronização DNA',icon:'◇',href:'perfis-dna.html#gestao',admin:true},
-    {id:'acompanhamento',label:'Acompanhamento DNA',icon:'⌁',href:'perfis-dna.html#acompanhamento',admin:true},
-    {id:'auditoria',label:'Histórico DNA',icon:'☰',href:'perfis-dna.html#auditoria',admin:true}
+    {id:'gestao',label:'Padronização DNA',icon:'◇',href:'perfis-dna.html#gestao',admin:true}
   ]);
 
   const normalize = value => String(value||'').trim().toLowerCase();
@@ -42,7 +40,7 @@
     if (isCadastro) return 'cadastro';
     if (isDna) {
       const key=location.hash.slice(1).toLowerCase();
-      return routes.includes(key)?key:'gestao';
+      return 'gestao'; // Acompanhamento e detalhes sao abas internas
     }
     const path=location.pathname.toLowerCase();
     if (path.endsWith('/historico.html')||path.endsWith('/pedido.html')) return 'history';
