@@ -12,6 +12,7 @@
     if(button.disabled)return;
     feedback.hidden=true;
     button.disabled=true;
+    button.setAttribute('aria-busy','true');
     button.textContent='Enviando...';
     const value=email.value.trim().toLowerCase();
     try{
@@ -31,6 +32,7 @@
       feedback.hidden=false;
     }finally{
       button.disabled=false;
+      button.removeAttribute('aria-busy');
       button.innerHTML='Enviar link <span aria-hidden="true">→</span>';
     }
   });

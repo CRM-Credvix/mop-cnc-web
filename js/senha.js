@@ -33,6 +33,7 @@
     }
     if(pass.value!==confirm.value){showError('As senhas não conferem.');return;}
     button.disabled=true;
+    button.setAttribute('aria-busy','true');
     try{
       const {error}=await client.auth.updateUser({password:pass.value});
       if(error)throw error;
@@ -40,6 +41,6 @@
       try{await client.auth.signOut({scope:'local'});}catch(error){}
       location.replace('index.html?senha=definida');
     }catch(error){showError('Não foi possível definir a senha. Verifique o link e tente novamente.');}
-    finally{button.disabled=!ready;}
+    finally{button.disabled=!ready;button.removeAttribute('aria-busy');}
   });
 })();

@@ -264,6 +264,8 @@
   async function loadQueue(){
     if(shell.hidden||loading)return;
     loading=true;
+    const busyNodes=['dnaRefresh','dnaAuditRefresh','dnaRecentRows','dnaQueueRows','dnaAuditRows'].map($);
+    busyNodes.forEach(node=>node.setAttribute('aria-busy','true'));
     $('dnaRefresh').disabled=true;
     $('dnaAuditRefresh').disabled=true;
     try{
@@ -287,6 +289,7 @@
       safeText($('dnaRecentStatus'),msg);
     }finally{
       loading=false;
+      busyNodes.forEach(node=>node.removeAttribute('aria-busy'));
       $('dnaRefresh').disabled=false;
       $('dnaAuditRefresh').disabled=false;
     }
@@ -314,7 +317,7 @@
     }catch(err){informError(err);message(err.message,true);return;}
     const digest=JSON.stringify([code,mode,rows]);
     if(retriesDigest!==digest){retriesDigest=digest;retryKey=crypto.randomUUID();}
-    sending=true;available();
+    sending=true;$('dnaSubmit').setAttribute('aria-busy','true');available();
     message('Enviando solicitação única ao Supabase... Não clique novamente.');
     try{
       const {data,error}=await client.rpc('dna_web_criar_lote_v2',{
@@ -334,7 +337,7 @@
       await loadModels();
       await loadQueue();
       message(safeRequestError(err),true);
-    }finally{sending=false;available();}
+    }finally{sending=false;$('dnaSubmit').removeAttribute('aria-busy');available();}
   }
   $('dnaSubmit').addEventListener('click',submit);
   $('dnaNames').addEventListener('input',available);
