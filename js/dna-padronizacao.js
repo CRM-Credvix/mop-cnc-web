@@ -34,6 +34,7 @@
   let modeAddEnabled=false;
   const reauthorizing=new Set();
   let cachedLotes=[],cachedItems=[];
+  let selectedDetailId=null;
   const selected=()=>document.querySelector('input[name="dnaProfile"]:checked')?.value||'';
   const selectedMode=()=>document.querySelector('input[name="dnaMode"]:checked')?.value||'completa';
   const fmtDate=s=>s?new Date(s).toLocaleString('pt-BR'):'—';
@@ -161,37 +162,63 @@
       reauthorizing.delete(item.id);botao.disabled=false;await loadQueue();
     }
   }
+  function showDetails(item){
+    selectedDetailId=item.id;
+    updateSelectedDetail();
+    document.querySelector('[data-dna-tab="auditoria"]')?.click();
+  }
+  function updateSelectedDetail(){
+    const area=$('dnaSelectedDetail'),hint=$('dnaSelectedDetailHint');
+    if(!area||!hint)return;
+    const item=cachedItems.find(x=>x.id===selectedDetailId);
+    const lote=item?cachedLotes.find(x=>x.id===item.lote_id):null;
+    if(!item||!lote){area.hidden=true;hint.hidden=false;hint.textContent='Selecione “Ver detalhes” no Acompanhamento para consultar um colaborador.';return;}
+    area.hidden=false;hint.hidden=true;
+    safeText($('dnaDetailName'),item.nome);
+    safeText($('dnaDetailModel'),labels[lote.modelo]||'Não identificado');
+    safeText($('dnaDetailCpf'),'•••'+item.cpf_final4);
+    safeText($('dnaDetailMode'),modeLabels[lote.modalidade]||'Não identificado');
+    safeText($('dnaDetailState'),situation(item));
+    safeText($('dnaDetailUpdated'),fmtDate(item.atualizado_em));
+    const d=item.resultado?.diferencas_depois;
+    safeText($('dnaDetailDiff'),Number.isInteger(d)?String(d):'Não disponível');
+    const saved=item.resultado?.gravacao_acionada;
+    safeText($('dnaDetailSaved'),typeof saved==='boolean'?(saved?'Sim':'Não'):'Não informado');
+  }
   function cell(row,value){
     const td=row.insertCell();
     safeText(td,value);
   }
-  function renderRows(tbody,items,withActions=false){
+  function renderRows(tbody,items,kind='recent'){
     tbody.replaceChildren();
     for(const item of items){
       const lote=cachedLotes.find(x=>x.id===item.lote_id);
       if(!lote)continue;
       const tr=tbody.insertRow();
-      cell(tr,String(lote.id).slice(0,8));
       cell(tr,labels[lote.modelo]||'Não identificado');
       cell(tr,item.nome);
       cell(tr,'•••'+item.cpf_final4);
       cell(tr,(modeLabels[lote.modalidade]||'Modalidade não identificada')+' · '+situation(item));
       cell(tr,fmtDate(item.atualizado_em));
-      if(withActions){
+      if(kind!=='recent'){
         const td=tr.insertCell();
-        if(podeReautorizar(item)){
+        if(kind==='queue'&&podeReautorizar(item)){
           const botao=document.createElement('button');
           botao.type='button';botao.className='dna-button dna-button--secondary';
           botao.textContent='Reautorizar';botao.title='Somente solicitação expirada sem início de execução';
           botao.disabled=reauthorizing.has(item.id);
           botao.addEventListener('click',()=>reautorizar(item,botao));
           td.append(botao);
-        }else{safeText(td,'—');}
+        }else if(kind==='queue'||kind==='audit'){
+          const detail=document.createElement('button');
+          detail.type='button';detail.className='dna-button dna-button--secondary';
+          detail.textContent='Ver detalhes';detail.addEventListener('click',()=>showDetails(item));td.append(detail);
+        }
       }
     }
     if(!tbody.children.length){
       const tr=tbody.insertRow(),td=tr.insertCell();
-      td.colSpan=withActions?7:6;td.className='dna-empty-row';
+      td.colSpan=kind==='recent'?5:6;td.className='dna-empty-row';
       td.textContent='Nenhuma solicitação de padronização registrada.';
     }
   }
@@ -220,17 +247,18 @@
     const filtered=cachedItems.filter(item=>{
       const lote=cachedLotes.find(x=>x.id===item.lote_id);
       if(!lote)return false;
-      const hay=(lote.id+' '+(labels[lote.modelo]||'')+' '+item.nome+' '+situation(item))
+      const hay=((labels[lote.modelo]||'')+' '+item.nome+' '+situation(item))
         .toLocaleLowerCase('pt-BR');
       return !term||hay.includes(term);
     });
-    renderRows($('dnaAuditRows'),filtered.slice(0,150));
+    renderRows($('dnaAuditRows'),filtered.slice(0,150),'audit');
   }
   function render(){
     cachedItems.sort((a,b)=>new Date(b.atualizado_em||0)-new Date(a.atualizado_em||0));
     renderRows($('dnaRecentRows'),cachedItems.slice(0,6));
-    renderRows($('dnaQueueRows'),cachedItems.slice(0,150),true);
+    renderRows($('dnaQueueRows'),cachedItems.slice(0,150),'queue');
     updateAudit();
+    updateSelectedDetail();
     updateMetrics();
   }
   async function loadQueue(){
@@ -298,7 +326,7 @@
       $('dnaNames').value='';
       $('dnaNames').dispatchEvent(new Event('input',{bubbles:true}));
       retriesDigest='';retryKey='';
-      message('Solicitação '+String(data).slice(0,8)+' registrada. Consulte o Acompanhamento.');
+      message('Solicitação registrada com segurança. Consulte o Acompanhamento.');
       await loadQueue();
       await loadModels();
       document.querySelector('[data-target="acompanhamento"]')?.click();
