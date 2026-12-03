@@ -13,7 +13,7 @@
   <link rel="stylesheet" href="css/perfis-dna.css?v=2026-10-22-01">
   <link rel="stylesheet" href="css/mop-shell.css?v=20261023-02b">
   <link rel="stylesheet" href="css/perfis-dna-theme.css?v=20261104-01">
-  <link rel="stylesheet" href="css/dna-padronizacao.css?v=20261104-origin-2">
+  <link rel="stylesheet" href="css/dna-padronizacao.css?v=20261203-dna-tabs">
 </head>
 <body class="dna-body">
   <div class="mop-shell dna-app-shell" id="dnaShell" hidden>
@@ -25,6 +25,12 @@
           <strong>ⓘ PADRONIZAÇÃO DNA</strong>
           <span>Um único fluxo para padronizar usuários. O robô compara as 224 permissões antes de gravar e verifica novamente após salvar. A execução web será liberada somente depois da homologação.</span>
         </div>
+
+        <nav class="dna-local-tabs" aria-label="Padronização DNA">
+          <button type="button" data-dna-tab="gestao" data-target="gestao" aria-current="page">♧ &nbsp; Nova solicitação</button>
+          <button type="button" data-dna-tab="acompanhamento" data-target="acompanhamento">◷ &nbsp; Acompanhamento</button>
+          <button type="button" data-dna-tab="auditoria" data-target="auditoria">☷ &nbsp; Detalhes do processo</button>
+        </nav>
 
         <section class="dna-stage active" data-stage="gestao" aria-label="Nova padronização">
           <div class="dna-page-head">
@@ -152,8 +158,8 @@
             <p class="dna-subcopy" id="dnaRecentStatus">Carregando solicitações...</p>
             <div class="dna-table-shell">
               <table class="dna-table" aria-label="Últimas padronizações">
-                <thead><tr><th>Solicitação</th><th>Modelo</th><th>Colaborador</th><th>CPF final</th><th>Situação</th><th>Atualizado</th></tr></thead>
-                <tbody id="dnaRecentRows"><tr><td class="dna-empty-row" colspan="6">Nenhuma solicitação registrada.</td></tr></tbody>
+                <thead><tr><th>Modelo</th><th>Colaborador</th><th>CPF final</th><th>Situação</th><th>Atualizado</th></tr></thead>
+                <tbody id="dnaRecentRows"><tr><td class="dna-empty-row" colspan="5">Nenhuma solicitação registrada.</td></tr></tbody>
               </table>
             </div>
           </section>
@@ -182,8 +188,8 @@
             <p id="dnaReauthFeedback" role="status" aria-live="polite" class="dna-subcopy"></p>
             <div class="dna-table-shell">
               <table class="dna-table" aria-label="Situação das padronizações">
-                <thead><tr><th>Solicitação</th><th>Modelo</th><th>Colaborador</th><th>CPF final</th><th>Situação</th><th>Atualizado</th><th>Ação</th></tr></thead>
-                <tbody id="dnaQueueRows"><tr><td class="dna-empty-row" colspan="7">Nenhuma solicitação registrada.</td></tr></tbody>
+                <thead><tr><th>Modelo</th><th>Colaborador</th><th>CPF final</th><th>Situação</th><th>Atualizado</th><th>Ação</th></tr></thead>
+                <tbody id="dnaQueueRows"><tr><td class="dna-empty-row" colspan="6">Nenhuma solicitação registrada.</td></tr></tbody>
               </table>
             </div>
           </section>
@@ -197,21 +203,35 @@
         <section class="dna-stage" data-stage="auditoria" aria-label="Histórico de padronização">
           <div class="dna-page-head">
             <div><p class="dna-eyebrow">RASTREABILIDADE</p>
-              <h1>Histórico de <span>padronizações</span></h1>
+              <h1>Detalhes do <span>processo</span></h1>
               <p>Registro das solicitações e resultados do robô, sem uma fila paralela de conferência.</p>
             </div>
             <div class="dna-head-actions"><button id="dnaAuditRefresh" class="dna-button dna-button--secondary" type="button">⟳ Atualizar</button></div>
           </div>
+          <section class="dna-card" id="dnaSelectedDetailCard">
+            <h2>Resultado individual</h2>
+            <p class="dna-subcopy" id="dnaSelectedDetailHint" role="status">Selecione “Ver detalhes” no Acompanhamento para consultar um colaborador.</p>
+            <div class="dna-process-summary" id="dnaSelectedDetail" hidden>
+              <div><span>Colaborador</span><strong id="dnaDetailName">—</strong></div>
+              <div><span>Modelo</span><strong id="dnaDetailModel">—</strong></div>
+              <div><span>CPF final</span><strong id="dnaDetailCpf">—</strong></div>
+              <div><span>Modalidade</span><strong id="dnaDetailMode">—</strong></div>
+              <div><span>Situação</span><strong id="dnaDetailState">—</strong></div>
+              <div><span>Última atualização</span><strong id="dnaDetailUpdated">—</strong></div>
+              <div><span>Diferenças após validação</span><strong id="dnaDetailDiff">—</strong></div>
+              <div><span>Gravação solicitada</span><strong id="dnaDetailSaved">—</strong></div>
+            </div>
+          </section>
           <section class="dna-card">
             <div class="dna-table-head">
-              <div><h2>Solicitações de padronização</h2><p>Uma nova solicitação após conclusão será registrada como nova execução, preservando o histórico anterior.</p></div>
+              <div><h2>Histórico de padronizações</h2><p>Uma nova solicitação após conclusão será registrada como nova execução, preservando o histórico anterior.</p></div>
             </div>
-            <label for="dnaAuditSearch" class="dna-padronizacao-search-label">Filtrar por nome, modelo ou número de solicitação</label>
+            <label for="dnaAuditSearch" class="dna-padronizacao-search-label">Filtrar por colaborador, modelo ou situação</label>
             <input id="dnaAuditSearch" type="search" autocomplete="off" placeholder="Buscar no histórico">
             <p class="dna-subcopy" id="dnaAuditStatus" role="status">Carregando histórico...</p>
             <div class="dna-table-shell">
               <table class="dna-table" aria-label="Histórico de padronizações">
-                <thead><tr><th>Solicitação</th><th>Modelo</th><th>Colaborador</th><th>CPF final</th><th>Situação</th><th>Atualizado</th></tr></thead>
+                <thead><tr><th>Modelo</th><th>Colaborador</th><th>CPF final</th><th>Situação</th><th>Atualizado</th><th>Ação</th></tr></thead>
                 <tbody id="dnaAuditRows"><tr><td class="dna-empty-row" colspan="6">Nenhuma padronização registrada.</td></tr></tbody>
               </table>
             </div>
@@ -231,8 +251,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
-  <script src="js/mop-shell.js?v=20261117-hub1"></script>
-  <script src="js/perfis-dna.js?v=20261104-unico"></script>
-  <script src="js/dna-padronizacao.js?v=20261203-reautorizar1"></script>
+  <script src="js/mop-shell.js?v=20261203-dna-tabs"></script>
+  <script src="js/perfis-dna.js?v=20261203-dna-tabs"></script>
+  <script src="js/dna-padronizacao.js?v=20261203-dna-details2"></script>
 </body>
 </html>
