@@ -14,7 +14,7 @@
     SUPERVISOR_2:{profile:'Supervisor',sub:'Supervisor 2'}
   });
   const normalize=s=>String(s||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLocaleLowerCase('pt-BR').trim();
-  const stageTitles={gestao:'Padronização de Perfis DNA',acompanhamento:'Acompanhamento da padronização',auditoria:'Histórico de padronizações'};
+  const stageTitles={gestao:'Nova solicitação DNA',acompanhamento:'Acompanhamento DNA',auditoria:'Detalhes do processo DNA'};
   function selectedModel(){
     const checked=document.querySelector('input[name="dnaProfile"]:checked');
     return models[checked?.value]?checked.value:'CONSULTOR_2';
@@ -45,15 +45,19 @@
     document.querySelectorAll('.dna-stage').forEach(el=>{
       el.classList.toggle('active',el.dataset.stage===next);
     });
+    document.querySelectorAll('[data-dna-tab]').forEach(el=>{
+      if(el.dataset.dnaTab===next)el.setAttribute('aria-current','page');
+      else el.removeAttribute('aria-current');
+    });
     document.querySelectorAll('.dna-side-link').forEach(el=>{
       const active=el.dataset.target===next;
       el.classList.toggle('active',active);
       if(active)el.setAttribute('aria-current','page');
       else el.removeAttribute('aria-current');
     });
-    if($('dnaBreadcrumb'))$('dnaBreadcrumb').textContent='Início › '+stageTitles[next];
     if(replace&&location.hash!=='#'+next)history.replaceState(null,'','#'+next);
     window.MOP_SHELL?.syncRoute();
+    if($('dnaBreadcrumb'))$('dnaBreadcrumb').textContent='Início › Padronização DNA › '+stageTitles[next];
     window.dispatchEvent(new CustomEvent('dna:stage-change',{detail:{stage:next}}));
   }
   function bind(){
