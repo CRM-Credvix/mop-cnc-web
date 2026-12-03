@@ -205,6 +205,8 @@
     if (!user||carregandoPedidos) return;
     carregandoPedidos=true;
     const corpo=$('filaCadastroRows');
+    corpo.setAttribute('aria-busy','true');
+    $('atualizarCadastros').setAttribute('aria-busy','true');
     $('atualizarCadastros').disabled=true;atualizarPaginacao();
     try {
       const inicio=paginaPedidos*TAM_PAGINA;
@@ -263,7 +265,7 @@
       }
       $('filaCadastroInfo').textContent=totalPedidos+' solicitações registradas. '+pedidos.length+' nesta página.';
     }catch(_){$('filaCadastroInfo').textContent='Fila indisponível ou sem permissão para este usuário.';}
-    finally{carregandoPedidos=false;$('atualizarCadastros').disabled=false;atualizarPaginacao();await atualizarMetricasCadastro();}
+    finally{carregandoPedidos=false;corpo.removeAttribute('aria-busy');$('atualizarCadastros').removeAttribute('aria-busy');$('atualizarCadastros').disabled=false;atualizarPaginacao();await atualizarMetricasCadastro();}
   }
   async function mostrarEventos(pedidoId) {
     const lista=$('eventosLista');
@@ -374,6 +376,7 @@
     };
     enviando=true;
     $('solicitar').disabled=true;
+    $('solicitar').setAttribute('aria-busy','true');
     $('formFeedback').textContent='Enviando pedido à API segura…';
     try {
       const {data,error}=await client.functions.invoke('cadastro-dna-criar',{body:dados});
@@ -399,6 +402,7 @@
       // Sem resposta conclusiva, NUNCA gerar nova idempotencia nem repetir automaticamente.
     }finally{
       enviando=false;
+      $('solicitar').removeAttribute('aria-busy');
       $('solicitar').disabled=somenteLeitura||!cadastroAtivo;
     }
   }

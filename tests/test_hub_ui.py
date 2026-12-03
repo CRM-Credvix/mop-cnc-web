@@ -11,8 +11,8 @@ server = ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(SimpleHTTPReque
 threading.Thread(target=server.serve_forever, daemon=True).start()
 BASE = f"http://127.0.0.1:{server.server_port}/"
 
-def new_page(browser, width=1440, email=None):
-    context = browser.new_context(viewport={"width":width,"height":900}, reduced_motion="reduce")
+def new_page(browser, width=1440, email=None, motion="reduce"):
+    context = browser.new_context(viewport={"width":width,"height":900}, reduced_motion=motion)
     def handle(route):
         url = route.request.url
         if url.startswith(BASE):
@@ -38,18 +38,30 @@ def check_width(page):
 def run():
     with sync_playwright() as p:
         browser=p.chromium.launch()
-        c,page,err=new_page(browser)
+        c,page,err=new_page(browser,motion="no-preference")
         page.goto(BASE+"index.html")
         page.locator("#loginUser").fill("operador@example.invalid")
         page.locator("#loginPass").fill("wrong")
+        page.evaluate("""() => {
+            const auth=MOP_SUPABASE.auth,signIn=auth.signInWithPassword.bind(auth);
+            auth.signInWithPassword=async (...args)=>{await new Promise(r=>setTimeout(r,650));return signIn(...args);};
+        }""")
         page.locator("#togglePass").click()
         expect(page.locator("#loginPass")).to_have_attribute("type","text")
         page.locator("#loginForm button[type=submit]").click()
+        expect(page.locator("#loginForm")).to_have_attribute("aria-busy","true")
+        assert page.locator("#loginForm button[type=submit]").evaluate("(el)=>getComputedStyle(el,'::after').animationName")=="hub-motion-spin"
         expect(page.locator("#loginError")).to_be_visible()
+        expect(page.locator("#loginForm")).not_to_have_attribute("aria-busy","true")
         page.locator("#loginPass").fill("synthetic-test-password")
         page.locator("#loginForm button[type=submit]").click()
         expect(page.locator("#metricSent")).to_have_text("9")
         expect(page.locator("[data-hub-admin]").first).to_be_hidden()
+        assert page.locator("#hubChart > span").count()==4
+        assert page.locator(".hub-quick").first.evaluate("(el)=>getComputedStyle(el).transitionProperty")!="all"
+        page.evaluate("MOPTheme.setPreference('dark')")
+        expect(page.locator("html")).to_have_attribute("data-theme","dark")
+        page.evaluate("MOPTheme.setPreference('light')")
         page.locator('[data-mop-route="app"]').click()
         page.locator("#franchiseSearch").fill("12345")
         page.locator("#franchiseSearch").press("ArrowDown")
@@ -112,8 +124,40 @@ def run():
         expect(page.locator('[data-mop-route="overview"]')).to_have_count(0)
         assert not err,err
         c.close()
-        browser.close()
         print("PASS RH read-only navigation (mock)")
+        for motion in ["no-preference","reduce"]:
+            c,page,err=new_page(browser,390,"crm@credvix.com",motion=motion)
+            page.goto(BASE+"app.html")
+            expect(page.locator("#metricSent")).to_have_text("9")
+            page.locator(".mop-nav__toggle").click()
+            expect(page.locator(".mop-nav__panel")).to_be_visible()
+            page.keyboard.press("Escape")
+            expect(page.locator(".mop-nav__panel")).to_be_hidden()
+            page.locator("#franchiseSearch").scroll_into_view_if_needed()
+            page.locator("#franchiseSearch").fill("12345")
+            expect(page.locator("#franchiseOptions")).to_be_visible()
+            duration=page.locator("#franchiseOptions").evaluate("(el)=>getComputedStyle(el).animationDuration")
+            if motion=="reduce":
+                assert all(float(x.strip().removesuffix("s"))<=.0001 for x in duration.split(",")),duration
+            page.locator("#franchiseSearch").press("Escape")
+            expect(page.locator("#franchiseOptions")).to_be_hidden()
+            page.goto(BASE+"cadastro-colaboradores.html")
+            expect(page.locator("#cadastroShell")).to_be_visible()
+            page.locator('[data-tab="acompanhamento"]').click()
+            expect(page.locator('[data-view="acompanhamento"]')).to_be_visible()
+            page.locator("#comprovanteModal").evaluate("(el)=>el.showModal()")
+            expect(page.locator("#comprovanteModal")).to_be_visible()
+            page.locator("#comprovanteFechar").click()
+            expect(page.locator("#comprovanteModal")).to_be_hidden()
+            page.goto(BASE+"perfis-dna.html")
+            expect(page.locator("#dnaShell")).to_be_visible()
+            page.locator('[data-dna-tab="acompanhamento"]').click()
+            expect(page.locator('[data-stage="acompanhamento"]')).to_be_visible()
+            check_width(page)
+            assert not err,(motion,err)
+            c.close()
+            print("PASS drawer, dropdown, modal, tabs and motion preference:",motion)
+        browser.close()
 
 try:
     run()

@@ -73,12 +73,12 @@
 
 /* Transitions limited to explicit properties. Theme colors need a small
    repaint, whereas movement uses opacity/transform only. */
-:where(body,.app-main,.login-panel,.topbar,.card,.metric-card,.login-card,
+:is(body,.app-main,.login-panel,.topbar,.card,.metric-card,.login-card,
        .cvx-card,.cvx-metric,.dna-card,.dna-stat-card,.hub-quick,
        .button,.cvx-btn,.dna-button,.theme-choice,.mop-nav__item,
        .dna-profile-option,.cvx-tabs button,.dna-local-tabs button,
        .table-action,.combo-option,.field input,.field select,
-       .cvx-field input,.cvx-field select,#dnaNames,#dnaAuditSearch,
+       .cvx-field input,.cvx-field select,:where(#dnaNames),:where(#dnaAuditSearch),
        .search-input,.input-with-action) {
   transition:background-color var(--hub-motion-normal) var(--hub-motion-ease),
              color var(--hub-motion-fast) var(--hub-motion-ease),
@@ -110,7 +110,7 @@
   @media (max-width:639px) {
     .mop-nav__panel {
       transition:transform var(--hub-motion-normal) var(--hub-motion-ease),
-                 visibility 0s linear var(--hub-motion-normal);
+                 visibility 0s linear;
     }
     body.mop-nav--open .mop-nav__panel {transition-delay:0s}
     .mop-nav__backdrop {
@@ -151,6 +151,20 @@
 html[data-theme="dark"] .hub-skeleton::after {
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);
 }
+/* Keep real rows and error messages intact during administrative refreshes. */
+:is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"]) {
+  position:relative;
+}
+:is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"])::before {
+  content:"";
+  position:absolute;
+  z-index:2;
+  pointer-events:none;
+  inset:0 0 auto;
+  height:3px;
+  background:linear-gradient(90deg,transparent,var(--hub-accent),transparent);
+  animation:hub-motion-shimmer 1200ms linear infinite;
+}
 .hub-motion-ripple {
   position:fixed;
   pointer-events:none;
@@ -179,6 +193,7 @@ html[data-theme="dark"] .hub-skeleton::after {
     animation:none!important;
   }
   .hub-motion-ripple,.hub-skeleton::after {display:none!important}
+  :is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"])::before {background:var(--hub-accent);animation:none!important}
   :is(form[aria-busy="true"] button[type="submit"],button[aria-busy="true"])::after {
     animation:none!important;
     border-inline-end-color:currentColor;
