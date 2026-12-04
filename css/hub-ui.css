@@ -113,7 +113,6 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--hub-text);box-shadow:0 0 0 
 
 /* Follow-up: high zoom, mobile navigation and input focus. */
 .hub-section-title{font-family:var(--font-display);font-size:clamp(25px,2.5vw,32px);line-height:1.25;margin-bottom:8px}
-body.login-page::before{display:none}
 .login-panel{min-height:0}
 .search-input:focus-within,.input-with-action:focus-within{outline:2px solid var(--hub-focus);outline-offset:2px}
 .hub-toast span{flex:1;min-width:0;overflow-wrap:anywhere}

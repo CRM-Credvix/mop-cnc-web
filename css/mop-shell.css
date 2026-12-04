@@ -220,7 +220,6 @@ html[data-theme='dark'] .mop-shared-topbar .mop-identity small { color: var(--cv
   .mop-topbar__leading .breadcrumb { max-width:90px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 }
 @media (max-width:860px) {
-  body:has(.mop-shell)::before { display:none; }
   body .mop-shell .mop-shared-topbar .mop-user-chip > div { display:flex; }
 }
 @media (prefers-reduced-motion:reduce) {
