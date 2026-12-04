@@ -46,7 +46,7 @@ html[data-theme="dark"] .field input,html[data-theme="dark"] .field select,html[
   background:var(--hub-raised);color:var(--hub-text);border-color:var(--hub-control);font-size:14px;border-radius:var(--cvx-radius-control);min-width:0
 }
 .field input:not([type="hidden"]),.field select,.search-input,.cvx-field input,.cvx-field select,.dna-filter-grid input,.dna-filter-grid select,#dnaAuditSearch{min-height:44px}
-.search-input input,.input-with-action input{border:0!important;background:transparent!important;min-height:40px!important;box-shadow:none!important}
+.search-input input,.input-with-action input{border:0!important;background:transparent!important;min-height:var(--cvx-control-size)!important;box-shadow:none!important}
 .input-with-action .icon-button{width:auto;min-width:72px;height:44px;font-size:13px;padding:0 10px;color:var(--hub-accent)}
 .field input::placeholder,.cvx-field input::placeholder,.dna-body textarea::placeholder{color:var(--hub-muted);opacity:1}
 input:-webkit-autofill{-webkit-text-fill-color:var(--hub-text);box-shadow:0 0 0 1000px var(--hub-raised) inset}
@@ -96,7 +96,7 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--hub-text);box-shadow:0 0 0 
 .hub-chart span{flex-basis:0;min-width:0}.hub-chart-na_fila{background:var(--cvx-info)}.hub-chart-emitindo{background:var(--cvx-warning)}.hub-chart-enviado{background:var(--cvx-success)}.hub-chart-erro{background:var(--cvx-danger)}
 .hub-legend{display:flex;flex-wrap:wrap;gap:8px 12px;font-size:12px}
 .hub-legend span:nth-child(1){color:var(--hub-info)}.hub-legend span:nth-child(2){color:var(--hub-warning)}.hub-legend span:nth-child(3){color:var(--hub-success)}.hub-legend span:nth-child(4){color:var(--hub-error)}
-.hub-faq details{border-top:1px solid var(--hub-border);padding:12px 0}.hub-faq summary{cursor:pointer;font-weight:600;min-height:32px}.hub-faq p{margin:8px 0;color:var(--hub-muted)}
+.hub-faq details{border-top:1px solid var(--hub-border);padding:12px 0}.hub-faq summary{cursor:pointer;font-weight:600;min-height:var(--cvx-control-size)}.hub-faq p{margin:8px 0;color:var(--hub-muted)}
 .filter-bar{grid-template-columns:minmax(180px,2fr) repeat(4,minmax(130px,1fr));align-items:end;gap:var(--cvx-space-3)}
 .filter-bar #clearFilters{justify-self:start}
 .hub-pagination{display:flex;justify-content:space-between;align-items:center;gap:var(--cvx-space-3);flex-wrap:wrap;margin-top:16px;color:var(--hub-muted);font-size:13px}.hub-pagination>div{display:flex;gap:var(--cvx-space-2)}
@@ -107,7 +107,7 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--hub-text);box-shadow:0 0 0 
 @media(min-width:1024px){.cvx-aside{position:sticky;top:92px}.dna-layout--primary>.dna-sidebar-stack{position:sticky;top:92px}}
 @media(max-width:1200px){.filter-bar{grid-template-columns:repeat(2,minmax(0,1fr))}.hub-overview-card{grid-template-columns:1fr}}
 @media(max-width:860px){.login-shell{grid-template-columns:1fr}.login-brand{padding:var(--cvx-space-8)}.login-features{display:none}.login-panel{padding:76px 16px 32px}.brand-lockup--hero{font-size:30px;margin-bottom:18px}.login-brand h1{font-size:34px}.login-lead{margin-bottom:0}.dna-banner{flex-wrap:wrap}.dna-card,.cvx-card{padding:var(--cvx-space-4)}.request-form{grid-template-columns:1fr}.metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:639px){.hub-quick-grid,.filter-bar{grid-template-columns:1fr}.hub-overview-card{padding:var(--cvx-space-4)}.metric-card{padding:var(--cvx-space-3);gap:var(--cvx-space-2)}.metric-card strong{font-size:26px}.metric-card small{overflow-wrap:anywhere}.section-heading--between{align-items:flex-start;flex-wrap:wrap}.cvx-page-title{flex-wrap:wrap}.dna-page-head{flex-wrap:wrap}.dna-layout,.cvx-two-col{grid-template-columns:minmax(0,1fr)}.theme-choice{min-height:30px}.hub-toast{bottom:12px;right:12px;max-width:calc(100vw - 24px)}}
+@media(max-width:639px){.hub-quick-grid,.filter-bar{grid-template-columns:1fr}.hub-overview-card{padding:var(--cvx-space-4)}.metric-card{padding:var(--cvx-space-3);gap:var(--cvx-space-2)}.metric-card strong{font-size:26px}.metric-card small{overflow-wrap:anywhere}.section-heading--between{align-items:flex-start;flex-wrap:wrap}.cvx-page-title{flex-wrap:wrap}.dna-page-head{flex-wrap:wrap}.dna-layout,.cvx-two-col{grid-template-columns:minmax(0,1fr)}.theme-choice{min-height:var(--cvx-control-size)}.hub-toast{bottom:12px;right:12px;max-width:calc(100vw - 24px)}}
 @media(max-width:360px){.metric-grid{grid-template-columns:1fr}.login-brand{padding:var(--cvx-space-6)}.hub-pagination .button{padding-inline:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.hub-skeleton{animation:none}.hub-quick,.button{transition:none}.button:hover{transform:none}}
 
@@ -119,4 +119,15 @@ body.login-page::before{display:none}
 .hub-toast span{flex:1;min-width:0;overflow-wrap:anywhere}
 @media(max-width:860px){.login-brand{display:flex}.login-panel{min-height:0}.theme-switcher-login{top:16px;right:16px}.login-shell{min-height:100dvh}}
 @media(min-width:640px) and (max-width:1023px){.mop-nav__section{font-size:0}}
-@media(max-width:639px){body:not(.mop-nav--open) .mop-nav__panel{visibility:hidden}body.mop-nav--open .mop-nav__panel{visibility:visible}.mop-shared-topbar .theme-choice{min-width:32px;min-height:36px}.mop-shared-topbar #logoutButton{min-height:44px}}
+@media(max-width:639px){body:not(.mop-nav--open) .mop-nav__panel{visibility:hidden}body.mop-nav--open .mop-nav__panel{visibility:visible}.mop-shared-topbar .theme-choice{min-width:var(--cvx-control-size);min-height:var(--cvx-control-size)}.mop-shared-topbar #logoutButton{min-height:44px}}
+
+/* Shared target sizes, including icon-only actions. */
+.theme-choice,.mop-shared-topbar .theme-choice,.mop-nav__toggle,.table-action,.cvx-table-scroll button,.dna-table button{min-width:var(--cvx-control-size);min-height:var(--cvx-control-size)}
+.hub-faq summary{display:flex;align-items:center}
+.hub-toast{bottom:max(12px,env(safe-area-inset-bottom,0px));right:max(12px,env(safe-area-inset-right,0px))}
+@media(max-width:639px){
+ body .mop-shell .content,body .mop-shell .cvx-cadastro,body .mop-shell .dna-page-content{padding-left:max(16px,env(safe-area-inset-left,0px))!important;padding-right:max(16px,env(safe-area-inset-right,0px))!important;padding-bottom:calc(16px + env(safe-area-inset-bottom,0px))!important}
+ .theme-switcher-login{top:calc(16px + env(safe-area-inset-top,0px));right:calc(16px + env(safe-area-inset-right,0px))}
+ .login-brand{padding-top:calc(32px + env(safe-area-inset-top,0px))}
+ .dna-profile-grid,.cvx-form-grid{min-width:0}
+}
