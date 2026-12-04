@@ -44,15 +44,15 @@
   html:not(.mop-shell-loading):not(.hub-route-changing) .login-card{
     animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
   }
-  html:not(.mop-shell-loading):not(.hub-route-changing) .mop-shell:not([hidden]) main.content:not(.hub-motion-managed)>:is(section:not([data-view]):not(.dna-stage),nav,.cvx-page-title,.dna-banner,.dna-page-head){
+  html:not(.mop-shell-loading):not(.hub-route-changing):not(.hub-native-reveal) .mop-shell:not([hidden]) main.content:not(.hub-motion-managed)>:is(section:not([data-view]):not(.dna-stage),nav,.cvx-page-title,.dna-banner,.dna-page-head){
     animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
   }
   html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(2){animation-delay:60ms}
   html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(3){animation-delay:120ms}
   html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(4){animation-delay:180ms}
   html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(n+5){animation-delay:240ms}
-  .cvx-cadastro section[data-view]:not([hidden]):not(.hub-motion-panel-managed),
-  .dna-stage.active:not(.hub-motion-panel-managed){
+  html:not(.hub-native-reveal) .cvx-cadastro section[data-view]:not([hidden]):not(.hub-motion-panel-managed),
+  html:not(.hub-native-reveal) .dna-stage.active:not(.hub-motion-panel-managed){
     animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
   }
   /* Optional native cross-document animation, only opted in on protected pages. */
@@ -109,6 +109,7 @@
 
 /* Specific selectors override legacy module transitions. The only
    paint-property exception is the explicitly requested theme colors. */
+@media(prefers-reduced-motion:no-preference){
 html[data-theme] :is(.button,.cvx-btn,.dna-button,.theme-choice,.hub-quick,
   .table-action,.mop-nav__item,.combo-option,.dna-profile-option,
   .cvx-tabs button,.dna-local-tabs button,.metric-card,.cvx-metric,.dna-stat-card){
@@ -126,12 +127,15 @@ html[data-theme] :is(.card,.cvx-card,.dna-card,.metric-card,.cvx-metric,.dna-sta
     color var(--hub-motion-fast) var(--hub-motion-ease),
     border-color var(--hub-motion-fast) var(--hub-motion-ease);
 }
+
+}
 html[data-theme] .login-panel{background:var(--hub-bg)!important}
 /* Prevent duplicate entry for a panel controlled by the JS coordinator. */
  .hub-motion-panel-managed{animation:none!important}
 /* Keep focused controls visible while a first-entry cascade is running. */
 main.content > :focus-within{animation-delay:0s!important}
 body .mop-shell main[aria-busy='true']{opacity:1;}
+@media(prefers-reduced-motion:no-preference){
 html.hub-theme-changing,html.hub-theme-changing body,
 html.hub-theme-changing :is(.app-main,.login-panel,.topbar,.card,.login-card,.metric-card,
   .cvx-card,.cvx-metric,.dna-card,.dna-stat-card,.hub-quick,.button,.cvx-btn,.dna-button,
@@ -147,6 +151,7 @@ html.hub-theme-changing :is(.app-main,.login-panel,.topbar,.card,.login-card,.me
     border-color 500ms var(--hub-motion-ease),
     transform var(--hub-motion-fast) var(--hub-motion-ease),
     opacity var(--hub-motion-fast) var(--hub-motion-ease)!important;
+}
 }
 @media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
   :is(.button,.cvx-btn,.dna-button,.theme-choice,.table-action):not(:disabled):not([aria-disabled="true"]):hover{transform:translateY(-1px)}
@@ -177,6 +182,9 @@ html.hub-theme-changing :is(.app-main,.login-panel,.topbar,.card,.login-card,.me
 .table-wrap:has(#historyTableBody){height:clamp(320px,52vh,620px);overflow:auto;position:relative;scrollbar-gutter:stable}
 .table-wrap:has(#recentTableBody){height:clamp(330px,46vh,420px);position:relative;overflow:auto;scrollbar-gutter:stable}
 .table-wrap:has(#historyTableBody) thead th{position:sticky;top:0;z-index:1}
+/* Administrative initial loads reserve a viewport too; subsequent refreshes retain existing rows. */
+.cvx-table-scroll:has(#filaCadastroRows),.dna-table-shell:has(#dnaQueueRows,#dnaAuditRows){height:clamp(280px,48vh,480px);overflow:auto;position:relative;scrollbar-gutter:stable}
+.dna-table-shell:has(#dnaRecentRows){height:clamp(240px,34vh,340px);overflow:auto;position:relative;scrollbar-gutter:stable}
 #historyTableBody tr,#recentTableBody tr{min-height:52px}
 #hubChartText{min-height:3em}
 .metric-card strong{min-height:1.25em}
@@ -199,7 +207,7 @@ html[data-theme="dark"] .hub-skeleton::after{
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);
 }
 :is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"]){position:relative}
-:is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"])::before{
+:is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"]):not(:has(.hub-load-cover))::before{
   content:"";position:absolute;z-index:2;pointer-events:none;inset:0 0 auto;height:3px;
   background:linear-gradient(90deg,transparent,var(--hub-accent),transparent);
   animation:hub-motion-shimmer 1350ms var(--hub-motion-ease) infinite;

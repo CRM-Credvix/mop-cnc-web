@@ -146,6 +146,8 @@ def run():
             duration=page.locator("#franchiseOptions").evaluate("(el)=>getComputedStyle(el).transitionDuration")
             if motion=="reduce":
                 assert all(float(x.strip().removesuffix("s"))<=.0001 for x in duration.split(",")),duration
+                button_duration=page.locator(".button").first.evaluate("(el)=>getComputedStyle(el).transitionDuration")
+                assert all(float(x.strip().removesuffix("s"))<=.0001 for x in button_duration.split(",")),button_duration
             else:
                 assert any(.35<=float(x.strip().removesuffix("s"))<=.6 for x in duration.split(",")),duration
             page.locator("#franchiseSearch").press("Escape")

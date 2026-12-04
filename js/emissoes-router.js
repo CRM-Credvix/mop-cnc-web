@@ -9,6 +9,7 @@
   const cache = new Map();
   const root = document.querySelector('.app-main');
   let activeController = null;
+  let mountedController = null;
   let generation = 0;
   let authenticatedUser = null;
   let renderedUrl = new URL(location.href);
@@ -59,7 +60,7 @@
       }
       if (options.push !== false && url.href!==location.href) history.pushState({ mopRoute: true }, '', fileHref(url));
       renderedUrl=url;
-      document.title=(url.hash==='#nova-solicitacao'?'Nova solicitação':url.hash==='#ajuda'?'Ajuda':'Visão geral')+' | CREDVIX HUB';
+      document.title=(url.pathname.endsWith('/historico.html')?'Histórico de emissões':url.pathname.endsWith('/pedido.html')?'Detalhes do pedido':url.hash==='#nova-solicitacao'?'Nova solicitação':url.hash==='#ajuda'?'Ajuda':'Visão geral')+' | CREDVIX HUB';
       window.MOP_SHELL?.syncRoute();
       const section = url.hash ? document.getElementById(url.hash.slice(1)) : null;
       if (section) section.scrollIntoView({ block: 'start' });
@@ -81,6 +82,7 @@
       exitAnimation=await window.HUB_MOTION?.leave(existing,controller.signal);
       if(turn!==generation||controller.signal.aborted)return;
       const swap = () => {
+        mountedController?.abort();mountedController=controller;activeController=null;
         incoming.classList.add('hub-motion-managed');
         currentMain()?.replaceWith(incoming);
         exitAnimation?.cancel();
@@ -131,9 +133,8 @@
       window.addEventListener('popstate', () => void navigate(location.href, { push: false }));
       const url = new URL(location.href);
       const initialController=new AbortController();
-      activeController=initialController;
+      mountedController=initialController;
       await mount(url,initialController.signal);
-      if(activeController===initialController)activeController=null;
     } catch (_) {
       window.MOP_DATA.showPageError('Não foi possível inicializar a tela. Recarregue a página.');
     }

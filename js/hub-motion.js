@@ -5,6 +5,7 @@
   const ease='cubic-bezier(0.22,1,0.36,1)';
   const cards='.card,.metric-card,.cvx-card,.cvx-metric,.dna-card,.dna-stat-card,.hub-quick';
   const counters='.metric-card strong,.cvx-metric strong,.dna-stat-card strong';
+  const tableSelector='#historyTableBody,#recentTableBody,#filaCadastroRows,#dnaRecentRows,#dnaQueueRows,#dnaAuditRows';
   const controls='.button,.cvx-btn,.dna-button,.theme-choice,.table-action,.hub-quick,.mop-nav__item,.combo-option';
   const seen=new WeakSet(),values=new WeakMap(),running=new Map(),covers=new WeakMap(),panelChanges=new WeakMap();
   const entry=[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}];
@@ -76,13 +77,14 @@
       if(rect.width&&rect.height&&rect.top>innerHeight+12)intersection.observe(el);
     }
     found(counters).forEach(trackCounter);
-    found('#historyTableBody,#recentTableBody').forEach(trackTable);
+    found(tableSelector).forEach(trackTable);
   }
   function trackTable(body){
-    const wrap=body.closest('.table-wrap');
+    const wrap=body.closest('.table-wrap,.cvx-table-scroll,.dna-table-shell');
     if(!wrap)return;
     const existing=covers.get(body);
-    if(body.getAttribute('aria-busy')==='true'&&body.querySelector('.hub-skeleton')){
+    const initialRows=!body.rows.length||[...body.rows].every(row=>row.cells.length===1&&row.cells[0].colSpan>1);
+    if(body.getAttribute('aria-busy')==='true'&&(body.querySelector('.hub-skeleton')||initialRows)){
       if(existing||reduced.matches)return;
       const cover=document.createElement('div');cover.className='hub-load-cover';cover.setAttribute('aria-hidden','true');
       for(let i=0;i<6;i++){const line=document.createElement('span');line.className='hub-skeleton';cover.append(line);}
@@ -100,7 +102,7 @@
       const target=record.target.nodeType===1?record.target:record.target.parentElement;
       if(target){
         const number=target.closest(counters);if(number)numbers.add(number);
-        const table=target.closest('#historyTableBody,#recentTableBody');if(table)tables.add(table);
+        const table=target.closest(tableSelector);if(table)tables.add(table);
       }
       for(const n of record.addedNodes)if(n.nodeType===1&&!n.closest('.hub-load-cover,.hub-motion-ripple'))visit(n);
       for(const n of record.removedNodes)if(n.nodeType===1&&intersection){
@@ -145,6 +147,7 @@
     if(documentLeaving)return;documentLeaving=true;
     void leave(main).then(a=>{try{location.assign(url.href);}catch(_){a?.cancel();documentLeaving=false;}});
   });
+  window.addEventListener('pageshow',event=>{if(event.persisted){documentLeaving=false;cancel(document.querySelector('.app-main main.content'));}});
   reduced.addEventListener?.('change',()=>{
     if(!reduced.matches)return;
     for(const a of running.values())a.cancel();running.clear();

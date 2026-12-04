@@ -98,6 +98,21 @@
     }
   }
 
+  // Native cross-document transition: prevent the new page from also
+  // playing its independent CSS first-entry cascade during the snapshot.
+  window.addEventListener('pagereveal',event=>{
+    const transition=event.viewTransition;if(!transition)return;
+    const root=document.documentElement;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){transition.skipTransition();return;}
+    root.classList.add('hub-native-reveal');
+    const finish=()=>{
+      document.querySelector('.app-main main.content')?.classList.add('hub-motion-managed');
+      document.querySelectorAll('.cvx-cadastro section[data-view]:not([hidden]),.dna-stage.active').forEach(el=>el.classList.add('hub-motion-panel-managed'));
+      root.classList.remove('hub-native-reveal');
+    };
+    transition.finished.then(finish,finish);
+  });
+
   const initialPreference = getPreference();
   applyTheme(initialPreference, false);
 
