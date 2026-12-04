@@ -127,6 +127,7 @@
     layer.append(circle);document.body.append(layer);
     const remove=()=>layer.remove();circle.addEventListener('animationend',remove,{once:true});setTimeout(remove,400);
   },{capture:true,passive:true});
+  let documentLeaving=false;
   // Cross-document fallback for browsers without native page-swap events.
   // Login, logout, downloads and external destinations remain immediate.
   document.addEventListener('click',event=>{
@@ -141,7 +142,8 @@
     const main=document.querySelector('.app-main main.content');
     if(!main||main.querySelector('form[aria-busy="true"]'))return;
     event.preventDefault();
-    void leave(main).then(a=>{a?.cancel();location.assign(url.href);});
+    if(documentLeaving)return;documentLeaving=true;
+    void leave(main).then(a=>{try{location.assign(url.href);}catch(_){a?.cancel();documentLeaving=false;}});
   });
   reduced.addEventListener?.('change',()=>{
     if(!reduced.matches)return;

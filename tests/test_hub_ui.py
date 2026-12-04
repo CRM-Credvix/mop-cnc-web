@@ -58,9 +58,12 @@ def run():
         expect(page.locator("#metricSent")).to_have_text("9")
         expect(page.locator("[data-hub-admin]").first).to_be_hidden()
         assert page.locator("#hubChart > span").count()==4
+        assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hub-motion-page').trim()")=="500ms"
+        assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hub-motion-ease').replace(/\\s/g,'')")=="cubic-bezier(0.22,1,0.36,1)"
         assert page.locator(".hub-quick").first.evaluate("(el)=>getComputedStyle(el).transitionProperty")!="all"
         page.evaluate("MOPTheme.setPreference('dark')")
         expect(page.locator("html")).to_have_attribute("data-theme","dark")
+        expect(page.locator("html")).to_have_class("hub-theme-changing")
         page.evaluate("MOPTheme.setPreference('light')")
         page.locator('[data-mop-route="app"]').click()
         page.locator("#franchiseSearch").fill("12345")
@@ -73,13 +76,17 @@ def run():
         expect(page.locator(".hub-toast")).to_be_visible()
         assert page.evaluate("QA_CALLS.filter(c=>c.method==='insert').length")==1
         page.locator('[data-mop-route="history"]').click()
+        expect(page.locator("html")).to_have_class(__import__("re").compile("hub-route-changing"))
         expect(page.locator("#historyCount")).to_contain_text("de 37")
+        expect(page.locator("main.content")).to_have_class(__import__("re").compile("hub-motion-managed"))
+        stable_height=page.locator(".table-wrap").evaluate("(el)=>el.getBoundingClientRect().height")
         page.locator("#historyNext").click()
         expect(page.locator("#historyCount")).to_contain_text("16")
         page.locator("#statusFilter").select_option("enviado")
         expect(page.locator("#historyCount")).to_contain_text("de 9")
         page.locator("#historySearch").fill("nothing")
         expect(page.locator("#historyEmpty")).to_be_visible()
+        assert abs(page.locator(".table-wrap").evaluate("(el)=>el.getBoundingClientRect().height")-stable_height)<1
         page.locator("#clearFilters").click()
         page.locator("#historyFrom").fill("2026-11-30")
         expect(page.locator("#historyCount")).to_contain_text("de 1")
@@ -136,9 +143,11 @@ def run():
             page.locator("#franchiseSearch").scroll_into_view_if_needed()
             page.locator("#franchiseSearch").fill("12345")
             expect(page.locator("#franchiseOptions")).to_be_visible()
-            duration=page.locator("#franchiseOptions").evaluate("(el)=>getComputedStyle(el).animationDuration")
+            duration=page.locator("#franchiseOptions").evaluate("(el)=>getComputedStyle(el).transitionDuration")
             if motion=="reduce":
                 assert all(float(x.strip().removesuffix("s"))<=.0001 for x in duration.split(",")),duration
+            else:
+                assert any(.35<=float(x.strip().removesuffix("s"))<=.6 for x in duration.split(",")),duration
             page.locator("#franchiseSearch").press("Escape")
             expect(page.locator("#franchiseOptions")).to_be_hidden()
             page.goto(BASE+"cadastro-colaboradores.html")

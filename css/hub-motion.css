@@ -128,7 +128,10 @@ html[data-theme] :is(.card,.cvx-card,.dna-card,.metric-card,.cvx-metric,.dna-sta
 }
 html[data-theme] .login-panel{background:var(--hub-bg)!important}
 /* Prevent duplicate entry for a panel controlled by the JS coordinator. */
-.hub-motion-panel-managed{animation:none!important}
+ .hub-motion-panel-managed{animation:none!important}
+/* Keep focused controls visible while a first-entry cascade is running. */
+main.content > :focus-within{animation-delay:0s!important}
+body .mop-shell main[aria-busy='true']{opacity:1;}
 html.hub-theme-changing,html.hub-theme-changing body,
 html.hub-theme-changing :is(.app-main,.login-panel,.topbar,.card,.login-card,.metric-card,
   .cvx-card,.cvx-metric,.dna-card,.dna-stat-card,.hub-quick,.button,.cvx-btn,.dna-button,
@@ -172,7 +175,7 @@ html.hub-theme-changing :is(.app-main,.login-panel,.topbar,.card,.login-card,.me
 /* Stable table viewport avoids pushing pagination, help and neighboring cards.
    Rows remain accessible through native scroll. */
 .table-wrap:has(#historyTableBody){height:clamp(320px,52vh,620px);overflow:auto;position:relative;scrollbar-gutter:stable}
-.table-wrap:has(#recentTableBody){min-height:380px;position:relative;overflow:auto;scrollbar-gutter:stable}
+.table-wrap:has(#recentTableBody){height:clamp(330px,46vh,420px);position:relative;overflow:auto;scrollbar-gutter:stable}
 .table-wrap:has(#historyTableBody) thead th{position:sticky;top:0;z-index:1}
 #historyTableBody tr,#recentTableBody tr{min-height:52px}
 #hubChartText{min-height:3em}
@@ -212,7 +215,7 @@ html[data-theme="dark"] .hub-skeleton::after{
   animation:hub-motion-ripple 280ms var(--hub-motion-ease) both;
 }
 @media(max-width:639px){
-  .table-wrap:has(#recentTableBody){min-height:330px}
+  .table-wrap:has(#recentTableBody){height:330px}
   .table-wrap:has(#historyTableBody){height:clamp(300px,48vh,500px)}
 }
 @media(prefers-reduced-motion:reduce){

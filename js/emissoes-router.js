@@ -12,6 +12,7 @@
   let generation = 0;
   let authenticatedUser = null;
   let renderedUrl = new URL(location.href);
+  let pendingSwap=false;
 
   function descriptor(url) {
     if (url.origin !== location.origin) return null;
@@ -51,8 +52,8 @@
     if(options.push!==false&&currentMain()?.querySelector('#requestForm[aria-busy="true"]'))return;
     if (!descriptor(url)) { location.assign(url.href); return; }
     if (url.pathname === renderedUrl.pathname && url.search === renderedUrl.search) {
-      if(document.documentElement.classList.contains('hub-route-changing')){
-        ++generation;activeController?.abort();activeController=null;
+      if(pendingSwap){
+        ++generation;activeController?.abort();activeController=null;pendingSwap=false;
         window.HUB_MOTION?.cancel(currentMain());currentMain()?.removeAttribute('aria-busy');
         document.documentElement.classList.remove('hub-route-changing');
       }
@@ -62,7 +63,7 @@
       window.MOP_SHELL?.syncRoute();
       const section = url.hash ? document.getElementById(url.hash.slice(1)) : null;
       if (section) section.scrollIntoView({ block: 'start' });
-      else scrollTo(0, 0);
+      else scrollTo({top:0,left:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
       return;
     }
     const turn = ++generation;
@@ -71,6 +72,7 @@
     activeController = controller;
     const existing = currentMain();
     let exitAnimation=null;
+    pendingSwap=true;
     if (existing) existing.setAttribute('aria-busy', 'true');
     document.documentElement.classList.add('hub-route-changing');
     try {
@@ -82,7 +84,7 @@
         incoming.classList.add('hub-motion-managed');
         currentMain()?.replaceWith(incoming);
         exitAnimation?.cancel();
-        renderedUrl=url;
+        renderedUrl=url;pendingSwap=false;
         if (options.push !== false) history.pushState({ mopRoute: true }, '', fileHref(url));
         document.title = (url.pathname.endsWith('/historico.html') ? 'Histórico de emissões' : url.pathname.endsWith('/pedido.html') ? 'Detalhes do pedido' : url.hash==='#nova-solicitacao'?'Nova solicitação':url.hash==='#ajuda'?'Ajuda':'Visão geral') + ' | CREDVIX HUB';
         window.MOP_SHELL?.syncRoute();
@@ -102,6 +104,7 @@
     } finally {
       exitAnimation?.cancel();
       if (turn === generation) {
+        pendingSwap=false;
         document.documentElement.classList.remove('hub-route-changing');
         activeController = null;
         currentMain()?.removeAttribute('aria-busy');
