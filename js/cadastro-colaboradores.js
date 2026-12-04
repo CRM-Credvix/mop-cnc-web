@@ -731,7 +731,13 @@
   }
 
   document.querySelectorAll('[data-tab]').forEach(btn =>
-    btn.addEventListener('click',() => aba(btn.dataset.tab)));
+    btn.addEventListener('click',event => {
+      const next=btn.dataset.tab,current=document.querySelector('section[data-view]:not([hidden])');
+      const change=()=>aba(next);
+      if(event.isTrusted&&current&&current.dataset.view!==next&&window.HUB_MOTION){
+        void window.HUB_MOTION.switchPanel(current,change,()=>document.querySelector('section[data-view]:not([hidden])'));
+      }else change();
+    }));
   $('voltarFila').addEventListener('click',()=>aba('acompanhamento'));
   form.elements.namedItem('perfil').addEventListener('change',resumo);
   $('lojaBusca').addEventListener('input',() => {

@@ -17,15 +17,22 @@
     document.querySelectorAll('.table-action:not([aria-label])').forEach(el=>el.setAttribute('aria-label','Ver detalhes do pedido'));
   }
   let timer,toast,lastFeedback='';
+  function dismissToast(node){
+    if(!node||!node.isConnected||node.classList.contains('hub-toast-leaving'))return;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){node.remove();return;}
+    node.classList.add('hub-toast-leaving');
+    const remove=()=>node.remove();node.addEventListener('animationend',remove,{once:true});setTimeout(remove,450);
+  }
   function notify(message,error){
     clearTimeout(timer);toast?.remove();
     toast=document.createElement('div');toast.className='hub-toast';toast.dataset.error=String(error);
     // The original inline alert is the single live region.
     const text=document.createElement('span');text.textContent=message;
     const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Fechar notificação');
-    close.addEventListener('click',()=>{clearTimeout(timer);toast.remove();});
+    const currentToast=toast;
+    close.addEventListener('click',()=>{clearTimeout(timer);dismissToast(currentToast);});
     toast.append(text,close);document.body.append(toast);
-    if(!error)timer=setTimeout(()=>{if(!toast.contains(document.activeElement))toast.remove();},6500);
+    if(!error)timer=setTimeout(()=>{if(!currentToast.contains(document.activeElement))dismissToast(currentToast);},6500);
   }
   let feedbackNode=null;
   const observer=new MutationObserver(()=>{

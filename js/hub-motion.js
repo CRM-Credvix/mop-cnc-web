@@ -14,7 +14,7 @@
     const animation=el.animate(keyframes,{duration,delay,easing:ease,fill});
     running.set(el,animation);
     const cleanup=()=>{if(running.get(el)===animation)running.delete(el);};
-    animation.addEventListener('finish',()=>{if(fill==='none')cleanup();},{once:true});
+    animation.addEventListener('finish',()=>{if(fill!=='forwards')cleanup();},{once:true});
     animation.addEventListener('cancel',cleanup,{once:true});
     return animation;
   }
@@ -34,7 +34,7 @@
     animate(el,entry,500);
     // Stagger only direct content sections, and cap delay to avoid slow UI.
     const children=[...el.children].filter(n=>n.matches('section,article,nav,.card,.cvx-page-title,.dna-banner')&&n.getClientRects().length);
-    children.slice(0,5).forEach((n,i)=>animate(n,[{opacity:.50,transform:'translateY(5px)'},{opacity:1,transform:'translateY(0)'}],420,i*60));
+    children.slice(0,5).forEach((n,i)=>animate(n,[{opacity:.65},{opacity:1}],350,i*60,'backwards'));
   }
   async function switchPanel(current,change,findNext){
     if(!current||reduced.matches||typeof current.animate!=='function'){change();return;}
@@ -44,7 +44,7 @@
     const a=await leave(current,controller.signal);
     if(controller.signal.aborted){a?.cancel();return;}
     try{
-      if(!current.isConnected)return;
+      if(!current.isConnected||current.hidden||current.matches('.dna-stage:not(.active)'))return;
       change();
       const next=findNext();
       if(next){next.classList.add('hub-motion-panel-managed');enter(next);}
@@ -127,6 +127,22 @@
     layer.append(circle);document.body.append(layer);
     const remove=()=>layer.remove();circle.addEventListener('animationend',remove,{once:true});setTimeout(remove,400);
   },{capture:true,passive:true});
+  // Cross-document fallback for browsers without native page-swap events.
+  // Login, logout, downloads and external destinations remain immediate.
+  document.addEventListener('click',event=>{
+    if(reduced.matches||'onpageswap' in window||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const link=event.target instanceof Element?event.target.closest('a[href]'):null;
+    if(!link||link.target||link.hasAttribute('download'))return;
+    const url=new URL(link.href,location.href),file=u=>u.pathname.split('/').pop();
+    const modules=new Set(['app.html','historico.html','pedido.html','cadastro-colaboradores.html','perfis-dna.html']);
+    const emission=new Set(['app.html','historico.html','pedido.html']);
+    const current=new URL(location.href);
+    if(url.origin!==current.origin||url.pathname===current.pathname||!modules.has(file(url))||!modules.has(file(current))||(emission.has(file(url))&&emission.has(file(current))))return;
+    const main=document.querySelector('.app-main main.content');
+    if(!main||main.querySelector('form[aria-busy="true"]'))return;
+    event.preventDefault();
+    void leave(main).then(a=>{a?.cancel();location.assign(url.href);});
+  });
   reduced.addEventListener?.('change',()=>{
     if(!reduced.matches)return;
     for(const a of running.values())a.cancel();running.clear();

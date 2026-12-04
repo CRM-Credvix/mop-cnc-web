@@ -4,6 +4,7 @@
   const STORAGE_KEY = 'mop-cnc-theme';
   const VALID = new Set(['light', 'dark', 'system']);
   const media = window.matchMedia('(prefers-color-scheme: dark)');
+  let themeTimer=0;
 
   function getPreference() {
     try {
@@ -24,6 +25,13 @@
     const safePreference = VALID.has(preference) ? preference : 'light';
     const resolved = resolveTheme(safePreference);
 
+    const root=document.documentElement;
+    if(document.body&&root.dataset.theme&&root.dataset.theme!==resolved&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      clearTimeout(themeTimer);root.classList.add('hub-theme-changing');
+      // Resolve transition declarations before changing the color tokens.
+      void document.body.offsetWidth;
+      themeTimer=setTimeout(()=>root.classList.remove('hub-theme-changing'),550);
+    }
     document.documentElement.dataset.themePreference = safePreference;
     document.documentElement.dataset.theme = resolved;
     document.documentElement.style.colorScheme = resolved;

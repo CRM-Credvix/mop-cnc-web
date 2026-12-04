@@ -42,10 +42,10 @@
 @media(prefers-reduced-motion:no-preference){
   html{scroll-behavior:smooth}
   html:not(.mop-shell-loading):not(.hub-route-changing) .login-card{
-    animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) both;
+    animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
   }
-  html:not(.mop-shell-loading):not(.hub-route-changing) .mop-shell:not([hidden]) main.content:not(.hub-motion-managed)>:is(section,nav,.cvx-page-title,.dna-banner,.dna-page-head){
-    animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) both;
+  html:not(.mop-shell-loading):not(.hub-route-changing) .mop-shell:not([hidden]) main.content:not(.hub-motion-managed)>:is(section:not([data-view]):not(.dna-stage),nav,.cvx-page-title,.dna-banner,.dna-page-head){
+    animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
   }
   html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(2){animation-delay:60ms}
   html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(3){animation-delay:120ms}
@@ -53,7 +53,7 @@
   html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(n+5){animation-delay:240ms}
   .cvx-cadastro section[data-view]:not([hidden]):not(.hub-motion-panel-managed),
   .dna-stage.active:not(.hub-motion-panel-managed){
-    animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) both;
+    animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
   }
   /* Optional native cross-document animation, only opted in on protected pages. */
   ::view-transition-old(root){
@@ -127,6 +127,8 @@ html[data-theme] :is(.card,.cvx-card,.dna-card,.metric-card,.cvx-metric,.dna-sta
     border-color var(--hub-motion-fast) var(--hub-motion-ease);
 }
 html[data-theme] .login-panel{background:var(--hub-bg)!important}
+/* Prevent duplicate entry for a panel controlled by the JS coordinator. */
+.hub-motion-panel-managed{animation:none!important}
 html.hub-theme-changing,html.hub-theme-changing body,
 html.hub-theme-changing :is(.app-main,.login-panel,.topbar,.card,.login-card,.metric-card,
   .cvx-card,.cvx-metric,.dna-card,.dna-stat-card,.hub-quick,.button,.cvx-btn,.dna-button,
