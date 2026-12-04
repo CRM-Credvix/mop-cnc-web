@@ -37,8 +37,8 @@
             <label class="field field--compact"><span>Ordenar</span><select id="historyOrder"><option value="desc">Mais recentes</option><option value="asc">Mais antigas</option></select></label>
             <button type="button" class="button button--secondary" id="clearFilters">Limpar filtros</button>
           </div>
-          <div class="table-wrap">
-            <table class="data-table"><thead><tr><th>Pedido</th><th>Data e hora</th><th>Franquia</th><th>WhatsApp</th><th>Status</th><th>Ações</th></tr></thead><tbody id="historyTableBody"></tbody></table>
+          <div class="table-wrap" tabindex="0" role="region" aria-label="Histórico de emissões, tabela rolável">
+            <table class="data-table" aria-label="Histórico de emissões"><thead><tr><th scope="col">Pedido</th><th scope="col">Data e hora</th><th scope="col">Franquia</th><th scope="col">WhatsApp</th><th scope="col">Status</th><th scope="col">Ações</th></tr></thead><tbody id="historyTableBody"></tbody></table>
           </div>
           <div class="empty-state" id="historyEmpty" role="status" hidden>Nenhum pedido encontrado com os filtros atuais.</div>
           <div class="hub-pagination" aria-label="Paginação do histórico"><span id="historyCount" role="status">Carregando histórico…</span><div><button type="button" class="button button--secondary" id="historyPrev" disabled>Anterior</button><button type="button" class="button button--secondary" id="historyNext" disabled>Próxima</button></div></div>

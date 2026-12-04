@@ -131,3 +131,22 @@ body.login-page::before{display:none}
  .login-brand{padding-top:calc(32px + env(safe-area-inset-top,0px))}
  .dna-profile-grid,.cvx-form-grid{min-width:0}
 }
+
+/* Keyboard focus and AA foregrounds on the shared light/dark surfaces. */
+:is(.field,.cvx-field,.dna-filter-grid) :is(input,select,textarea):focus-visible,
+.dna-body :is(#dnaNames,#dnaAuditSearch):focus-visible,
+.cvx-cadastro :is(button,input,select,summary):focus-visible,
+.dna-body :is(button,a,summary):focus-visible,
+.combo-option:focus-visible,.theme-choice:focus-visible,.mop-nav__toggle:focus-visible,
+:is(.table-wrap,.cvx-table-scroll,.dna-table-shell):focus-visible{outline:2px solid var(--hub-focus);outline-offset:2px}
+.dna-profile-option:focus-within{outline:2px solid var(--hub-focus);outline-offset:3px}
+.combo-option:focus-visible{outline-offset:-3px}
+.mop-nav__item:focus-visible{outline:2px solid #ffb66d;outline-offset:-2px}
+.cvx-tabs button:focus-visible,.dna-local-tabs button:focus-visible{outline-offset:-3px}
+.inline-alert{color:var(--hub-info)}.inline-alert.success{color:var(--hub-success)}.inline-alert.error{color:var(--hub-error)}
+.cvx-cancelar-pedido{color:var(--hub-error)!important;border-color:var(--hub-error);min-width:var(--cvx-control-size);min-height:var(--cvx-control-size)}
+.cvx-cancelar-pedido:hover{background:var(--hub-error)!important;color:var(--hub-card)!important}
+.cvx-cancelar-pedido:focus-visible{outline-color:var(--hub-focus)}
+.cvx-cadastro .cvx-hint,.dna-body .dna-subcopy{color:var(--hub-muted)}
+.dna-link-action{min-height:var(--cvx-control-size);min-width:var(--cvx-control-size);color:var(--hub-accent)}
+@media(forced-colors:active){:focus-visible{outline:2px solid Highlight!important;outline-offset:2px}.dna-profile-option:focus-within{outline:2px solid Highlight}}

@@ -164,9 +164,9 @@
               <button class="dna-button dna-button--secondary" type="button" data-target="acompanhamento">Acompanhar todas →</button>
             </div>
             <p class="dna-subcopy" id="dnaRecentStatus">Carregando solicitações...</p>
-            <div class="dna-table-shell">
+            <div class="dna-table-shell" tabindex="0" role="region" aria-label="Últimas padronizações, tabela rolável">
               <table class="dna-table" aria-label="Últimas padronizações">
-                <thead><tr><th>Modelo</th><th>Colaborador</th><th>CPF final</th><th>Situação</th><th>Atualizado</th></tr></thead>
+                <thead><tr><th scope="col">Modelo</th><th scope="col">Colaborador</th><th scope="col">CPF final</th><th scope="col">Situação</th><th scope="col">Atualizado</th></tr></thead>
                 <tbody id="dnaRecentRows"><tr><td class="dna-empty-row" colspan="5">Nenhuma solicitação registrada.</td></tr></tbody>
               </table>
             </div>
@@ -194,9 +194,9 @@
             </div>
             <p id="dnaQueueStatus" role="status" class="dna-subcopy">Carregando fila de padronização...</p>
             <p id="dnaReauthFeedback" role="status" aria-live="polite" class="dna-subcopy"></p>
-            <div class="dna-table-shell">
+            <div class="dna-table-shell" tabindex="0" role="region" aria-label="Situação das padronizações, tabela rolável">
               <table class="dna-table" aria-label="Situação das padronizações">
-                <thead><tr><th>Modelo</th><th>Colaborador</th><th>CPF final</th><th>Situação</th><th>Atualizado</th><th>Ação</th></tr></thead>
+                <thead><tr><th scope="col">Modelo</th><th scope="col">Colaborador</th><th scope="col">CPF final</th><th scope="col">Situação</th><th scope="col">Atualizado</th><th scope="col">Ação</th></tr></thead>
                 <tbody id="dnaQueueRows"><tr><td class="dna-empty-row" colspan="6">Nenhuma solicitação registrada.</td></tr></tbody>
               </table>
             </div>
@@ -237,9 +237,9 @@
             <label for="dnaAuditSearch" class="dna-padronizacao-search-label">Filtrar por colaborador, modelo ou situação</label>
             <input id="dnaAuditSearch" type="search" autocomplete="off" placeholder="Buscar no histórico">
             <p class="dna-subcopy" id="dnaAuditStatus" role="status">Carregando histórico...</p>
-            <div class="dna-table-shell">
+            <div class="dna-table-shell" tabindex="0" role="region" aria-label="Histórico de padronizações, tabela rolável">
               <table class="dna-table" aria-label="Histórico de padronizações">
-                <thead><tr><th>Modelo</th><th>Colaborador</th><th>CPF final</th><th>Situação</th><th>Atualizado</th><th>Ação</th></tr></thead>
+                <thead><tr><th scope="col">Modelo</th><th scope="col">Colaborador</th><th scope="col">CPF final</th><th scope="col">Situação</th><th scope="col">Atualizado</th><th scope="col">Ação</th></tr></thead>
                 <tbody id="dnaAuditRows"><tr><td class="dna-empty-row" colspan="6">Nenhuma padronização registrada.</td></tr></tbody>
               </table>
             </div>
