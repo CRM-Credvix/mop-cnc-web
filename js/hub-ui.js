@@ -24,7 +24,11 @@
     const remove=()=>node.remove();node.addEventListener('animationend',remove,{once:true});setTimeout(remove,450);
   }
   function notify(message,error){
-    clearTimeout(timer);toast?.remove();
+    clearTimeout(timer);
+    const previous=toast;
+    // Do not steal focus or keep stale notices when navigating away.
+    if(previous?.contains(document.activeElement))previous.remove();
+    else dismissToast(previous);
     toast=document.createElement('div');toast.className='hub-toast';toast.dataset.error=String(error);
     // The original inline alert is the single live region.
     const text=document.createElement('span');text.textContent=message;
@@ -38,7 +42,7 @@
   const observer=new MutationObserver(()=>{
     enhance();
     const f=document.getElementById('requestFeedback');
-    if(f!==feedbackNode){feedbackNode=f;lastFeedback='';toast?.remove();}
+    if(f!==feedbackNode){feedbackNode=f;lastFeedback='';document.querySelectorAll('.hub-toast').forEach(node=>node.remove());}
     if(f&&!f.hidden&&f.textContent.trim()){
       const key=f.className+'|'+f.textContent.trim();
       if(key!==lastFeedback){lastFeedback=key;notify(f.textContent.trim(),f.classList.contains('error'));}

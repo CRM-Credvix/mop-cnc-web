@@ -71,7 +71,8 @@
     transform-origin:top center;
   }
   .hub-toast{animation:hub-motion-toast var(--hub-motion-normal) var(--hub-motion-ease) both}
-  .hub-toast.hub-toast-leaving{animation:hub-motion-exit var(--hub-motion-out) var(--hub-motion-ease) both;pointer-events:none}
+   .hub-toast.hub-toast-leaving{animation:hub-motion-exit var(--hub-motion-out) var(--hub-motion-ease) both;pointer-events:none}
+  .hub-toast:not(.hub-toast-leaving){z-index:1001}
   .hub-chart>span{transform-origin:left center;animation:hub-motion-chart var(--hub-motion-page) var(--hub-motion-ease) both}
   .hub-chart>span:nth-child(2){animation-delay:60ms}
   .hub-chart>span:nth-child(3){animation-delay:120ms}

@@ -74,6 +74,13 @@ def run():
         page.locator("#requestForm button[type=submit]").click()
         expect(page.locator("#requestFeedback")).to_contain_text("#99")
         expect(page.locator(".hub-toast")).to_be_visible()
+        # Replacing a notice crossfades instead of cutting it off.
+        page.locator("#requestFeedback").evaluate("(el)=>{el.textContent='Aviso de teste de transição';}")
+        expect(page.locator(".hub-toast:not(.hub-toast-leaving)")).to_contain_text("Aviso de teste de transição")
+        expect(page.locator(".hub-toast.hub-toast-leaving")).to_have_count(1)
+        expect(page.locator(".hub-toast.hub-toast-leaving")).to_have_count(0)
+        page.locator(".hub-toast:not(.hub-toast-leaving) button").click()
+        expect(page.locator(".hub-toast")).to_have_count(0)
         assert page.evaluate("QA_CALLS.filter(c=>c.method==='insert').length")==1
         page.locator('[data-mop-route="history"]').click()
         expect(page.locator("html")).to_have_class(__import__("re").compile("hub-route-changing"))

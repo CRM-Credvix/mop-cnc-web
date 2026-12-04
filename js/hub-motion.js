@@ -64,7 +64,10 @@
       if(!e.isIntersecting)continue;
       intersection.unobserve(e.target);
       if(reduced.matches||document.documentElement.classList.contains('hub-route-changing'))continue;
-      animate(e.target,entry,500,Math.min(delay,180));delay+=60;
+      // A card may already be partly visible when the observer fires.
+      // Do not hide it again or restart an existing entry cascade.
+      if(running.has(e.target))continue;
+      animate(e.target,[{opacity:.78,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],420,Math.min(delay,180));delay+=60;
     }
   },{threshold:.06}):null;
   function visit(root){
