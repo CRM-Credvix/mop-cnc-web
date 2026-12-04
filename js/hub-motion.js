@@ -1,104 +1,159 @@
-/* Credvix HUB | progressive motion, no API calls or navigation hooks. */
+/* Credvix HUB | Coordinated motion. No network, auth or data operations. */
 (() => {
   'use strict';
-  const reduced=window.matchMedia('(prefers-reduced-motion: reduce)');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  const ease='cubic-bezier(0.22,1,0.36,1)';
   const cards='.card,.metric-card,.cvx-card,.cvx-metric,.dna-card,.dna-stat-card,.hub-quick';
   const counters='.metric-card strong,.cvx-metric strong,.dna-stat-card strong';
+  const tableSelector='#historyTableBody,#recentTableBody,#filaCadastroRows,#dnaRecentRows,#dnaQueueRows,#dnaAuditRows';
   const controls='.button,.cvx-btn,.dna-button,.theme-choice,.table-action,.hub-quick,.mop-nav__item,.combo-option';
-  const observed=new WeakSet();
-  const values=new WeakMap();
-  const running=new Map();
-  const ease='cubic-bezier(.2,.75,.25,1)';
-  let intersection=null;
+  const seen=new WeakSet(),values=new WeakMap(),running=new Map(),covers=new WeakMap(),panelChanges=new WeakMap();
+  const entry=[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}];
+  function animate(el,keyframes,duration=500,delay=0,fill='none'){
+    if(!el||reduced.matches||!el.isConnected||typeof el.animate!=='function')return null;
+    const previous=running.get(el);if(previous)previous.cancel();
+    const animation=el.animate(keyframes,{duration,delay,easing:ease,fill});
+    running.set(el,animation);
+    const cleanup=()=>{if(running.get(el)===animation)running.delete(el);};
+    animation.addEventListener('finish',()=>{if(fill!=='forwards')cleanup();},{once:true});
+    animation.addEventListener('cancel',cleanup,{once:true});
+    return animation;
+  }
+  function cancel(el){running.get(el)?.cancel();}
+  async function leave(el,signal){
+    if(signal?.aborted||!el)return null;
+    const animation=animate(el,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-12px)'}],350,0,'forwards');
+    if(!animation)return null;
+    const abort=()=>animation.cancel();
+    signal?.addEventListener('abort',abort,{once:true});
+    try{await animation.finished;}catch(_){}finally{signal?.removeEventListener('abort',abort);}
+    return animation;
+  }
+  function enter(el){
+    if(!el)return;
+    el.classList.add('hub-motion-managed');
+    animate(el,entry,500);
+    // Stagger only direct content sections, and cap delay to avoid slow UI.
+    const children=[...el.children].filter(n=>n.matches('section,article,nav,.card,.cvx-page-title,.dna-banner')&&n.getClientRects().length);
+    children.slice(0,5).forEach((n,i)=>animate(n,[{opacity:.65},{opacity:1}],350,i*60,'backwards'));
+  }
+  async function switchPanel(current,change,findNext){
+    if(!current||reduced.matches||typeof current.animate!=='function'){change();return;}
+    const parent=current.parentElement;
+    const old=panelChanges.get(parent);old?.abort();
+    const controller=new AbortController();panelChanges.set(parent,controller);
+    const a=await leave(current,controller.signal);
+    if(controller.signal.aborted){a?.cancel();return;}
+    try{
+      if(!current.isConnected||current.hidden||current.matches('.dna-stage:not(.active)'))return;
+      change();
+      const next=findNext();
+      if(next){next.classList.add('hub-motion-panel-managed');enter(next);}
+    }finally{a?.cancel();if(panelChanges.get(parent)===controller)panelChanges.delete(parent);}
+  }
+  window.HUB_MOTION={leave,enter,cancel,switchPanel};
 
-  // The text remains the actual value from the server, including for AT.
-  // Only the visual appearance of that value is animated.
-  function animate(el,keyframes,duration=280){
-    if(reduced.matches||!el.isConnected||typeof el.animate!=='function')return;
-    running.get(el)?.cancel();
-    const a=el.animate(keyframes,{duration,easing:ease});
-    running.set(el,a);
-    const cleanup=()=>{if(running.get(el)===a)running.delete(el);};
-    a.addEventListener('finish',cleanup,{once:true});
-    a.addEventListener('cancel',cleanup,{once:true});
-  }
   function trackCounter(el){
-    const text=el.textContent.trim();
-    const previous=values.get(el);
-    values.set(el,text);
+    const text=el.textContent.trim(),previous=values.get(el);values.set(el,text);
     if(previous===text||!/^\d+(?:[.,]\d+)*$/.test(text)||!el.getClientRects().length)return;
-    animate(el,[{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],300);
+    animate(el,[{opacity:.40,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],420);
   }
-  if('IntersectionObserver' in window){
-    intersection=new IntersectionObserver(entries=>{
-      for(const entry of entries){
-        if(!entry.isIntersecting)continue;
-        intersection.unobserve(entry.target);
-        animate(entry.target,[{opacity:.78,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],320);
-      }
-    },{threshold:.08});
-  }
+  const intersection='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+    let delay=0;
+    for(const e of entries){
+      if(!e.isIntersecting)continue;
+      intersection.unobserve(e.target);
+      if(reduced.matches||document.documentElement.classList.contains('hub-route-changing'))continue;
+      // A card may already be partly visible when the observer fires.
+      // Do not hide it again or restart an existing entry cascade.
+      if(running.has(e.target))continue;
+      animate(e.target,[{opacity:.78,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],420,Math.min(delay,180));delay+=60;
+    }
+  },{threshold:.06}):null;
   function visit(root){
     if(root.nodeType!==1)return;
     const found=selector=>[...(root.matches(selector)?[root]:[]),...root.querySelectorAll(selector)];
     for(const el of found(cards)){
-      if(observed.has(el))continue;
-      observed.add(el);
+      if(seen.has(el))continue;seen.add(el);
       if(reduced.matches||!intersection)continue;
       const rect=el.getBoundingClientRect();
-      // No opacity-zero holding state, including if JS is disabled.
-      // Only below-fold elements receive scroll-entry motion.
-      if(rect.width>0&&rect.height>0&&rect.top>innerHeight)intersection.observe(el);
+      if(rect.width&&rect.height&&rect.top>innerHeight+12)intersection.observe(el);
     }
-    for(const el of found(counters))trackCounter(el);
+    found(counters).forEach(trackCounter);
+    found(tableSelector).forEach(trackTable);
   }
-
+  function trackTable(body){
+    const wrap=body.closest('.table-wrap,.cvx-table-scroll,.dna-table-shell');
+    if(!wrap)return;
+    const existing=covers.get(body);
+    const initialRows=!body.rows.length||[...body.rows].every(row=>row.cells.length===1&&row.cells[0].colSpan>1);
+    if(body.getAttribute('aria-busy')==='true'&&(body.querySelector('.hub-skeleton')||initialRows)){
+      if(existing||reduced.matches)return;
+      const cover=document.createElement('div');cover.className='hub-load-cover';cover.setAttribute('aria-hidden','true');
+      for(let i=0;i<6;i++){const line=document.createElement('span');line.className='hub-skeleton';cover.append(line);}
+      covers.set(body,cover);wrap.append(cover);
+    }else if(existing){
+      covers.delete(body);existing.classList.add('is-leaving');
+      const remove=()=>existing.remove();
+      existing.addEventListener('transitionend',remove,{once:true});setTimeout(remove,500);
+      if(!reduced.matches)animate(body,[{opacity:.3},{opacity:1}],420);
+    }
+  }
   const observer=new MutationObserver(records=>{
+    const tables=new Set(),numbers=new Set();
     for(const record of records){
-      if(record.target.nodeType===1){
-        const el=record.target.closest(counters);
-        if(el)trackCounter(el);
+      const target=record.target.nodeType===1?record.target:record.target.parentElement;
+      if(target){
+        const number=target.closest(counters);if(number)numbers.add(number);
+        const table=target.closest(tableSelector);if(table)tables.add(table);
       }
-      for(const node of record.addedNodes)if(node.nodeType===1)visit(node);
-      for(const node of record.removedNodes)if(node.nodeType===1&&intersection){
-        if(node.matches(cards))intersection.unobserve(node);
-        node.querySelectorAll(cards).forEach(el=>intersection.unobserve(el));
+      for(const n of record.addedNodes)if(n.nodeType===1&&!n.closest('.hub-load-cover,.hub-motion-ripple'))visit(n);
+      for(const n of record.removedNodes)if(n.nodeType===1&&intersection){
+        if(n.matches(cards))intersection.unobserve(n);n.querySelectorAll(cards).forEach(el=>intersection.unobserve(el));
       }
     }
+    numbers.forEach(trackCounter);tables.forEach(trackTable);
   });
   visit(document.body);
-  observer.observe(document.body,{childList:true,subtree:true});
+  observer.observe(document.body,{childList:true,subtree:true,attributes:true,attributeFilter:['aria-busy'],characterData:true});
 
-  // Ripple is a non-interactive overlay, never a child of a control.
-  // It cannot change labels, hit-testing, click events or form submissions.
   document.addEventListener('click',event=>{
     if(reduced.matches||event.button!==0||event.detail===0)return;
     const target=event.target instanceof Element?event.target.closest(controls):null;
     if(!target||target.matches(':disabled,[aria-disabled="true"]')||target.closest('dialog'))return;
-    const rect=target.getBoundingClientRect();
-    if(rect.width<=0||rect.height<=0)return;
-    const x=Math.max(0,Math.min(rect.width,event.clientX-rect.left));
-    const y=Math.max(0,Math.min(rect.height,event.clientY-rect.top));
-    const radius=Math.hypot(Math.max(x,rect.width-x),Math.max(y,rect.height-y));
-    const layer=document.createElement('div');
-    layer.className='hub-motion-ripple';
-    layer.setAttribute('aria-hidden','true');
+    const r=target.getBoundingClientRect();if(!r.width||!r.height)return;
+    const x=Math.max(0,Math.min(r.width,event.clientX-r.left)),y=Math.max(0,Math.min(r.height,event.clientY-r.top));
+    const radius=Math.hypot(Math.max(x,r.width-x),Math.max(y,r.height-y));
+    const layer=document.createElement('div');layer.className='hub-motion-ripple';layer.setAttribute('aria-hidden','true');
     const style=getComputedStyle(target);
-    Object.assign(layer.style,{left:rect.left+'px',top:rect.top+'px',
-      width:rect.width+'px',height:rect.height+'px',borderRadius:style.borderRadius,color:style.color});
+    Object.assign(layer.style,{left:r.left+'px',top:r.top+'px',width:r.width+'px',height:r.height+'px',borderRadius:style.borderRadius,color:style.color});
     const circle=document.createElement('span');
     Object.assign(circle.style,{left:x+'px',top:y+'px',width:2*radius+'px',height:2*radius+'px'});
     layer.append(circle);document.body.append(layer);
-    const remove=()=>layer.remove();
-    circle.addEventListener('animationend',remove,{once:true});
-    // Fallback cleanup if the browser suppresses an animation event.
-    window.setTimeout(remove,400);
+    const remove=()=>layer.remove();circle.addEventListener('animationend',remove,{once:true});setTimeout(remove,400);
   },{capture:true,passive:true});
-
+  let documentLeaving=false;
+  // Cross-document fallback for browsers without native page-swap events.
+  // Login, logout, downloads and external destinations remain immediate.
+  document.addEventListener('click',event=>{
+    if(reduced.matches||'onpageswap' in window||event.defaultPrevented||event.button!==0||event.ctrlKey||event.metaKey||event.shiftKey||event.altKey)return;
+    const link=event.target instanceof Element?event.target.closest('a[href]'):null;
+    if(!link||link.target||link.hasAttribute('download'))return;
+    const url=new URL(link.href,location.href),file=u=>u.pathname.split('/').pop();
+    const modules=new Set(['app.html','historico.html','pedido.html','cadastro-colaboradores.html','perfis-dna.html']);
+    const emission=new Set(['app.html','historico.html','pedido.html']);
+    const current=new URL(location.href);
+    if(url.origin!==current.origin||url.pathname===current.pathname||!modules.has(file(url))||!modules.has(file(current))||(emission.has(file(url))&&emission.has(file(current))))return;
+    const main=document.querySelector('.app-main main.content');
+    if(!main||main.querySelector('form[aria-busy="true"]'))return;
+    event.preventDefault();
+    if(documentLeaving)return;documentLeaving=true;
+    void leave(main).then(a=>{try{location.assign(url.href);}catch(_){a?.cancel();documentLeaving=false;}});
+  });
+  window.addEventListener('pageshow',event=>{if(event.persisted){documentLeaving=false;cancel(document.querySelector('.app-main main.content'));}});
   reduced.addEventListener?.('change',()=>{
     if(!reduced.matches)return;
-    for(const a of running.values())a.cancel();
-    running.clear();
-    document.querySelectorAll('.hub-motion-ripple').forEach(el=>el.remove());
+    for(const a of running.values())a.cancel();running.clear();
+    document.querySelectorAll('.hub-motion-ripple,.hub-load-cover').forEach(el=>el.remove());
   });
 })();

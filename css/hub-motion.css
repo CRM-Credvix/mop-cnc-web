@@ -1,201 +1,240 @@
-/* Credvix HUB | motion layer. Visual only; no business rules. */
-:root {
-  --hub-motion-fast:200ms;
-  --hub-motion-normal:280ms;
-  --hub-motion-page:340ms;
-  --hub-motion-ease:cubic-bezier(.2,.75,.25,1);
-  --hub-motion-exit:cubic-bezier(.4,0,1,1);
+/* Credvix HUB | Fluid motion v2. Presentation only. */
+:root{
+  --hub-motion-fast:240ms;
+  --hub-motion-normal:420ms;
+  --hub-motion-page:500ms;
+  --hub-motion-out:350ms;
+  --hub-motion-ease:cubic-bezier(0.22,1,0.36,1);
+  --hub-motion-exit:var(--hub-motion-ease);
 }
-@keyframes hub-motion-enter {
-  from {opacity:.76;transform:translateY(6px)}
-  to {opacity:1;transform:translateY(0)}
+@keyframes hub-motion-enter{
+  from{opacity:0;transform:translateY(12px)}
+  to{opacity:1;transform:translateY(0)}
 }
-@keyframes hub-motion-exit {
-  from {opacity:1;transform:translateY(0)}
-  to {opacity:0;transform:translateY(-4px)}
+@keyframes hub-motion-exit{
+  from{opacity:1;transform:translateY(0)}
+  to{opacity:0;transform:translateY(-12px)}
 }
-@keyframes hub-motion-popup {
-  from {opacity:.65;transform:translateY(-4px) scale(.99)}
-  to {opacity:1;transform:translateY(0) scale(1)}
+@keyframes hub-motion-popup{
+  from{opacity:0;transform:translateY(6px) scale(.96)}
+  to{opacity:1;transform:translateY(0) scale(1)}
 }
-@keyframes hub-motion-toast {
-  from {opacity:0;transform:translateY(12px)}
-  to {opacity:1;transform:translateY(0)}
+@keyframes hub-motion-toast{
+  from{opacity:0;transform:translateY(12px) scale(.98)}
+  to{opacity:1;transform:translateY(0) scale(1)}
 }
-@keyframes hub-motion-chart {
-  from {opacity:.45;transform:scaleX(.08)}
-  to {opacity:1;transform:scaleX(1)}
+@keyframes hub-motion-chart{
+  from{opacity:.15;transform:scaleX(.05)}
+  to{opacity:1;transform:scaleX(1)}
 }
-@keyframes hub-motion-spin {to {transform:rotate(360deg)}}
-@keyframes hub-motion-shimmer {
-  from {transform:translateX(-110%)}
-  to {transform:translateX(110%)}
+@keyframes hub-motion-spin{to{transform:rotate(360deg)}}
+@keyframes hub-motion-shimmer{
+  from{transform:translateX(-110%)}
+  to{transform:translateX(110%)}
 }
-@keyframes hub-motion-ripple {
-  from {opacity:.23;transform:translate(-50%,-50%) scale(.06)}
-  to {opacity:0;transform:translate(-50%,-50%) scale(1)}
+@keyframes hub-motion-ripple{
+  from{opacity:.20;transform:translate(-50%,-50%) scale(.06)}
+  to{opacity:0;transform:translate(-50%,-50%) scale(1)}
 }
 
-/* Native routing already exists. The fallback uses an entry animation;
-   no cross-document snapshot of authenticated content is retained. */
-@media (prefers-reduced-motion:no-preference) {
-  .login-card,
-  .mop-shell:not([hidden]) .app-main > main.content {
-    animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease);
+/* No full-main CSS animation: the router owns the page transition.
+   First document entry uses direct children to avoid nested effects. */
+@media(prefers-reduced-motion:no-preference){
+  html{scroll-behavior:smooth}
+  html:not(.mop-shell-loading):not(.hub-route-changing) .login-card{
+    animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
   }
-  html.mop-shell-loading .app-main > main.content {animation:none}
-  .cvx-cadastro section[data-view]:not([hidden]),
-  .dna-stage.active {
-    animation:hub-motion-enter var(--hub-motion-normal) var(--hub-motion-ease);
+  html:not(.mop-shell-loading):not(.hub-route-changing):not(.hub-native-reveal) .mop-shell:not([hidden]) main.content:not(.hub-motion-managed)>:is(section:not([data-view]):not(.dna-stage),nav,.cvx-page-title,.dna-banner,.dna-page-head){
+    animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
   }
-  ::view-transition-old(root) {
-    animation:hub-motion-exit var(--hub-motion-fast) var(--hub-motion-exit) both;
+  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(2){animation-delay:60ms}
+  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(3){animation-delay:120ms}
+  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(4){animation-delay:180ms}
+  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(n+5){animation-delay:240ms}
+  html:not(.hub-native-reveal) .cvx-cadastro section[data-view]:not([hidden]):not(.hub-motion-panel-managed),
+  html:not(.hub-native-reveal) .dna-stage.active:not(.hub-motion-panel-managed){
+    animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
+  }
+  /* Optional native cross-document animation, only opted in on protected pages. */
+  ::view-transition-old(root){
+    animation:hub-motion-exit 400ms var(--hub-motion-ease) both;
     mix-blend-mode:normal;
   }
-  ::view-transition-new(root) {
+  ::view-transition-new(root){
     animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) both;
     mix-blend-mode:normal;
   }
-  ::view-transition-group(root) {animation-duration:var(--hub-motion-page)}
-  ::view-transition {pointer-events:none}
-  .combo-options:not([hidden]),dialog[open],.hub-faq details[open] > p {
-    animation:hub-motion-popup var(--hub-motion-normal) var(--hub-motion-ease);
+  ::view-transition-group(root){animation-duration:var(--hub-motion-page);animation-timing-function:var(--hub-motion-ease)}
+  ::view-transition{pointer-events:none}
+  .combo-options:not([hidden]),dialog[open],.hub-faq details[open]>p{
+    animation:hub-motion-popup var(--hub-motion-normal) var(--hub-motion-ease) both;
     transform-origin:top center;
   }
-  .hub-toast {
-    animation:hub-motion-toast var(--hub-motion-normal) var(--hub-motion-ease);
-  }
-  .hub-chart > span {
-    transform-origin:left center;
-    animation:hub-motion-chart var(--hub-motion-page) var(--hub-motion-ease);
-  }
+  .hub-toast{animation:hub-motion-toast var(--hub-motion-normal) var(--hub-motion-ease) both}
+   .hub-toast.hub-toast-leaving{animation:hub-motion-exit var(--hub-motion-out) var(--hub-motion-ease) both;pointer-events:none}
+  .hub-toast:not(.hub-toast-leaving){z-index:1001}
+  .hub-chart>span{transform-origin:left center;animation:hub-motion-chart var(--hub-motion-page) var(--hub-motion-ease) both}
+  .hub-chart>span:nth-child(2){animation-delay:60ms}
+  .hub-chart>span:nth-child(3){animation-delay:120ms}
+  .hub-chart>span:nth-child(4){animation-delay:180ms}
 }
 
-/* Transitions limited to explicit properties. Theme colors need a small
-   repaint, whereas movement uses opacity/transform only. */
-:is(body,.app-main,.login-panel,.topbar,.card,.metric-card,.login-card,
-       .cvx-card,.cvx-metric,.dna-card,.dna-stat-card,.hub-quick,
-       .button,.cvx-btn,.dna-button,.theme-choice,.mop-nav__item,
-       .dna-profile-option,.cvx-tabs button,.dna-local-tabs button,
-       .table-action,.combo-option,.field input,.field select,
-       .cvx-field input,.cvx-field select,:where(#dnaNames),:where(#dnaAuditSearch),
-       .search-input,.input-with-action) {
-  transition:background-color var(--hub-motion-normal) var(--hub-motion-ease),
-             color var(--hub-motion-fast) var(--hub-motion-ease),
-             border-color var(--hub-motion-fast) var(--hub-motion-ease),
-             transform var(--hub-motion-fast) var(--hub-motion-ease),
-             opacity var(--hub-motion-fast) var(--hub-motion-ease);
-}
-:where(.button,.cvx-btn,.dna-button,.theme-choice,.hub-quick,.table-action,
-       .metric-card,.dna-stat-card,.cvx-metric,.dna-profile-option,
-       .mop-nav__item,.combo-option) {
-  -webkit-tap-highlight-color:rgba(242,112,16,.16);
-}
-@media (hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference) {
-  :is(.button,.cvx-btn,.dna-button,.theme-choice,.table-action):not(:disabled):not([aria-disabled="true"]):hover {
-    transform:translateY(-1px);
-  }
-  :is(.hub-quick,.dna-profile-option):hover {
-    transform:translateY(-2px);
-    border-color:var(--hub-focus);
-    box-shadow:0 5px 16px rgba(23,20,17,.08);
-  }
-  :is(.metric-card,.cvx-metric,.dna-stat-card):hover {transform:translateY(-2px)}
-  :is(.mop-nav__item,.combo-option):not(:disabled):hover {transform:translateX(2px)}
-}
-@media (prefers-reduced-motion:no-preference) {
-  :is(.button,.cvx-btn,.dna-button,.theme-choice,.table-action):not(:disabled):not([aria-disabled="true"]):active {
-    transform:scale(.98);
-  }
-  @media (max-width:639px) {
-    .mop-nav__panel {
-      transition:transform var(--hub-motion-normal) var(--hub-motion-ease),
-                 visibility 0s linear;
-    }
-    body.mop-nav--open .mop-nav__panel {transition-delay:0s}
-    .mop-nav__backdrop {
+/* Discrete visibility lets the popup finish closing without delaying its
+   logical hidden/open state. Unsupported browsers retain instant close. */
+@supports(transition-behavior:allow-discrete){
+  @media(prefers-reduced-motion:no-preference){
+    .combo-options,.combo-options:not([hidden]),dialog,dialog[open]{
+      animation:none;
+      opacity:0;
+      transform:translateY(6px) scale(.96);
       transition:opacity var(--hub-motion-normal) var(--hub-motion-ease),
-                 visibility 0s linear var(--hub-motion-normal);
+        transform var(--hub-motion-normal) var(--hub-motion-ease),
+        display var(--hub-motion-normal) var(--hub-motion-ease) allow-discrete,
+        overlay var(--hub-motion-normal) var(--hub-motion-ease) allow-discrete;
     }
-    body.mop-nav--open .mop-nav__backdrop {transition-delay:0s}
+    .combo-options:not([hidden]),dialog[open]{opacity:1;transform:translateY(0) scale(1)}
+    .combo-options[hidden],dialog:not([open]){pointer-events:none}
+    dialog::backdrop{
+      opacity:0;
+      transition:opacity var(--hub-motion-normal) var(--hub-motion-ease),
+        display var(--hub-motion-normal) var(--hub-motion-ease) allow-discrete,
+        overlay var(--hub-motion-normal) var(--hub-motion-ease) allow-discrete;
+    }
+    dialog[open]::backdrop{opacity:1}
+    @starting-style{
+      .combo-options:not([hidden]),dialog[open]{opacity:0;transform:translateY(6px) scale(.96)}
+      dialog[open]::backdrop{opacity:0}
+    }
   }
 }
 
-/* Busy indicators follow the actual promise lifecycle. Disabled permissions
-   and validation states never show a spinner simply for being disabled. */
-:is(form[aria-busy="true"] button[type="submit"],button[aria-busy="true"])::after {
-  content:"";
-  display:inline-block;
-  flex:0 0 13px;
-  width:13px;height:13px;
-  margin-inline-start:5px;
-  border:2px solid currentColor;
-  border-inline-end-color:transparent;
-  border-radius:50%;
-  vertical-align:middle;
-  animation:hub-motion-spin 800ms linear infinite;
+/* Specific selectors override legacy module transitions. The only
+   paint-property exception is the explicitly requested theme colors. */
+@media(prefers-reduced-motion:no-preference){
+html[data-theme] :is(.button,.cvx-btn,.dna-button,.theme-choice,.hub-quick,
+  .table-action,.mop-nav__item,.combo-option,.dna-profile-option,
+  .cvx-tabs button,.dna-local-tabs button,.metric-card,.cvx-metric,.dna-stat-card){
+  transition:transform var(--hub-motion-fast) var(--hub-motion-ease),
+    opacity var(--hub-motion-fast) var(--hub-motion-ease),
+    background-color var(--hub-motion-fast) var(--hub-motion-ease),
+    color var(--hub-motion-fast) var(--hub-motion-ease),
+    border-color var(--hub-motion-fast) var(--hub-motion-ease)!important;
+  -webkit-tap-highlight-color:rgba(242,112,16,.12);
 }
-.hub-skeleton {
-  position:relative;
-  overflow:hidden;
-  animation:none;
-  background:var(--hub-border);
+html[data-theme] :is(.card,.cvx-card,.dna-card,.metric-card,.cvx-metric,.dna-stat-card,.hub-quick){
+  transition:transform var(--hub-motion-fast) var(--hub-motion-ease),
+    opacity var(--hub-motion-fast) var(--hub-motion-ease),
+    background-color var(--hub-motion-fast) var(--hub-motion-ease),
+    color var(--hub-motion-fast) var(--hub-motion-ease),
+    border-color var(--hub-motion-fast) var(--hub-motion-ease);
 }
-.hub-skeleton::after {
-  content:"";
-  position:absolute;
-  inset:0;
-  background:linear-gradient(90deg,transparent,rgba(255,255,255,.24),transparent);
-  animation:hub-motion-shimmer 1200ms linear infinite;
+
 }
-html[data-theme="dark"] .hub-skeleton::after {
+html[data-theme] .login-panel{background:var(--hub-bg)!important}
+/* Prevent duplicate entry for a panel controlled by the JS coordinator. */
+ .hub-motion-panel-managed{animation:none!important}
+/* Keep focused controls visible while a first-entry cascade is running. */
+main.content > :focus-within{animation-delay:0s!important}
+body .mop-shell main[aria-busy='true']{opacity:1;}
+@media(prefers-reduced-motion:no-preference){
+html.hub-theme-changing,html.hub-theme-changing body,
+html.hub-theme-changing :is(.app-main,.login-panel,.topbar,.card,.login-card,.metric-card,
+  .cvx-card,.cvx-metric,.dna-card,.dna-stat-card,.hub-quick,.button,.cvx-btn,.dna-button,
+  .theme-choice,.mop-nav__item,.dna-profile-option,.cvx-tabs button,.dna-local-tabs button,
+  .table-action,.combo-option,.field input,.field select,.cvx-field input,.cvx-field select,
+  #dnaNames,#dnaAuditSearch,.search-input,.input-with-action,.data-table th,.data-table td,
+  .cvx-table-scroll th,.cvx-table-scroll td,.dna-table th,.dna-table td,.status-badge,
+  .cvx-status,.dna-tag,.dna-status-chip,.dna-reference-card,.dna-soft-box,.dna-mini-stats,
+  .dna-banner,.cvx-info,.cvx-banner,.hub-toast,.inline-alert,.breadcrumb,.text-muted,.field small,
+  .section-heading p,.dna-card p,.cvx-cadastro p,.dna-pill,.hub-context,.hub-legend span){
+  transition:background-color 500ms var(--hub-motion-ease),
+    color 500ms var(--hub-motion-ease),
+    border-color 500ms var(--hub-motion-ease),
+    transform var(--hub-motion-fast) var(--hub-motion-ease),
+    opacity var(--hub-motion-fast) var(--hub-motion-ease)!important;
+}
+}
+@media(hover:hover) and (pointer:fine) and (prefers-reduced-motion:no-preference){
+  :is(.button,.cvx-btn,.dna-button,.theme-choice,.table-action):not(:disabled):not([aria-disabled="true"]):hover{transform:translateY(-1px)}
+  :is(.hub-quick,.dna-profile-option):hover{transform:translateY(-2px);border-color:var(--hub-focus)}
+  :is(.metric-card,.cvx-metric,.dna-stat-card):hover{transform:translateY(-2px)}
+  :is(.mop-nav__item,.combo-option):not(:disabled):hover{transform:translateX(2px)}
+}
+@media(prefers-reduced-motion:no-preference){
+  :is(.button,.cvx-btn,.dna-button,.theme-choice,.table-action):not(:disabled):not([aria-disabled="true"]):active{transform:scale(.98)}
+  @media(max-width:639px){
+    body .mop-nav__panel{
+      opacity:0;transform:translateX(-103%) scale(.96);transform-origin:left center;
+      transition:transform var(--hub-motion-normal) var(--hub-motion-ease),
+        opacity var(--hub-motion-normal) var(--hub-motion-ease),
+        visibility 0s var(--hub-motion-ease) var(--hub-motion-normal);
+    }
+    body.mop-nav--open .mop-nav__panel{opacity:1;transform:translateX(0) scale(1);transition-delay:0s}
+    body .mop-nav__backdrop{
+      transition:opacity var(--hub-motion-normal) var(--hub-motion-ease),
+        visibility 0s var(--hub-motion-ease) var(--hub-motion-normal);
+    }
+    body.mop-nav--open .mop-nav__backdrop{transition-delay:0s}
+  }
+}
+
+/* Stable table viewport avoids pushing pagination, help and neighboring cards.
+   Rows remain accessible through native scroll. */
+.table-wrap:has(#historyTableBody){height:clamp(320px,52vh,620px);overflow:auto;position:relative;scrollbar-gutter:stable}
+.table-wrap:has(#recentTableBody){height:clamp(330px,46vh,420px);position:relative;overflow:auto;scrollbar-gutter:stable}
+.table-wrap:has(#historyTableBody) thead th{position:sticky;top:0;z-index:1}
+/* Administrative initial loads reserve a viewport too; subsequent refreshes retain existing rows. */
+.cvx-table-scroll:has(#filaCadastroRows),.dna-table-shell:has(#dnaQueueRows,#dnaAuditRows){height:clamp(280px,48vh,480px);overflow:auto;position:relative;scrollbar-gutter:stable}
+.dna-table-shell:has(#dnaRecentRows){height:clamp(240px,34vh,340px);overflow:auto;position:relative;scrollbar-gutter:stable}
+#historyTableBody tr,#recentTableBody tr{min-height:52px}
+#hubChartText{min-height:3em}
+.metric-card strong{min-height:1.25em}
+.hub-load-cover{
+  position:absolute;inset:0;z-index:2;pointer-events:none;
+  display:flex;flex-direction:column;gap:18px;padding:48px 16px 16px;
+  background:var(--hub-card);opacity:1;
+  transition:opacity 420ms var(--hub-motion-ease);
+}
+.hub-load-cover.is-leaving{opacity:0}
+.hub-load-cover .hub-skeleton{height:22px;width:85%;max-width:90%;flex:none}
+.hub-load-cover .hub-skeleton:nth-child(2n){width:68%}
+.hub-skeleton{position:relative;overflow:hidden;animation:none;background:var(--hub-border)}
+.hub-skeleton::after{
+  content:"";position:absolute;inset:0;
+  background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
+  animation:hub-motion-shimmer 1350ms var(--hub-motion-ease) infinite;
+}
+html[data-theme="dark"] .hub-skeleton::after{
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);
 }
-/* Keep real rows and error messages intact during administrative refreshes. */
-:is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"]) {
-  position:relative;
-}
-:is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"])::before {
-  content:"";
-  position:absolute;
-  z-index:2;
-  pointer-events:none;
-  inset:0 0 auto;
-  height:3px;
+:is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"]){position:relative}
+:is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"]):not(:has(.hub-load-cover))::before{
+  content:"";position:absolute;z-index:2;pointer-events:none;inset:0 0 auto;height:3px;
   background:linear-gradient(90deg,transparent,var(--hub-accent),transparent);
-  animation:hub-motion-shimmer 1200ms linear infinite;
+  animation:hub-motion-shimmer 1350ms var(--hub-motion-ease) infinite;
 }
-.hub-motion-ripple {
-  position:fixed;
-  pointer-events:none;
-  overflow:hidden;
-  z-index:1100;
-  contain:layout paint;
+:is(form[aria-busy="true"] button[type="submit"],button[aria-busy="true"])::after{
+  content:"";display:inline-block;flex:0 0 13px;width:13px;height:13px;margin-inline-start:5px;
+  border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;vertical-align:middle;
+  animation:hub-motion-spin 1000ms var(--hub-motion-ease) infinite;
 }
-.hub-motion-ripple > span {
-  position:absolute;
-  display:block;
-  border-radius:50%;
-  background:currentColor;
-  animation:hub-motion-ripple var(--hub-motion-normal) var(--hub-motion-ease) both;
+.hub-motion-ripple{position:fixed;pointer-events:none;overflow:hidden;z-index:1100;contain:layout paint}
+.hub-motion-ripple>span{
+  position:absolute;display:block;border-radius:50%;background:currentColor;
+  animation:hub-motion-ripple 280ms var(--hub-motion-ease) both;
 }
-@media (prefers-reduced-motion:reduce) {
-  html {scroll-behavior:auto!important}
-  *,*::before,*::after {
-    animation-duration:0.01ms!important;
-    animation-delay:0s!important;
-    animation-iteration-count:1!important;
-    transition-duration:0.01ms!important;
-    transition-delay:0s!important;
-    scroll-behavior:auto!important;
+@media(max-width:639px){
+  .table-wrap:has(#recentTableBody){height:330px}
+  .table-wrap:has(#historyTableBody){height:clamp(300px,48vh,500px)}
+}
+@media(prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto!important}
+  *,*::before,*::after{
+    animation-duration:.01ms!important;animation-delay:0s!important;animation-iteration-count:1!important;
+    transition-duration:.01ms!important;transition-delay:0s!important;scroll-behavior:auto!important;
   }
-  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*) {
-    animation:none!important;
-  }
-  .hub-motion-ripple,.hub-skeleton::after {display:none!important}
-  :is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"])::before {background:var(--hub-accent);animation:none!important}
-  :is(form[aria-busy="true"] button[type="submit"],button[aria-busy="true"])::after {
-    animation:none!important;
-    border-inline-end-color:currentColor;
-  }
+  ::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}
+  .hub-motion-ripple,.hub-skeleton::after,.hub-load-cover{display:none!important}
+  :is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"])::before{background:var(--hub-accent);animation:none!important}
+  :is(form[aria-busy="true"] button[type="submit"],button[aria-busy="true"])::after{animation:none!important;border-inline-end-color:currentColor}
 }

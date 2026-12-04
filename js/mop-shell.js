@@ -85,6 +85,7 @@
         </section>
         <div class="mop-nav__footer"><span class="mop-nav__status" aria-hidden="true"></span><span>~by: fraquinn.<small>${VERSION}</small></span></div>
       </div>`;
+    host.querySelector('#mop-nav-panel').inert=matchMedia('(max-width: 639px)').matches&&!document.body.classList.contains('mop-nav--open');
     host.querySelector('[data-mop-nav-dismiss]').addEventListener('click',closeDrawer);
     host.querySelectorAll('.mop-nav__item').forEach(link=>{
       link.addEventListener('click',()=>{if(window.matchMedia('(max-width: 639px)').matches)closeDrawer();});
@@ -138,6 +139,7 @@
 
   function openDrawer() {
     document.body.classList.add('mop-nav--open');
+    const panel=$('#mop-nav-panel');if(panel)panel.inert=false;
     const toggle=$('.mop-nav__toggle');
     if(toggle){toggle.setAttribute('aria-expanded','true');toggle.setAttribute('aria-label','Fechar menu');}
     const first=$('.mop-nav__item[aria-current="page"]')||$('.mop-nav__item');
@@ -149,6 +151,7 @@
     const toggle=$('.mop-nav__toggle');
     if(toggle){toggle.setAttribute('aria-expanded','false');toggle.setAttribute('aria-label','Abrir menu');}
     if(wasOpen)toggle?.focus({preventScroll:true});
+    const panel=$('#mop-nav-panel');if(panel)panel.inert=matchMedia('(max-width: 639px)').matches;
   }
 
   function setUser(user) {

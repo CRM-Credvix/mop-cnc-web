@@ -62,7 +62,13 @@
   }
   function bind(){
     document.querySelectorAll('[data-target]').forEach(node=>{
-      node.addEventListener('click',()=>showStage(node.dataset.target));
+      node.addEventListener('click',event=>{
+        const next=node.dataset.target,current=document.querySelector('.dna-stage.active');
+        const change=()=>showStage(next);
+        if(event.isTrusted&&current&&current.dataset.stage!==next&&window.HUB_MOTION){
+          void window.HUB_MOTION.switchPanel(current,change,()=>document.querySelector('.dna-stage.active'));
+        }else change();
+      });
     });
     document.querySelectorAll('input[name="dnaProfile"]').forEach(node=>{
       node.addEventListener('change',updateModel);

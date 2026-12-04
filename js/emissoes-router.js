@@ -9,8 +9,11 @@
   const cache = new Map();
   const root = document.querySelector('.app-main');
   let activeController = null;
+  let mountedController = null;
   let generation = 0;
   let authenticatedUser = null;
+  let renderedUrl = new URL(location.href);
+  let pendingSwap=false;
 
   function descriptor(url) {
     if (url.origin !== location.origin) return null;
@@ -23,7 +26,7 @@
   async function template(url, signal) {
     const key = url.pathname;
     if (cache.has(key)) return cache.get(key).cloneNode(true);
-    const response = await fetch(`${url.pathname}?mopView=20261203-ux2`, {
+    const response = await fetch(`${url.pathname}?mopView=20261204-fluid2`, {
       credentials: 'same-origin', signal, cache: 'default', headers: { 'Accept': 'text/html' }
     });
     if (!response.ok) throw new Error('Falha ao buscar a tela: ' + response.status);
@@ -42,20 +45,26 @@
     await initializer(authenticatedUser, { signal });
     if(signal.aborted||location.pathname!==url.pathname||location.search!==url.search||location.hash!==url.hash)return;
     const hash = url.hash.slice(1);
-    if (hash) document.getElementById(hash)?.scrollIntoView({ block: 'start' });
+    if (hash && !document.documentElement.classList.contains('hub-route-changing')) document.getElementById(hash)?.scrollIntoView({ block: 'start',behavior:'instant' });
   }
 
   async function navigate(targetUrl, options = {}) {
     const url = new URL(targetUrl, location.href);
     if(options.push!==false&&currentMain()?.querySelector('#requestForm[aria-busy="true"]'))return;
     if (!descriptor(url)) { location.assign(url.href); return; }
-    if (url.pathname === location.pathname && url.search === location.search && url.hash !== location.hash) {
-      if (options.push !== false) history.pushState({ mopRoute: true }, '', fileHref(url));
-      document.title=(url.hash==='#nova-solicitacao'?'Nova solicitação':url.hash==='#ajuda'?'Ajuda':'Visão geral')+' | CREDVIX HUB';
+    if (url.pathname === renderedUrl.pathname && url.search === renderedUrl.search) {
+      if(pendingSwap){
+        ++generation;activeController?.abort();activeController=null;pendingSwap=false;
+        window.HUB_MOTION?.cancel(currentMain());currentMain()?.removeAttribute('aria-busy');
+        document.documentElement.classList.remove('hub-route-changing');
+      }
+      if (options.push !== false && url.href!==location.href) history.pushState({ mopRoute: true }, '', fileHref(url));
+      renderedUrl=url;
+      document.title=(url.pathname.endsWith('/historico.html')?'Histórico de emissões':url.pathname.endsWith('/pedido.html')?'Detalhes do pedido':url.hash==='#nova-solicitacao'?'Nova solicitação':url.hash==='#ajuda'?'Ajuda':'Visão geral')+' | CREDVIX HUB';
       window.MOP_SHELL?.syncRoute();
       const section = url.hash ? document.getElementById(url.hash.slice(1)) : null;
       if (section) section.scrollIntoView({ block: 'start' });
-      else scrollTo(0, 0);
+      else scrollTo({top:0,left:0,behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'instant':'smooth'});
       return;
     }
     const turn = ++generation;
@@ -63,20 +72,30 @@
     const controller = new AbortController();
     activeController = controller;
     const existing = currentMain();
+    let exitAnimation=null;
+    pendingSwap=true;
     if (existing) existing.setAttribute('aria-busy', 'true');
+    document.documentElement.classList.add('hub-route-changing');
     try {
       const incoming = await template(url, controller.signal);
       if (turn !== generation || controller.signal.aborted) return;
+      exitAnimation=await window.HUB_MOTION?.leave(existing,controller.signal);
+      if(turn!==generation||controller.signal.aborted)return;
       const swap = () => {
+        mountedController?.abort();mountedController=controller;activeController=null;
+        incoming.classList.add('hub-motion-managed');
         currentMain()?.replaceWith(incoming);
+        exitAnimation?.cancel();
+        renderedUrl=url;pendingSwap=false;
         if (options.push !== false) history.pushState({ mopRoute: true }, '', fileHref(url));
         document.title = (url.pathname.endsWith('/historico.html') ? 'Histórico de emissões' : url.pathname.endsWith('/pedido.html') ? 'Detalhes do pedido' : url.hash==='#nova-solicitacao'?'Nova solicitação':url.hash==='#ajuda'?'Ajuda':'Visão geral') + ' | CREDVIX HUB';
         window.MOP_SHELL?.syncRoute();
-        scrollTo(0, 0);
+        const section=url.hash?incoming.querySelector('#'+CSS.escape(url.hash.slice(1))):null;
+        if(section)section.scrollIntoView({block:'start',behavior:'instant'});
+        else scrollTo({top:0,left:0,behavior:'instant'});
       };
-      if (document.startViewTransition && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-        await document.startViewTransition(swap).updateCallbackDone;
-      } else swap();
+      swap();
+      window.HUB_MOTION?.enter(incoming);
       if (turn !== generation) return;
       incoming.removeAttribute('aria-busy');
       await mount(url, controller.signal);
@@ -85,7 +104,10 @@
       /* Fail safe: regular navigation still executes each page's original logic. */
       location.assign(url.href);
     } finally {
+      exitAnimation?.cancel();
       if (turn === generation) {
+        pendingSwap=false;
+        document.documentElement.classList.remove('hub-route-changing');
         activeController = null;
         currentMain()?.removeAttribute('aria-busy');
       }
@@ -111,9 +133,8 @@
       window.addEventListener('popstate', () => void navigate(location.href, { push: false }));
       const url = new URL(location.href);
       const initialController=new AbortController();
-      activeController=initialController;
+      mountedController=initialController;
       await mount(url,initialController.signal);
-      if(activeController===initialController)activeController=null;
     } catch (_) {
       window.MOP_DATA.showPageError('Não foi possível inicializar a tela. Recarregue a página.');
     }

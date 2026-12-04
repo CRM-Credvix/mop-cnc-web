@@ -4,6 +4,7 @@
   const STORAGE_KEY = 'mop-cnc-theme';
   const VALID = new Set(['light', 'dark', 'system']);
   const media = window.matchMedia('(prefers-color-scheme: dark)');
+  let themeTimer=0;
 
   function getPreference() {
     try {
@@ -24,6 +25,13 @@
     const safePreference = VALID.has(preference) ? preference : 'light';
     const resolved = resolveTheme(safePreference);
 
+    const root=document.documentElement;
+    if(document.body&&root.dataset.theme&&root.dataset.theme!==resolved&&!matchMedia('(prefers-reduced-motion: reduce)').matches){
+      clearTimeout(themeTimer);root.classList.add('hub-theme-changing');
+      // Resolve transition declarations before changing the color tokens.
+      void document.body.offsetWidth;
+      themeTimer=setTimeout(()=>root.classList.remove('hub-theme-changing'),550);
+    }
     document.documentElement.dataset.themePreference = safePreference;
     document.documentElement.dataset.theme = resolved;
     document.documentElement.style.colorScheme = resolved;
@@ -89,6 +97,21 @@
       applyTheme(getPreference(), false);
     }
   }
+
+  // Native cross-document transition: prevent the new page from also
+  // playing its independent CSS first-entry cascade during the snapshot.
+  window.addEventListener('pagereveal',event=>{
+    const transition=event.viewTransition;if(!transition)return;
+    const root=document.documentElement;
+    if(matchMedia('(prefers-reduced-motion: reduce)').matches){transition.skipTransition();return;}
+    root.classList.add('hub-native-reveal');
+    const finish=()=>{
+      document.querySelector('.app-main main.content')?.classList.add('hub-motion-managed');
+      document.querySelectorAll('.cvx-cadastro section[data-view]:not([hidden]),.dna-stage.active').forEach(el=>el.classList.add('hub-motion-panel-managed'));
+      root.classList.remove('hub-native-reveal');
+    };
+    transition.finished.then(finish,finish);
+  });
 
   const initialPreference = getPreference();
   applyTheme(initialPreference, false);
