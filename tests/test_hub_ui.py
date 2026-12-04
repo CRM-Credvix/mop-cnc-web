@@ -35,6 +35,14 @@ def check_width(page):
     size=page.evaluate("({scroll:document.documentElement.scrollWidth,width:innerWidth})")
     assert size["scroll"]<=size["width"]+1, size
 
+def check_targets(page):
+    sizes=page.locator(".theme-choice,.mop-nav__toggle,.table-action,.cvx-table-scroll button,.dna-table button").evaluate_all("""els=>els.filter(e=>e.getClientRects().length).map(e=>({label:e.getAttribute('aria-label')||e.textContent.trim(),width:e.getBoundingClientRect().width,height:e.getBoundingClientRect().height}))""")
+    assert all(s["width"]>=43.9 and s["height"]>=43.9 for s in sizes), sizes
+
+def check_motion_tokens(page):
+    actual=page.evaluate("""()=>Object.fromEntries(['fast','normal','enter','exit'].map(k=>[k,getComputedStyle(document.documentElement).getPropertyValue('--cvx-duration-'+k).trim()]))""")
+    assert actual=={"fast":"150ms","normal":"240ms","enter":"300ms","exit":"200ms"},actual
+
 def run():
     with sync_playwright() as p:
         browser=p.chromium.launch()
@@ -116,11 +124,19 @@ def run():
                 for theme in ["light","dark","system"]:
                     page.evaluate("(theme)=>MOPTheme.setPreference(theme)",theme)
                     check_width(page)
+                    check_targets(page)
+                check_motion_tokens(page)
+                if path=="historico.html":
+                    region=page.get_by_role("region",name="Histórico de emissões, tabela rolável")
+                    region.focus()
+                    expect(region).to_be_focused()
+                    assert region.evaluate("(el)=>getComputedStyle(el).outlineStyle")!="none"
                 if width<640:
                     page.locator(".mop-nav__toggle").click()
                     expect(page.locator(".mop-nav__panel")).to_be_visible()
                     page.keyboard.press("Escape")
                     expect(page.locator(".mop-nav__panel")).to_be_hidden()
+                    expect(page.locator(".mop-nav__toggle")).to_be_focused()
             assert not err, (width,err)
             c.close()
             c,page,err=new_page(browser,width)
@@ -128,6 +144,7 @@ def run():
                 page.goto(BASE+path)
                 expect(page.locator(selector)).to_be_visible()
                 check_width(page)
+                check_targets(page)
             assert not err, err
             c.close()
             print("PASS viewport",width)

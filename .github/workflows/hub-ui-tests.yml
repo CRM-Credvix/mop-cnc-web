@@ -2,6 +2,8 @@ name: HUB UI smoke tests
 on:
   pull_request:
     branches: [main]
+  push:
+    branches: [ux/hub-auditoria-ui-responsiva]
   workflow_dispatch:
 permissions:
   contents: read
