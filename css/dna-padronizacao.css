@@ -8,8 +8,8 @@
 .dna-padronizacao-search-label{display:block;margin:12px 0 8px;color:var(--dna-text);font-size:13px;font-weight:700;}
 #dnaAuditSearch{
   width:100%;max-width:480px;height:46px;margin-bottom:14px;
-  border:1px solid var(--dna-border-strong);border-radius:12px;
-  padding:0 14px;background:#fff;color:var(--dna-text);
+  border:1px solid var(--dna-border-strong);border-radius:var(--cvx-radius-md);
+  padding:0 14px;background:var(--cvx-neutral-0);color:var(--dna-text);
   font:600 14px Inter,Arial,sans-serif;outline:none;box-sizing:border-box;
 }
 #dnaAuditSearch:focus-visible{border-color:var(--dna-orange);box-shadow:0 0 0 3px rgba(201,91,18,.15);}

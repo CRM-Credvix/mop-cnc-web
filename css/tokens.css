@@ -31,4 +31,25 @@
   --cvx-shadow-overlay:0 20px 55px rgba(36,25,20,.18);
   --font-display:"Montserrat", system-ui, sans-serif;
   --font-ui:"Inter", "Segoe UI", system-ui, sans-serif;
+  /* Shared foundations: immutable primitives; themes resolve semantic aliases. */
+  --cvx-brand-orange-800:#B04307;
+  --cvx-brand-orange-900:#963A05;
+  --cvx-text-success:#1F7050;
+  --cvx-text-warning:#8F5107;
+  --cvx-text-error:#A83125;
+  --cvx-text-info:#265F82;
+  --cvx-control-border:#8B7E74;
+  --cvx-control-size:44px;
+  --cvx-radius-control:10px;
+  --cvx-radius-pill:999px;
+  --cvx-font-caption:12px;
+  --cvx-font-small:13px;
+  --cvx-font-body:14px;
+  --cvx-font-ui-size:15px;
+  --cvx-line-body:1.55;
+  --cvx-duration-fast:150ms;
+  --cvx-duration-normal:240ms;
+  --cvx-duration-enter:300ms;
+  --cvx-duration-exit:200ms;
+  --cvx-ease:cubic-bezier(0.22,1,0.36,1);
 }

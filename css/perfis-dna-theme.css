@@ -2,7 +2,7 @@
    A preferencia e gerenciada SOMENTE por js/theme.js (mop-cnc-theme).
    A estrutura e as cores claras originais permanecem inalteradas. */
 html[data-theme="dark"] {
-  --dna-bg:#171411;
+  --dna-bg:var(--cvx-neutral-900);
   --dna-surface:#26211e;
   --dna-card:#25201d;
   --dna-border:#50433b;
@@ -184,7 +184,7 @@ html[data-theme="dark"] .dna-body .dna-tag--neutral {
 }
 html[data-theme="dark"] .dna-body .dna-button--primary {
   background:#b85213;
-  color:#fff;
+  color:var(--cvx-neutral-0);
   box-shadow:0 8px 20px rgba(0,0,0,.18);
 }
 html[data-theme="dark"] .dna-body .dna-button--primary:hover {
@@ -253,5 +253,5 @@ html[data-theme="dark"] .dna-body a:focus-visible {
 /* O seletor vem do mesmo tema global: nenhum estado/armazenamento paralelo. */
 @media (max-width:860px) {
   .dna-body .mop-shared-topbar .theme-switcher { flex-shrink:0; }
-  .dna-body .mop-shared-topbar .mop-topbar-actions { gap:4px; }
+  .dna-body .mop-shared-topbar .mop-topbar-actions { gap:var(--cvx-space-1); }
 }
