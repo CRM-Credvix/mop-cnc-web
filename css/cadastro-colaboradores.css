@@ -8,8 +8,7 @@
 .cvx-cadastro h3{font-size:16px;margin:0 0 5px}
 .cvx-cadastro p{line-height:1.55;color:var(--cvx-muted);font-size:13px;margin-bottom:13px}
 .cvx-page-title{display:flex;align-items:center;gap:18px;margin-bottom:23px}
-.cvx-page-title>div:nth-child(2){flex:1;min-width:0}
-.cvx-page-icon{display:grid;place-items:center;width:64px;height:64px;background:#fff0e5;border-radius:17px;color:#a84300;font-size:33px;flex-shrink:0}
+.cvx-page-title>div:first-child{flex:1;min-width:0}
 .cvx-eyebrow{color:var(--cvx-orange)!important;font-weight:800;font-size:var(--cvx-font-caption)!important;letter-spacing:.12em;margin:0!important}
 .cvx-description{margin:0!important}
 .cvx-state,.cvx-live{font-size:12px;font-weight:800;white-space:nowrap;color:#985115;background:#fff1e1;padding:10px 13px;border-radius:25px;border:1px solid #f6d5b0}
@@ -85,7 +84,7 @@
 .cvx-detail-actions{margin-top:18px}
 .cvx-denied{padding:var(--cvx-space-10);font:600 16px Inter,Arial,sans-serif}
 @media(max-width:1160px){.cvx-two-col,.cvx-detail-grid{grid-template-columns:1fr}.cvx-aside{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}}
-@media(max-width:760px){.cvx-cadastro{padding:19px 15px 48px}.cvx-page-title{align-items:flex-start;flex-wrap:wrap;gap:10px}.cvx-page-icon{width:45px;height:45px;font-size:24px}.cvx-state{margin-left:55px}.cvx-card{padding:var(--cvx-space-4)}.cvx-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cvx-aside{grid-template-columns:1fr}.cvx-section-title{align-items:flex-start;flex-direction:column}}
+@media(max-width:760px){.cvx-cadastro{padding:19px 15px 48px}.cvx-page-title{align-items:flex-start;flex-wrap:wrap;gap:10px}.cvx-state{margin-left:0}.cvx-card{padding:var(--cvx-space-4)}.cvx-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.cvx-aside{grid-template-columns:1fr}.cvx-section-title{align-items:flex-start;flex-direction:column}}
 @media(max-width:500px){.cvx-form-grid{grid-template-columns:1fr}.cvx-span-2{grid-column:auto}.cvx-metrics{gap:var(--cvx-space-2)}.cvx-stepper{gap:6px}.cvx-tabs button{padding:12px 11px}.cvx-form-footer .cvx-btn{width:100%}}
 html[data-theme="dark"] .cvx-cadastro{--cvx-ink:#f7ede7;--cvx-muted:#c2b5ad;--cvx-border:#4c3e37;color:var(--cvx-ink)}
 html[data-theme="dark"] .cvx-card,html[data-theme="dark"] .cvx-metric{background:#241c18;color:#f7ede7}
