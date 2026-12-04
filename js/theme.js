@@ -30,7 +30,7 @@
       clearTimeout(themeTimer);root.classList.add('hub-theme-changing');
       // Resolve transition declarations before changing the color tokens.
       void document.body.offsetWidth;
-      themeTimer=setTimeout(()=>root.classList.remove('hub-theme-changing'),550);
+      themeTimer=setTimeout(()=>root.classList.remove('hub-theme-changing'),Number.parseFloat(getComputedStyle(root).getPropertyValue('--cvx-duration-normal'))+50);
     }
     document.documentElement.dataset.themePreference = safePreference;
     document.documentElement.dataset.theme = resolved;

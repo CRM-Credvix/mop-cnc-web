@@ -21,7 +21,7 @@
     if(!node||!node.isConnected||node.classList.contains('hub-toast-leaving'))return;
     if(matchMedia('(prefers-reduced-motion: reduce)').matches){node.remove();return;}
     node.classList.add('hub-toast-leaving');
-    const remove=()=>node.remove();node.addEventListener('animationend',remove,{once:true});setTimeout(remove,450);
+    const remove=()=>node.remove();node.addEventListener('animationend',remove,{once:true});setTimeout(remove,Number.parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--cvx-duration-exit'))+50);
   }
   function notify(message,error){
     clearTimeout(timer);

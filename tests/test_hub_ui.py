@@ -58,7 +58,7 @@ def run():
         expect(page.locator("#metricSent")).to_have_text("9")
         expect(page.locator("[data-hub-admin]").first).to_be_hidden()
         assert page.locator("#hubChart > span").count()==4
-        assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hub-motion-page').trim()")=="500ms"
+        assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hub-motion-page').trim()")=="300ms"
         assert page.evaluate("getComputedStyle(document.documentElement).getPropertyValue('--hub-motion-ease').replace(/\\s/g,'')")=="cubic-bezier(0.22,1,0.36,1)"
         assert page.locator(".hub-quick").first.evaluate("(el)=>getComputedStyle(el).transitionProperty")!="all"
         page.evaluate("MOPTheme.setPreference('dark')")
@@ -156,7 +156,7 @@ def run():
                 button_duration=page.locator(".button").first.evaluate("(el)=>getComputedStyle(el).transitionDuration")
                 assert all(float(x.strip().removesuffix("s"))<=.0001 for x in button_duration.split(",")),button_duration
             else:
-                assert any(.35<=float(x.strip().removesuffix("s"))<=.6 for x in duration.split(",")),duration
+                assert any(.15<=float(x.strip().removesuffix("s"))<=.3 for x in duration.split(",")),duration
             page.locator("#franchiseSearch").press("Escape")
             expect(page.locator("#franchiseOptions")).to_be_hidden()
             page.goto(BASE+"cadastro-colaboradores.html")

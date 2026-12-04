@@ -2,14 +2,17 @@
 (() => {
   'use strict';
   const reduced=matchMedia('(prefers-reduced-motion: reduce)');
-  const ease='cubic-bezier(0.22,1,0.36,1)';
+  const rootStyle=getComputedStyle(document.documentElement);
+  const ms=name=>Number.parseFloat(rootStyle.getPropertyValue(name));
+  const timing={fast:ms('--cvx-duration-fast'),normal:ms('--cvx-duration-normal'),enter:ms('--cvx-duration-enter'),exit:ms('--cvx-duration-exit'),stagger:ms('--cvx-motion-stagger')};
+  const ease=rootStyle.getPropertyValue('--cvx-ease').trim();
   const cards='.card,.metric-card,.cvx-card,.cvx-metric,.dna-card,.dna-stat-card,.hub-quick';
   const counters='.metric-card strong,.cvx-metric strong,.dna-stat-card strong';
   const tableSelector='#historyTableBody,#recentTableBody,#filaCadastroRows,#dnaRecentRows,#dnaQueueRows,#dnaAuditRows';
   const controls='.button,.cvx-btn,.dna-button,.theme-choice,.table-action,.hub-quick,.mop-nav__item,.combo-option';
   const seen=new WeakSet(),values=new WeakMap(),running=new Map(),covers=new WeakMap(),panelChanges=new WeakMap();
   const entry=[{opacity:0,transform:'translateY(12px)'},{opacity:1,transform:'translateY(0)'}];
-  function animate(el,keyframes,duration=500,delay=0,fill='none'){
+  function animate(el,keyframes,duration=timing.enter,delay=0,fill='none'){
     if(!el||reduced.matches||!el.isConnected||typeof el.animate!=='function')return null;
     const previous=running.get(el);if(previous)previous.cancel();
     const animation=el.animate(keyframes,{duration,delay,easing:ease,fill});
@@ -22,7 +25,7 @@
   function cancel(el){running.get(el)?.cancel();}
   async function leave(el,signal){
     if(signal?.aborted||!el)return null;
-    const animation=animate(el,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-12px)'}],350,0,'forwards');
+    const animation=animate(el,[{opacity:1,transform:'translateY(0)'},{opacity:0,transform:'translateY(-12px)'}],timing.exit,0,'forwards');
     if(!animation)return null;
     const abort=()=>animation.cancel();
     signal?.addEventListener('abort',abort,{once:true});
@@ -32,10 +35,10 @@
   function enter(el){
     if(!el)return;
     el.classList.add('hub-motion-managed');
-    animate(el,entry,500);
+    animate(el,entry,timing.enter);
     // Stagger only direct content sections, and cap delay to avoid slow UI.
     const children=[...el.children].filter(n=>n.matches('section,article,nav,.card,.cvx-page-title,.dna-banner')&&n.getClientRects().length);
-    children.slice(0,5).forEach((n,i)=>animate(n,[{opacity:.65},{opacity:1}],350,i*60,'backwards'));
+    children.slice(0,5).forEach((n,i)=>animate(n,[{opacity:.65},{opacity:1}],timing.normal,i*timing.stagger,'backwards'));
   }
   async function switchPanel(current,change,findNext){
     if(!current||reduced.matches||typeof current.animate!=='function'){change();return;}
@@ -56,7 +59,7 @@
   function trackCounter(el){
     const text=el.textContent.trim(),previous=values.get(el);values.set(el,text);
     if(previous===text||!/^\d+(?:[.,]\d+)*$/.test(text)||!el.getClientRects().length)return;
-    animate(el,[{opacity:.40,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],420);
+    animate(el,[{opacity:.40,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],timing.normal);
   }
   const intersection='IntersectionObserver' in window?new IntersectionObserver(entries=>{
     let delay=0;
@@ -67,7 +70,7 @@
       // A card may already be partly visible when the observer fires.
       // Do not hide it again or restart an existing entry cascade.
       if(running.has(e.target))continue;
-      animate(e.target,[{opacity:.78,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],420,Math.min(delay,180));delay+=60;
+      animate(e.target,[{opacity:.78,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],timing.normal,Math.min(delay,timing.stagger*3));delay+=timing.stagger;
     }
   },{threshold:.06}):null;
   function visit(root){
@@ -95,8 +98,8 @@
     }else if(existing){
       covers.delete(body);existing.classList.add('is-leaving');
       const remove=()=>existing.remove();
-      existing.addEventListener('transitionend',remove,{once:true});setTimeout(remove,500);
-      if(!reduced.matches)animate(body,[{opacity:.3},{opacity:1}],420);
+      existing.addEventListener('transitionend',remove,{once:true});setTimeout(remove,timing.normal+timing.fast);
+      if(!reduced.matches)animate(body,[{opacity:.3},{opacity:1}],timing.normal);
     }
   }
   const observer=new MutationObserver(records=>{
@@ -130,7 +133,7 @@
     const circle=document.createElement('span');
     Object.assign(circle.style,{left:x+'px',top:y+'px',width:2*radius+'px',height:2*radius+'px'});
     layer.append(circle);document.body.append(layer);
-    const remove=()=>layer.remove();circle.addEventListener('animationend',remove,{once:true});setTimeout(remove,400);
+    const remove=()=>layer.remove();circle.addEventListener('animationend',remove,{once:true});setTimeout(remove,timing.normal+timing.fast);
   },{capture:true,passive:true});
   let documentLeaving=false;
   // Cross-document fallback for browsers without native page-swap events.

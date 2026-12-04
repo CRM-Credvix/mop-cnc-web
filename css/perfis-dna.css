@@ -75,12 +75,12 @@ html, body{background:var(--dna-bg)!important;color:var(--dna-text)!important;fo
 
 .dna-field-head,.dna-field-split{display:flex;justify-content:space-between;align-items:center;gap:var(--cvx-space-3);margin-bottom:10px;color:#6b6059;font-size:13px;}
 .dna-field-head label,.dna-field-split label{font-size:14px;font-weight:800;color:#241f1b;}
-#dnaNames{width:100%;min-height:220px;background:#fbf9f7;border:1px solid #d7ccc5;border-radius:14px;padding:var(--cvx-space-4);color:#463e38;font:500 14px/1.45 Inter,Arial,sans-serif;resize:vertical;outline:none;transition:border-color .2s, box-shadow .2s;box-sizing:border-box;}
+#dnaNames{width:100%;min-height:220px;background:#fbf9f7;border:1px solid #d7ccc5;border-radius:14px;padding:var(--cvx-space-4);color:#463e38;font:500 14px/1.45 Inter,Arial,sans-serif;resize:vertical;outline:none;transition:border-color var(--cvx-duration-normal) var(--cvx-ease), box-shadow var(--cvx-duration-normal) var(--cvx-ease);box-sizing:border-box;}
 #dnaNames:focus{border-color:var(--dna-orange);box-shadow:0 0 0 4px rgba(201,91,18,.12);}
 .dna-helper-line{margin-top:10px;color:#7a6e67;font-size:13px;}
 
 .dna-profile-grid{display:grid;grid-template-columns:1fr 1fr;gap:var(--cvx-space-3);margin-top:6px;}
-.dna-profile-option{position:relative;display:grid;grid-template-columns:26px 1fr auto;gap:var(--cvx-space-3);align-items:start;border:1px solid #d9cec7;border-radius:var(--cvx-radius-lg);padding:var(--cvx-space-4);cursor:pointer;background:var(--cvx-neutral-0);transition:all .2s ease;}
+.dna-profile-option{position:relative;display:grid;grid-template-columns:26px 1fr auto;gap:var(--cvx-space-3);align-items:start;border:1px solid #d9cec7;border-radius:var(--cvx-radius-lg);padding:var(--cvx-space-4);cursor:pointer;background:var(--cvx-neutral-0);transition:background-color var(--cvx-duration-fast) var(--cvx-ease),border-color var(--cvx-duration-fast) var(--cvx-ease),box-shadow var(--cvx-duration-fast) var(--cvx-ease),transform var(--cvx-duration-fast) var(--cvx-ease);}
 .dna-profile-option input{position:absolute;opacity:0;pointer-events:none;}
 .dna-profile-option strong{display:block;margin-bottom:8px;font-size:16px;color:#241f1b;}
 .dna-profile-option small{font-size:14px;color:#85786f;}
@@ -127,7 +127,7 @@ html, body{background:var(--dna-bg)!important;color:var(--dna-text)!important;fo
 .dna-tag--neutral{background:var(--dna-neutral-tag);color:#6b615a;}
 .dna-link-action{border:0;background:transparent;color:var(--dna-orange);font-weight:800;padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;}
 
-.dna-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--cvx-space-2);border-radius:var(--cvx-radius-md);padding:12px 18px;font-weight:800;font-size:14px;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:.18s ease;}
+.dna-button{display:inline-flex;align-items:center;justify-content:center;gap:var(--cvx-space-2);border-radius:var(--cvx-radius-md);padding:12px 18px;font-weight:800;font-size:14px;border:1px solid transparent;cursor:pointer;text-decoration:none;transition:background-color var(--cvx-duration-fast) var(--cvx-ease),color var(--cvx-duration-fast) var(--cvx-ease),border-color var(--cvx-duration-fast) var(--cvx-ease),box-shadow var(--cvx-duration-fast) var(--cvx-ease),transform var(--cvx-duration-fast) var(--cvx-ease);}
 .dna-button--primary{background:var(--dna-orange);color:var(--cvx-neutral-0);box-shadow:0 8px 20px rgba(201,91,18,.15);}
 .dna-button--primary:hover{background:var(--dna-orange-dark);}
 .dna-button--secondary,.dna-button--ghost{background:var(--cvx-neutral-0);color:#5f544d;border-color:var(--dna-border-strong);}

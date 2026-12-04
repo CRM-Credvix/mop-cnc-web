@@ -1,10 +1,10 @@
 /* Credvix HUB | Fluid motion v2. Presentation only. */
 :root{
-  --hub-motion-fast:240ms;
-  --hub-motion-normal:420ms;
-  --hub-motion-page:500ms;
-  --hub-motion-out:350ms;
-  --hub-motion-ease:cubic-bezier(0.22,1,0.36,1);
+  --hub-motion-fast:var(--cvx-duration-fast);
+  --hub-motion-normal:var(--cvx-duration-normal);
+  --hub-motion-page:var(--cvx-duration-enter);
+  --hub-motion-out:var(--cvx-duration-exit);
+  --hub-motion-ease:var(--cvx-ease);
   --hub-motion-exit:var(--hub-motion-ease);
 }
 @keyframes hub-motion-enter{
@@ -47,17 +47,17 @@
   html:not(.mop-shell-loading):not(.hub-route-changing):not(.hub-native-reveal) .mop-shell:not([hidden]) main.content:not(.hub-motion-managed)>:is(section:not([data-view]):not(.dna-stage),nav,.cvx-page-title,.dna-banner,.dna-page-head){
     animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
   }
-  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(2){animation-delay:60ms}
-  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(3){animation-delay:120ms}
-  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(4){animation-delay:180ms}
-  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(n+5){animation-delay:240ms}
+  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(2){animation-delay:calc(var(--cvx-motion-stagger) * 1)}
+  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(3){animation-delay:calc(var(--cvx-motion-stagger) * 2)}
+  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(4){animation-delay:calc(var(--cvx-motion-stagger) * 3)}
+  html:not(.hub-route-changing) main.content:not(.hub-motion-managed)>:nth-child(n+5){animation-delay:calc(var(--cvx-motion-stagger) * 4)}
   html:not(.hub-native-reveal) .cvx-cadastro section[data-view]:not([hidden]):not(.hub-motion-panel-managed),
   html:not(.hub-native-reveal) .dna-stage.active:not(.hub-motion-panel-managed){
     animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease) backwards;
   }
   /* Optional native cross-document animation, only opted in on protected pages. */
   ::view-transition-old(root){
-    animation:hub-motion-exit 400ms var(--hub-motion-ease) both;
+    animation:hub-motion-exit var(--hub-motion-out) var(--hub-motion-ease) both;
     mix-blend-mode:normal;
   }
   ::view-transition-new(root){
@@ -74,9 +74,9 @@
    .hub-toast.hub-toast-leaving{animation:hub-motion-exit var(--hub-motion-out) var(--hub-motion-ease) both;pointer-events:none}
   .hub-toast:not(.hub-toast-leaving){z-index:1001}
   .hub-chart>span{transform-origin:left center;animation:hub-motion-chart var(--hub-motion-page) var(--hub-motion-ease) both}
-  .hub-chart>span:nth-child(2){animation-delay:60ms}
-  .hub-chart>span:nth-child(3){animation-delay:120ms}
-  .hub-chart>span:nth-child(4){animation-delay:180ms}
+  .hub-chart>span:nth-child(2){animation-delay:calc(var(--cvx-motion-stagger) * 1)}
+  .hub-chart>span:nth-child(3){animation-delay:calc(var(--cvx-motion-stagger) * 2)}
+  .hub-chart>span:nth-child(4){animation-delay:calc(var(--cvx-motion-stagger) * 3)}
 }
 
 /* Discrete visibility lets the popup finish closing without delaying its
@@ -147,9 +147,9 @@ html.hub-theme-changing :is(.app-main,.login-panel,.topbar,.card,.login-card,.me
   .cvx-status,.dna-tag,.dna-status-chip,.dna-reference-card,.dna-soft-box,.dna-mini-stats,
   .dna-banner,.cvx-info,.cvx-banner,.hub-toast,.inline-alert,.breadcrumb,.text-muted,.field small,
   .section-heading p,.dna-card p,.cvx-cadastro p,.dna-pill,.hub-context,.hub-legend span){
-  transition:background-color 500ms var(--hub-motion-ease),
-    color 500ms var(--hub-motion-ease),
-    border-color 500ms var(--hub-motion-ease),
+  transition:background-color var(--hub-motion-normal) var(--hub-motion-ease),
+    color var(--hub-motion-normal) var(--hub-motion-ease),
+    border-color var(--hub-motion-normal) var(--hub-motion-ease),
     transform var(--hub-motion-fast) var(--hub-motion-ease),
     opacity var(--hub-motion-fast) var(--hub-motion-ease)!important;
 }
@@ -193,7 +193,7 @@ html.hub-theme-changing :is(.app-main,.login-panel,.topbar,.card,.login-card,.me
   position:absolute;inset:0;z-index:2;pointer-events:none;
   display:flex;flex-direction:column;gap:18px;padding:48px 16px 16px;
   background:var(--hub-card);opacity:1;
-  transition:opacity 420ms var(--hub-motion-ease);
+  transition:opacity var(--hub-motion-normal) var(--hub-motion-ease);
 }
 .hub-load-cover.is-leaving{opacity:0}
 .hub-load-cover .hub-skeleton{height:22px;width:85%;max-width:90%;flex:none}
@@ -202,7 +202,7 @@ html.hub-theme-changing :is(.app-main,.login-panel,.topbar,.card,.login-card,.me
 .hub-skeleton::after{
   content:"";position:absolute;inset:0;
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.25),transparent);
-  animation:hub-motion-shimmer 1350ms var(--hub-motion-ease) infinite;
+  animation:hub-motion-shimmer var(--cvx-motion-loop) var(--hub-motion-ease) infinite;
 }
 html[data-theme="dark"] .hub-skeleton::after{
   background:linear-gradient(90deg,transparent,rgba(255,255,255,.10),transparent);
@@ -211,17 +211,17 @@ html[data-theme="dark"] .hub-skeleton::after{
 :is(.cvx-table-scroll,.dna-table-shell):has(tbody[aria-busy="true"]):not(:has(.hub-load-cover))::before{
   content:"";position:absolute;z-index:2;pointer-events:none;inset:0 0 auto;height:3px;
   background:linear-gradient(90deg,transparent,var(--hub-accent),transparent);
-  animation:hub-motion-shimmer 1350ms var(--hub-motion-ease) infinite;
+  animation:hub-motion-shimmer var(--cvx-motion-loop) var(--hub-motion-ease) infinite;
 }
 :is(form[aria-busy="true"] button[type="submit"],button[aria-busy="true"])::after{
   content:"";display:inline-block;flex:0 0 13px;width:13px;height:13px;margin-inline-start:5px;
   border:2px solid currentColor;border-inline-end-color:transparent;border-radius:50%;vertical-align:middle;
-  animation:hub-motion-spin 1000ms var(--hub-motion-ease) infinite;
+  animation:hub-motion-spin var(--cvx-motion-spin) var(--hub-motion-ease) infinite;
 }
 .hub-motion-ripple{position:fixed;pointer-events:none;overflow:hidden;z-index:1100;contain:layout paint}
 .hub-motion-ripple>span{
   position:absolute;display:block;border-radius:50%;background:currentColor;
-  animation:hub-motion-ripple 280ms var(--hub-motion-ease) both;
+  animation:hub-motion-ripple var(--hub-motion-normal) var(--hub-motion-ease) both;
 }
 @media(max-width:639px){
   .table-wrap:has(#recentTableBody){height:330px}

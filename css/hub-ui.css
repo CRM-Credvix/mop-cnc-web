@@ -89,7 +89,7 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--hub-text);box-shadow:0 0 0 
 .hub-context{margin:0;color:var(--hub-muted);font-size:13px}
 .hub-overview-card{padding:var(--cvx-space-6);display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:var(--cvx-space-6)}
 .hub-quick-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--cvx-space-3)}
-.hub-quick{display:grid;gap:5px;min-width:0;background:var(--hub-raised);border:1px solid var(--hub-border);border-radius:var(--cvx-radius-md);padding:var(--cvx-space-4);transition:border-color .15s}
+.hub-quick{display:grid;gap:5px;min-width:0;background:var(--hub-raised);border:1px solid var(--hub-border);border-radius:var(--cvx-radius-md);padding:var(--cvx-space-4);transition:border-color var(--cvx-duration-fast) var(--cvx-ease)}
 .hub-quick:hover{border-color:var(--hub-focus)}.hub-quick span{font-size:13px;color:var(--hub-accent)}
 .hub-distribution p{color:var(--hub-muted);font-size:13px}
 .hub-chart{display:flex;height:16px;overflow:hidden;gap:2px;border-radius:var(--cvx-radius-sm);background:var(--hub-raised);margin:12px 0}
@@ -100,7 +100,7 @@ input:-webkit-autofill{-webkit-text-fill-color:var(--hub-text);box-shadow:0 0 0 
 .filter-bar{grid-template-columns:minmax(180px,2fr) repeat(4,minmax(130px,1fr));align-items:end;gap:var(--cvx-space-3)}
 .filter-bar #clearFilters{justify-self:start}
 .hub-pagination{display:flex;justify-content:space-between;align-items:center;gap:var(--cvx-space-3);flex-wrap:wrap;margin-top:16px;color:var(--hub-muted);font-size:13px}.hub-pagination>div{display:flex;gap:var(--cvx-space-2)}
-.hub-skeleton{display:block;height:14px;max-width:85%;border-radius:6px;background:var(--hub-border);animation:hub-pulse 1.2s ease-in-out infinite alternate}
+.hub-skeleton{display:block;height:14px;max-width:85%;border-radius:6px;background:var(--hub-border);animation:hub-pulse var(--cvx-motion-loop) var(--cvx-ease) infinite alternate}
 @keyframes hub-pulse{to{opacity:.45}}
 .hub-toast{position:fixed;z-index:1000;right:20px;bottom:20px;max-width:min(420px,calc(100vw - 40px));background:var(--hub-card);color:var(--hub-text);border:1px solid var(--hub-border);border-left:4px solid var(--hub-success);border-radius:var(--cvx-radius-md);padding:var(--cvx-space-4);box-shadow:0 12px 36px #0003;display:flex;align-items:flex-start;gap:var(--cvx-space-3);font-size:14px}
 .hub-toast[data-error="true"]{border-left-color:var(--hub-error)}.hub-toast button{border:0;background:transparent;color:var(--hub-text);font-size:20px;min-width:44px;min-height:44px;flex:none}
