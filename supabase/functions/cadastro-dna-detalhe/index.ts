@@ -77,9 +77,36 @@ Deno.serve(async req=>{
     const id=uuid(body?.id)
     if(!id)return reply(400,{erro:'ENTRADA_INVALIDA'},origin)
 
+    const {data:pedido,error:pedidoError}=await db
+      .from('dna_cadastro_solicitacoes')
+      .select('solicitante_id')
+      .eq('id',id)
+      .maybeSingle()
+    if(pedidoError)return reply(503,{erro:'DETALHE_INDISPONIVEL'},origin)
+    if(!pedido)return reply(404,{erro:'PEDIDO_NAO_ENCONTRADO'},origin)
+
+    const donoId=String(pedido.solicitante_id||'')
+    const leituraRh=email==='rh@credvix.com'
+    if(!leituraRh && donoId!==user.id)return reply(404,{erro:'PEDIDO_NAO_ENCONTRADO'},origin)
+
+    if(body.acao==='comprovante'){
+      const {data:records,error:evError}=await db.rpc('dna_cadastro_ler_comprovante',{p_id:id,p_solicitante:donoId,p_visualizar:true})
+      if(evError)return reply(503,{erro:'COMPROVANTE_INDISPONIVEL'},origin)
+      const rec=Array.isArray(records)?records[0]:null
+      if(!rec)return reply(404,{erro:'PEDIDO_NAO_ENCONTRADO'},origin)
+      if(rec.disponivel!==true||!rec.cifra_base64)return reply(200,{disponivel:false},origin)
+      const bytes=b64Bytes(String(rec.cifra_base64))
+      const key=await crypto.subtle.importKey('raw',hexBytes(aesKey),'AES-GCM',false,['decrypt'])
+      const png=new Uint8Array(await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12),additionalData:new TextEncoder().encode('dna-comprovante:'+id)},key,bytes.slice(12)))
+      if(![137,80,78,71,13,10,26,10].every((v,i)=>png[i]===v))throw Error('PNG_INVALIDO')
+      let str='';for(let i=0;i<png.length;i+=8192)str+=String.fromCharCode(...png.subarray(i,i+8192))
+      return reply(200,{disponivel:true,png:btoa(str),criado_em:rec.criado_em},origin)
+    }
+    if(body.acao!==undefined)return reply(400,{erro:'ENTRADA_INVALIDA'},origin)
+
     const {data,error}=await db.rpc('dna_cadastro_detalhe_payload',{
       p_solicitacao:id,
-      p_solicitante:user.id
+      p_solicitante:donoId
     })
     if(error)return reply(503,{erro:'DETALHE_INDISPONIVEL'},origin)
     const row=Array.isArray(data)?data[0]:null
@@ -98,7 +125,9 @@ Deno.serve(async req=>{
     await db.from('dna_cadastro_eventos').insert({
       solicitacao_id:id,
       tipo:'dados_visualizados',
-      detalhe_publico:'Dados do colaborador visualizados pelo solicitante autenticado.'
+      detalhe_publico:leituraRh && donoId!==user.id
+        ? 'Dados do colaborador visualizados por perfil RH autorizado.'
+        : 'Dados do colaborador visualizados pelo solicitante autenticado.'
     })
 
     return reply(200,{

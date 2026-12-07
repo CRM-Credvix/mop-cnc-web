@@ -119,7 +119,7 @@
       ? (accessRole(email)==='admin'
           ? 'Administrador • acesso exclusivo'
           : accessRole(email)==='rh'
-          ? 'RH • Cadastro de colaboradores'
+          ? 'RH • Consulta de colaboradores'
           : 'Usuário autenticado')
       : 'Identidade em verificação';
   }
