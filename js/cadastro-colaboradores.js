@@ -83,8 +83,8 @@
     if(somenteLeitura){
       cadastroAtivo=false;
       $('solicitar').disabled=true;
-      $('cadastroEstado').textContent='● Somente leitura';
-      $('avisoBloqueio').textContent='Esta conta possui acesso somente para acompanhamento. Novas solicitações estão desabilitadas.';
+      $('cadastroEstado').textContent='● Consulta RH';
+      $('avisoBloqueio').textContent='Consulta completa habilitada: cadastros, detalhes, históricos e comprovantes. Novas solicitações de cadastro permanecem desabilitadas.';
       return;
     }
     let piloto = false;
