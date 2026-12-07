@@ -6,13 +6,13 @@ alter policy dna_cadastro_ver_proprias
 on public.dna_cadastro_solicitacoes
 using (
   solicitante_id = (select auth.uid())
-  or lower(coalesce((select auth.jwt()->>'email'), '')) = 'rh@credvix.com'
+  or lower(coalesce(((select auth.jwt()) ->> 'email'), '')) = 'rh@credvix.com'
 );
 
 alter policy dna_cadastro_eventos_ver_proprios
 on public.dna_cadastro_eventos
 using (
-  lower(coalesce((select auth.jwt()->>'email'), '')) = 'rh@credvix.com'
+  lower(coalesce(((select auth.jwt()) ->> 'email'), '')) = 'rh@credvix.com'
   or exists (
     select 1
     from public.dna_cadastro_solicitacoes s
@@ -24,10 +24,10 @@ using (
 alter policy dna_cadastro_conexao_select
 on public.dna_cadastro_conexao_testes
 using (
-  lower(coalesce((select auth.jwt()->>'email'), '')) = 'rh@credvix.com'
+  lower(coalesce(((select auth.jwt()) ->> 'email'), '')) = 'rh@credvix.com'
   or (
     solicitante_id = (select auth.uid())
-    and lower(coalesce((select auth.jwt()->>'email'), '')) = 'crm@credvix.com'
+    and lower(coalesce(((select auth.jwt()) ->> 'email'), '')) = 'crm@credvix.com'
   )
 );
 
