@@ -34,8 +34,14 @@
     return /^[1-9][0-9]*$/.test(n)?'#'+n.padStart(3,'0'):'—';
   }
   function rotuloStatus(status){return Object.hasOwn(ESTADOS,status)?ESTADOS[status]:'Status indisponível';}
+  function temEvidenciaImpedimento(pedido){
+    return pedido?.status==='revisao'&&/^rc26_impedido_(valido|invalido|rejeitado|em_analise|pendente|em_processamento|aguardando|desconhecido|ausente)$/.test(pedido?.etapa||'');
+  }
   function rotuloEtapa(pedido){
     const status=pedido?.status, etapa=pedido?.etapa;
+    if(temEvidenciaImpedimento(pedido))return 'CPF impedido de operar';
+    if(status==='revisao'&&/^rc26_aprovado_/.test(etapa||''))return 'Teste aprovado · Bloqueio restaurado';
+    if(status==='revisao'&&/^rc26_inconclusivo_/.test(etapa||''))return 'Teste de desbloqueio inconclusivo';
     if(status==='ativo')return 'CPF e usuário confirmados';
     if(status==='na_fila')return 'Aguardando processamento';
     if(status==='aguardando_validacao')return 'Aguardando resposta do DNA';
@@ -179,11 +185,11 @@
     if($('comprovanteInfo'))$('comprovanteInfo').textContent='';
   }
   async function abrirComprovante(pedido){
-    if(!user||pedido.status!=='ativo')return;
+    if(!user||(pedido.status!=='ativo'&&!temEvidenciaImpedimento(pedido)))return;
     limparComprovante();
     const seq=comprovanteSeq,usuario=user.id;
     const modal=$('comprovanteModal'),info=$('comprovanteInfo');
-    $('comprovanteTitulo').textContent='Comprovante DNA — pedido '+numeroPedido(pedido);
+    $('comprovanteTitulo').textContent=(temEvidenciaImpedimento(pedido)?'Evidência de impedimento — pedido ':'Comprovante DNA — pedido ')+numeroPedido(pedido);
     info.textContent='Consultando captura protegida…';
     if(!modal.open)modal.showModal();
     try{
@@ -241,9 +247,9 @@
           repetir.disabled=repetindoPedidos.has(pedido.id)||!cadastroAtivo;
           repetir.addEventListener('click',()=>repetirPedido(pedido,repetir));grupo.append(repetir);
         }
-        if(pedido.status==='ativo'){
+        if(pedido.status==='ativo'||temEvidenciaImpedimento(pedido)){
           const print=document.createElement('button');
-          print.type='button';print.textContent='Comprovante';print.className='cvx-btn cvx-btn--outline cvx-acao-icon';
+          print.type='button';print.textContent=temEvidenciaImpedimento(pedido)?'Evidência':'Comprovante';print.className='cvx-btn cvx-btn--outline cvx-acao-icon';
           print.title='Visualizar e salvar captura real do DNA';
           print.addEventListener('click',()=>abrirComprovante(pedido));grupo.append(print);
         }
