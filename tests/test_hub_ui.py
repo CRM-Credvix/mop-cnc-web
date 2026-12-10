@@ -207,6 +207,9 @@ def run():
             expect(page.locator("#matrixBody tr")).to_have_count(1)
             expect(page.locator("#detailIntro")).to_contain_text("Loja fictícia <script>")
             expect(page.locator("#consultBody img")).to_have_count(0)
+            assert page.locator('link[href*="family=Montserrat"]').count()==1
+            for selector in ["body","h1",".metric .value","#query","#signalFilter","#refresh","#matrixBody th","#matrixBody td","#consultBody th","#consultBody td",".footer"]:
+                assert page.locator(selector).first.evaluate("(el)=>getComputedStyle(el).fontFamily.split(',')[0].replaceAll(String.fromCharCode(34),'').trim()")=="Montserrat", selector
             # Simulate a tall consultant inspector and 35 store rows without changing data.
             geometry=page.evaluate("""() => {
                 const inspector=document.querySelector('.inspector');

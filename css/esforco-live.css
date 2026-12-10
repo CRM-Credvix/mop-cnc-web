@@ -9,3 +9,7 @@
 @media(min-width:1600px){
   .workspace > .panel[aria-labelledby="matrix-title"] > .scroll{min-height:max(300px,calc(100vh - 405px))}
 }
+
+/* PULSE typography: Montserrat throughout, scoped to this page. */
+:root{--font-display:"Montserrat","Segoe UI",system-ui,sans-serif;--font-ui:"Montserrat","Segoe UI",system-ui,sans-serif;--title:var(--font-display);--body:var(--font-ui)}
+body,button,input,select,textarea,table{font-family:var(--body)}
