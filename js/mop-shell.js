@@ -5,7 +5,7 @@
   const MAX_AGE = 8 * 60 * 60 * 1000;
   const ADMIN_EMAIL = 'crm@credvix.com';
   const RH_EMAIL = 'rh@credvix.com';
-  const VERSION = 'v2026-12-03-ux1';
+  const VERSION = 'v2026-12-10-pulse2';
   const isDna = /(?:^|\/)perfis-dna\.html$/i.test(location.pathname);
   const isCadastro = /(?:^|\/)cadastro-colaboradores\.html$/i.test(location.pathname);
   const routes = ['gestao', 'acompanhamento', 'auditoria'];
@@ -15,7 +15,8 @@
     {id:'history',label:'Histórico de emissões',icon:'◷',href:'historico.html'},
     {id:'help',label:'Ajuda',icon:'?',href:'app.html#ajuda'},
     {id:'cadastro',label:'Cadastro de colaboradores',icon:'+',href:'cadastro-colaboradores.html',admin:true},
-    {id:'gestao',label:'Padronização DNA',icon:'◇',href:'perfis-dna.html#gestao',admin:true}
+    {id:'gestao',label:'Padronização DNA',icon:'◇',href:'perfis-dna.html#gestao',admin:true},
+    {id:'esforco',label:'Inteligência de Esforço',icon:'▥',href:'esforco-live.html',admin:true}
   ]);
 
   const normalize = value => String(value||'').trim().toLowerCase();

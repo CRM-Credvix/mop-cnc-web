@@ -1,0 +1,88 @@
+/* PULSE: authenticated, read-only official data; all source strings escaped. */
+(() => {
+'use strict';
+const M=window.PulseModel,$=id=>document.getElementById(id),client=window.MOP_SUPABASE;
+const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=n=>Number.isFinite(n)?n.toLocaleString('pt-BR'):'—',pct=(a,b)=>{const p=M.ratio(a,b);return p===null?'—':p.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';};
+const labels={normal:'—',zero:'Sem acion.',none:'Sem prop.',review:'Revisar redução',gap:'Sem comparação / lacuna'};
+let snaps=[],k=0,mode='month',metric=0,selected=null,busy=false,revision=0,authorized=false,failed=false,checked=null;
+function wipe(){snaps=[];selected=null;k=0;['strip','scope','globalRatios','signalCount','pulsebar','matrixHead','matrixBody','detailIntro','detailSignal','detailRatios','detailVolumes','consultBody','periodFooter','publication','notice','rowsCount','windowDescription','legendMax'].forEach(id=>{$(id).textContent='';});$('dashboard').hidden=true;$('notice').hidden=true;}
+function deny(msg){revision++;authorized=false;wipe();$('main').hidden=true;$('pulseAccess').hidden=false;$('pulseAccess').querySelector('h1').textContent='Acesso ao PULSE';$('pulseAccessMessage').textContent=msg;}
+function status(title,msg){$('dashboard').hidden=true;$('statebox').hidden=false;$('statebox').replaceChildren();const h=document.createElement('h2'),p=document.createElement('p');h.textContent=title;p.textContent=msg;$('statebox').append(h,p);}
+function ok(){ $('pulseAccess').hidden=true;$('main').hidden=false;authorized=true;}
+function selectRows(){const s=snaps[k],q=M.norm($('query').value),f=$('signalFilter').value,sort=$('sort').value;
+ const arr=[...s.stores.values()].filter(x=>M.norm(x.code+' '+x.name).includes(q)&&(f==='all'||M.signal(snaps,k,x.code)===f));
+ const score=x=>{const d=M.values(snaps,k,mode,x.code);return sort==='props'?d[5]:sort==='calls'?d[0]:M.ratio(d[3],d[0]);};
+ arr.sort((a,b)=>sort==='name'?a.code.localeCompare(b.code,'pt-BR',{numeric:true}):(score(b)??-Infinity)-(score(a)??-Infinity)||a.code.localeCompare(b.code));return arr;}
+function cell(n,max){return '<span class="cell '+(n===null?'missing':n<0?'negative':n===0?'h0':'h'+Math.max(1,Math.min(4,Math.ceil(n/(max||1)*4))))+'" title="'+(n===null?'Sem comparação':n<0?'Redução observada; revisar':'Valor observado')+'">'+fmt(n)+'</span>';}
+function reveal(){const sc=document.querySelector('.scroll'),th=$('matrixHead').querySelector('.activecol'),unit=$('matrixHead').querySelector('.unit');if(sc&&th&&unit&&sc.scrollWidth>sc.clientWidth)sc.scrollLeft=Math.max(0,th.offsetLeft-unit.offsetWidth-8);}
+function render(){
+ if(!authorized||!snaps.length)return;
+ const active=snaps.at(-1),s=snaps[k],iv=M.interval(snaps,k),rows=selectRows(),codes=rows.map(x=>x.code),all=rows.length===s.stores.size;
+ const d=M.aggregate(snaps,k,mode,codes,all),prev=M.aggregate(snaps,k,'window',codes,all);
+ const age=Math.max(0,Math.floor((Date.now()-Date.parse(active.published))/60000));
+ $('publication').innerHTML='<strong>Último lote oficial · '+esc(M.stamp(active.published))+' BRT</strong><span>Há '+fmt(age)+' min · '+(failed?'falha na atualização':'consulta '+esc(checked?M.stamp(checked):'—'))+'</span><span>Agenda 30 min prevista, não confirmada</span>';
+ $('notice').hidden=!failed&&age<=45;
+ $('notice').textContent=failed?'Falha de atualização; exibindo o último lote válido em memória.':age>45?'Última publicação há mais de 45 minutos. O horário da coleta e o agendamento devem ser verificados.':'';
+ $('statebox').hidden=true;$('dashboard').hidden=false;
+ $('windowMode').disabled=!iv.ok;$('windowMode').setAttribute('aria-pressed',mode==='window');$('monthMode').setAttribute('aria-pressed',mode==='month');
+ $('periodFooter').textContent=M.dateLabel(s.start)+' a '+M.dateLabel(s.end);
+ $('strip').innerHTML=M.names.map((n,i)=>'<div class="metric '+(i===5?'output':'')+'"><span class="name">'+n+'</span><strong class="value">'+fmt(d[i])+'</strong><span class="change">'+(mode==='month'&&prev[i]!==null?'<b>'+(prev[i]>0?'+':'')+fmt(prev[i])+'</b> vs lote anterior'+(prev[i]<0?' · revisar':''):mode==='window'?'Diferença entre publicações':'Sem comparação anterior')+'</span></div>').join('');
+ const count=rows.reduce((n,x)=>n+(s.people.get(x.code)?.size||0),0);
+ $('scope').textContent=rows.length+' / '+s.stores.size+' lojas · '+count+' registros de consultores · '+(all?'TOTAL_GERAL oficial':'Soma das lojas filtradas');
+ $('globalRatios').innerHTML='CPC/A* <b>'+pct(d[3],d[0])+'</b> · Prop./agend.* <b>'+pct(d[5],d[4])+'</b>';
+ $('signalCount').textContent=rows.filter(x=>M.signal(snaps,k,x.code)==='none').length+' acionaram sem propostas · '+rows.filter(x=>M.signal(snaps,k,x.code)==='review').length+' revisões · '+rows.filter(x=>M.signal(snaps,k,x.code)==='gap').length+' sem comparação / lacuna';
+ const trend=snaps.map((_,i)=>M.aggregate(snaps,i,'window',codes,all)[metric]),maxT=Math.max(1,...trend.filter(n=>n!==null&&n>0));
+ $('pulsebar').innerHTML=snaps.map((x,i)=>{const j=M.interval(snaps,i),v=trend[i];return '<button type="button" data-window="'+i+'" aria-pressed="'+(k===i)+'" title="'+esc(j.reason||('Intervalo '+fmt(Math.round(j.minutes))+' min'))+'"><span class="num">'+fmt(v)+'</span><span class="bar" style="height:'+Math.max(2,(v>0?v:0)/maxT*38)+'px"></span><span class="time">'+esc(M.stamp(x.published))+'</span></button>';}).join('');
+ $('windowDescription').textContent=(iv.ok?'Intervalo '+fmt(Math.round(iv.minutes))+' min · '+M.stamp(snaps[k-1].published)+' → '+M.stamp(s.published)+(iv.reason?' · '+iv.reason:''):iv.reason)+' · '+M.names[metric];
+ const max=Math.max(0,...rows.flatMap(x=>snaps.map((_,i)=>M.values(snaps,i,'window',x.code)[metric])).filter(n=>n!==null&&n>0));
+ $('legendMax').textContent=fmt(max);
+ $('matrixHead').innerHTML='<tr><th scope="col" class="unit">Loja / código</th>'+snaps.map((x,i)=>'<th scope="col" class="'+(i===k?'activecol':'')+'" title="'+esc(M.interval(snaps,i).reason)+'">'+esc(M.stamp(x.published))+'</th>').join('')+'<th scope="col">Acion.</th><th scope="col">CPC</th><th scope="col">Prop.</th><th scope="col">CPC/A*</th><th scope="col">Sinal</th></tr>';
+ if(!rows.some(x=>x.code===selected))selected=rows[0]?.code??null;
+ $('matrixBody').innerHTML=rows.length?rows.map((x,index)=>{const v=M.values(snaps,k,mode,x.code);return '<tr class="'+(x.code===selected?'selected':'')+'"><th scope="row" class="unit"><button type="button" data-store-index="'+index+'" aria-pressed="'+(x.code===selected)+'"><span>'+esc(x.name)+'</span><small>'+esc(x.code)+' ›</small></button></th>'+snaps.map((_,i)=>'<td class="hot '+(i===k?'activecol':'')+'">'+cell(M.values(snaps,i,'window',x.code)[metric],max)+'</td>').join('')+'<td>'+fmt(v[0])+'</td><td>'+fmt(v[3])+'</td><td>'+fmt(v[5])+'</td><td>'+pct(v[3],v[0])+'</td><td class="flag">'+labels[M.signal(snaps,k,x.code)]+'</td></tr>';}).join(''):'<tr><td colspan="'+(snaps.length+6)+'">Nenhuma loja encontrada.</td></tr>';
+ $('rowsCount').textContent=rows.length+' lojas · mapa de diferenças entre publicações; resumo e detalhe seguem o período selecionado.';
+ detail(s.stores.get(selected));
+}
+function detail(x){if(!x){$('detailIntro').textContent='Nenhuma loja selecionada';['detailSignal','detailRatios','detailVolumes','consultBody'].forEach(id=>$(id).textContent='');return;}
+ const s=snaps[k],p=s.people.get(x.code)||new Map(),v=M.values(snaps,k,mode,x.code),sig=M.signal(snaps,k,x.code);
+ $('detailIntro').innerHTML='<p class="eyebrow">Investigação / '+esc(x.code)+'</p><h2>'+esc(x.name)+'</h2><p class="context">'+p.size+' registros de consultores · '+esc(M.dateLabel(s.start)+' a '+M.dateLabel(s.end))+'</p>';
+ $('detailSignal').textContent=labels[sig]==='—'?'Sem sinal prioritário':labels[sig]+'. Sinal observacional, não diagnóstico individual.';
+ $('detailRatios').innerHTML=[['CPC / acionamentos',v[3],v[0]],['Propostas / agend.',v[5],v[4]]].map(([n,a,b])=>'<div class="ratio"><label>'+n+'*</label><strong class="number">'+pct(a,b)+'</strong><span class="small">Relação exploratória</span></div>').join('');
+ const max=Math.max(1,...v.filter(n=>n!==null&&n>0));
+ $('detailVolumes').innerHTML=M.names.map((n,i)=>'<div class="volume-row"><span>'+n+'</span><b>'+fmt(v[i])+'</b><div class="track" aria-hidden="true"><i style="width:'+Math.max(0,v[i]||0)/max*100+'%"></i></div></div>').join('');
+ $('consultBody').innerHTML=[...p.entries()].sort((a,b)=>a[1].name.localeCompare(b[1].name,'pt-BR')).map(([key,c])=>'<tr><th scope="row">'+esc(c.name)+'</th>'+M.values(snaps,k,mode,x.code,key).map(n=>'<td>'+fmt(n)+'</td>').join('')+'</tr>').join('')||'<tr><td colspan="7">Sem registros</td></tr>';
+}
+async function query(q){const r=await q;if(r.error){const e=Error('Consulta não concluída');e.denied=[401,403].includes(r.status)||['42501','PGRST301','PGRST302'].includes(r.error.code);throw e;}return r.data;}
+async function refresh(){
+ if(busy)return;busy=true;const id=++revision;$('refresh').disabled=true;
+ try{
+  const u=await client.auth.getUser();if(id!==revision)return;
+  if(u.error||!u.data?.user||String(u.data.user.email||'').trim().toLowerCase()!=='crm@credvix.com'){deny('Acesso restrito ao administrador autorizado.');return;}
+  ok();if(!snaps.length)status('Carregando indicadores','Consultando a publicação oficial.');
+  const ptr=await query(client.from('pulse_active').select('run_id').eq('singleton',true).maybeSingle());if(id!==revision)return;
+  if(!ptr){wipe();status('Nenhuma publicação acessível','Acesso de leitura não liberado ou nenhum lote publicado.');return;}
+  const anchor=await query(client.from('pulse_snapshots').select('run_id,start_date,published_at').eq('run_id',ptr.run_id).maybeSingle());
+  if(!anchor){wipe();status('Publicação indisponível','Não foi possível ler o lote ativo.');return;}
+  const data=await query(client.from('pulse_snapshots').select('run_id,published_at,start_date,end_date,row_count,store_count,consultant_count,rows').eq('start_date',anchor.start_date).eq('visible',true).lte('published_at',anchor.published_at).order('published_at',{ascending:false}).order('run_id',{ascending:false}).limit(22));
+  const ptr2=await query(client.from('pulse_active').select('run_id').eq('singleton',true).maybeSingle());
+  if(id!==revision)return;
+  if(!ptr2){wipe();status('Acesso indisponível','Nenhuma publicação acessível.');return;}
+  if(ptr2.run_id!==ptr.run_id)throw Error('Publicação alterada durante consulta; atualize novamente');
+  const next=M.build(data,ptr.run_id),old=snaps[k]?.id,wasLatest=k===snaps.length-1;snaps=next;k=wasLatest||!old?snaps.length-1:Math.max(0,snaps.findIndex(s=>s.id===old));if(k===0&&old&&snaps[0].id!==old)k=snaps.length-1;
+  if(!M.interval(snaps,k).ok)mode='month';checked=new Date().toISOString();failed=false;render();reveal();
+ }catch(e){if(id!==revision)return;if(e.denied||!authorized){deny('Não foi possível validar o acesso. Entre novamente no HUB.');return;}failed=true;if(snaps.length)render();else status('Falha ao consultar publicação','Use Atualizar dados para tentar novamente. Nenhum valor fictício será exibido.');}
+ finally{busy=false;$('refresh').disabled=false;}
+}
+$('measure').innerHTML=M.names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
+$('measure').onchange=e=>{metric=+e.target.value;render();};$('query').oninput=render;$('signalFilter').onchange=render;$('sort').onchange=render;
+$('monthMode').onclick=()=>{mode='month';render();};$('windowMode').onclick=()=>{if(M.interval(snaps,k).ok){mode='window';render();}};
+$('clear').onclick=()=>{$('query').value='';$('signalFilter').value='all';$('sort').value='name';selected=null;render();};
+$('refresh').onclick=refresh;
+$('pulsebar').addEventListener('click',e=>{const b=e.target.closest('[data-window]');if(b){k=+b.dataset.window;if(!M.interval(snaps,k).ok)mode='month';render();reveal();$('pulsebar').querySelector('[data-window="'+k+'"]')?.focus({preventScroll:true});}});
+$('matrixBody').addEventListener('click',e=>{const b=e.target.closest('[data-store-index]');if(b){selected=selectRows()[+b.dataset.storeIndex]?.code;render();$('matrixBody').querySelector('[data-store-index="'+b.dataset.storeIndex+'"]')?.focus({preventScroll:true});}});
+function theme(){const dark=document.documentElement.dataset.theme==='dark';$('theme').setAttribute('aria-pressed',String(dark));$('theme').textContent=dark?'Tema claro':'Tema escuro';}
+$('theme').onclick=()=>window.MOPTheme.setPreference(document.documentElement.dataset.theme==='dark'?'light':'dark');new MutationObserver(theme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});theme();
+client?.auth.onAuthStateChange?.(event=>{if(event==='SIGNED_OUT')deny('Sessão encerrada.');if(event==='USER_UPDATED'){deny('Verificando nova identidade.');setTimeout(refresh,0);}});
+window.addEventListener('resize',reveal);document.addEventListener('visibilitychange',()=>{if(!document.hidden&&authorized)refresh();});
+setInterval(()=>{if(!document.hidden&&authorized)refresh();},60000);refresh();
+})();
