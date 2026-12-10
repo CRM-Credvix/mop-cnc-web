@@ -21,5 +21,7 @@ jobs:
       - name: Check browser JavaScript syntax
         run: |
           for file in js/*.js; do node --check "$file"; done
+      - name: Test observation model
+        run: node tests/pulse_backend/test_live_model.js
       - name: Run UI tests without real Supabase calls
         run: python tests/test_hub_ui.py

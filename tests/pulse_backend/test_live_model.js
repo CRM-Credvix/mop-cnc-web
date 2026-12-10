@@ -1,0 +1,10 @@
+'use strict';
+const assert=require('node:assert/strict'), M=require('../../js/esforco-live-model.js');
+const make=(i,day,n,withPerson=true)=>({run_id:String(i).repeat(32),published_at:'2026-12-'+day+'T13:'+String(i*10).padStart(2,'0')+':00Z',start_date:'2026-12-01',end_date:'2026-12-'+day,row_count:withPerson?3:2,store_count:1,consultant_count:withPerson?1:0,rows:[['TOTAL_GERAL','','TOTAL','',n,8,5,3,2,8,'01/12/2026',day+'/12/2026','x'],['LOJA','D1','Loja','',n-1,8,4,3,2,8,'01/12/2026',day+'/12/2026','x'],...(withPerson?[['CONSULTOR','D1','Loja','Pessoa',n-2,7,3,2,1,7,'01/12/2026',day+'/12/2026','x']]:[])]});
+const a=M.build([make(1,'09',20),make(2,'10',30,false),make(3,'10',25)],'3'.repeat(32));
+assert.equal(M.values(a,2,'month')[0],25);assert.equal(M.values(a,2,'month','D1')[0],24);
+assert.equal(M.values(a,2,'window')[0],-5);assert.equal(M.signal(a,2,'D1'),'review');
+assert.equal(M.values(a,1,'window')[0],null);assert.equal(M.values(a,2,'window','D1','pessoa')[0],null);
+assert.equal(M.aggregate(a,2,'month',['D1'],false)[0],24);assert.equal(M.aggregate(a,2,'month',['D1'],true)[0],25);
+assert.equal(M.ratio(8,2),400);assert.equal(M.ratio(-1,2),null);assert.equal(M.ratio(null,2),null);
+assert.throws(()=>M.build([make(1,'09',20)],'2'.repeat(32)));console.log('PASS official PULSE observation model');

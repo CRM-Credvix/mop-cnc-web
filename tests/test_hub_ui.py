@@ -198,6 +198,43 @@ def run():
             assert not err,err
             c.close()
         print("PASS PULSE denied access (mock; presentation only)")
+        for width,height in [(1920,1080),(1366,768),(768,1024),(390,844)]:
+            c,page,err=new_page(browser,width,"crm@credvix.com")
+            page.set_viewport_size({"width":width,"height":height})
+            page.goto(BASE+"esforco-live.html")
+            expect(page.locator("#dashboard")).to_be_visible()
+            expect(page.locator("#strip .value").first).to_have_text("300")
+            expect(page.locator("#matrixBody tr")).to_have_count(1)
+            expect(page.locator("#detailIntro")).to_contain_text("Loja fictícia <script>")
+            expect(page.locator("#consultBody img")).to_have_count(0)
+            page.locator("#windowMode").click()
+            expect(page.locator("#strip .value").first).to_have_text("100")
+            page.locator('[data-window="1"]').click()
+            expect(page.locator("#windowMode")).to_be_disabled()
+            expect(page.locator("#strip .value").first).to_have_text("200")
+            page.locator('[data-window="2"]').click()
+            page.locator("#query").fill("none")
+            expect(page.locator("#strip .value").first).to_have_text("—")
+            page.locator("#clear").click()
+            page.evaluate("sessionStorage.setItem('qa-pulse-error','offline')")
+            page.locator("#refresh").click()
+            expect(page.locator("#notice")).to_contain_text("Falha")
+            expect(page.locator("#strip .value").first).to_have_text("300")
+            check_width(page)
+            page.evaluate("sessionStorage.setItem('qa-pulse-error','42501')")
+            page.locator("#refresh").click()
+            expect(page.locator("#main")).to_be_hidden()
+            expect(page.locator("#consultBody")).to_have_text("")
+            assert not err,err
+            c.close()
+            print("PASS official PULSE mock, escaped strings, period boundaries, errors, viewport",width)
+        for email in [None,"operador@example.invalid","rh@credvix.com","pulse-sync@example.invalid"]:
+            c,page,err=new_page(browser,1440,email)
+            page.goto(BASE+"esforco-live.html")
+            expect(page.locator("#pulseAccess h1")).to_have_text("Acesso ao PULSE")
+            expect(page.locator("#main")).to_be_hidden()
+            assert not err,err
+            c.close()
         browser.close()
 
 try:
