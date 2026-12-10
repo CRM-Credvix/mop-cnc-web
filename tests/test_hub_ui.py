@@ -207,6 +207,30 @@ def run():
             expect(page.locator("#matrixBody tr")).to_have_count(1)
             expect(page.locator("#detailIntro")).to_contain_text("Loja fictícia <script>")
             expect(page.locator("#consultBody img")).to_have_count(0)
+            assert page.locator('link[href*="family=Montserrat"]').count()==1
+            for selector in ["body","h1",".metric .value","#query","#signalFilter","#refresh","#matrixBody th","#matrixBody td","#consultBody th","#consultBody td",".footer"]:
+                assert page.locator(selector).first.evaluate("(el)=>getComputedStyle(el).fontFamily.split(',')[0].replaceAll(String.fromCharCode(34),'').trim()")=="Montserrat", selector
+            # Simulate a tall consultant inspector and 35 store rows without changing data.
+            geometry=page.evaluate("""() => {
+                const inspector=document.querySelector('.inspector');
+                const body=document.querySelector('#matrixBody');
+                const old=inspector.style.minHeight;
+                const clones=Array.from({length:34},()=>body.firstElementChild.cloneNode(true));
+                inspector.style.minHeight='1050px';
+                body.append(...clones);
+                const panel=document.querySelector('[aria-labelledby="matrix-title"]');
+                const sc=panel.querySelector('.scroll');
+                const result={left:panel.getBoundingClientRect().bottom,right:inspector.getBoundingClientRect().bottom,height:sc.clientHeight,content:sc.scrollHeight,max:getComputedStyle(sc).maxHeight};
+                clones.forEach(el=>el.remove());
+                inspector.style.minHeight=old;
+                return result;
+            }""")
+            if width>=1024:
+                assert abs(geometry["left"]-geometry["right"])<=2, geometry
+                assert geometry["height"]>600 and geometry["max"]=="none", geometry
+            else:
+                assert geometry["max"]==("430px" if width<640 else "480px"), geometry
+            print("PASS PULSE matrix height alignment",width,geometry)
             page.locator("#windowMode").click()
             expect(page.locator("#strip .value").first).to_have_text("100")
             page.locator('[data-window="1"]').click()
