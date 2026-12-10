@@ -1,2 +1,11 @@
 /* Official data adaptations, preserving the approved full-width terminal. */
 .matrix .missing{background:var(--sub);color:var(--muted);border:1px dashed var(--line)}.matrix .negative{background:var(--sub);color:var(--danger);border:1px solid var(--danger);font-weight:700}.pulsebar button{min-width:82px}.pulsebar .time{white-space:normal}.matrix th:not(.unit){min-width:70px}.matrix .unit button span{white-space:normal;overflow-wrap:anywhere}.consult th{overflow-wrap:anywhere}.toolbar button:disabled{opacity:.6;cursor:not-allowed}.publication span{overflow-wrap:anywhere}.head-actions .demo{white-space:nowrap}#dashboard[hidden],#statebox[hidden]{display:none!important}
+
+/* Desktop: use the unused space beneath the store matrix, keeping the inspector natural. */
+@media(min-width:1024px){
+  .workspace > .panel[aria-labelledby="matrix-title"]{align-self:stretch;display:flex;flex-direction:column}
+  .workspace > .panel[aria-labelledby="matrix-title"] > .scroll{flex:1 1 0;min-height:max(300px,calc(100vh - 440px));max-height:none}
+}
+@media(min-width:1600px){
+  .workspace > .panel[aria-labelledby="matrix-title"] > .scroll{min-height:max(300px,calc(100vh - 405px))}
+}
