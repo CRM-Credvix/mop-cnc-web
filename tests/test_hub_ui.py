@@ -157,6 +157,47 @@ def run():
             assert not err,(motion,err)
             c.close()
             print("PASS drawer, dropdown, modal, tabs and motion preference:",motion)
+        for width,height in [(1920,1080),(1366,768),(768,1024),(390,844)]:
+            c,page,err=new_page(browser,width,"crm@credvix.com")
+            page.set_viewport_size({"width":width,"height":height})
+            page.goto(BASE+"app.html")
+            expect(page.locator("#metricSent")).to_have_text("9")
+            expect(page.locator('[data-mop-route="esforco"]')).to_have_count(1)
+            page.goto(BASE+"esforco.html")
+            expect(page.locator("#main")).to_be_visible()
+            expect(page.locator("#matrixBody tr")).to_have_count(35)
+            assert page.evaluate("pulseDemo.stores.reduce((n,s)=>n+s.consultants.length,0)")==106
+            assert page.evaluate("pulseDemo.dates.length")==12
+            assert page.evaluate("""() => pulseDemo.dates.every((_,k)=>pulseDemo.total.snapshots[k].every((v,i)=>v===pulseDemo.stores.reduce((n,s)=>n+s.snapshots[k][i],0)&&pulseDemo.stores.every(s=>s.snapshots[k][i]===s.consultants.reduce((n,c)=>n+c.snapshots[k][i],0))))""")
+            page.locator("#query").fill("D007")
+            expect(page.locator("#matrixBody tr")).to_have_count(1)
+            expect(page.locator("#detailIntro")).to_contain_text("Loja 07")
+            page.locator("#monthMode").click()
+            expect(page.locator("#monthMode")).to_have_attribute("aria-pressed","true")
+            page.locator("#scenario").select_option("error")
+            expect(page.locator("#notice")).to_be_visible()
+            page.locator("#scenario").select_option("empty")
+            expect(page.locator("#dashboard")).to_be_hidden()
+            page.locator("#scenario").select_option("ok")
+            expect(page.locator("#dashboard")).to_be_visible()
+            page.locator("#theme").click()
+            expect(page.locator("html")).to_have_attribute("data-theme","dark")
+            page.reload()
+            expect(page.locator("#main")).to_be_visible()
+            expect(page.locator("html")).to_have_attribute("data-theme","dark")
+            check_width(page)
+            assert not err,err
+            assert page.evaluate("QA_CALLS.length")==0
+            c.close()
+            print("PASS PULSE demo, totals, filters, state, theme and viewport:",width,height)
+        for email in [None,"operador@example.invalid","rh@credvix.com"]:
+            c,page,err=new_page(browser,1440,email)
+            page.goto(BASE+"esforco.html")
+            expect(page.locator("#pulseAccess h1")).to_have_text("Acesso à homologação")
+            expect(page.locator("#main")).to_be_hidden()
+            assert not err,err
+            c.close()
+        print("PASS PULSE denied access (mock; presentation only)")
         browser.close()
 
 try:
