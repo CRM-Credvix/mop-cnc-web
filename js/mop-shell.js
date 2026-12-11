@@ -5,7 +5,7 @@
   const MAX_AGE = 8 * 60 * 60 * 1000;
   const ADMIN_EMAIL = 'crm@credvix.com';
   const RH_EMAIL = 'rh@credvix.com';
-  const VERSION = 'v2026-12-11-pulse-gerencia';
+  const VERSION = 'v2026-12-11-pulse-coord';
   const isDna = /(?:^|\/)perfis-dna\.html$/i.test(location.pathname);
   const isCadastro = /(?:^|\/)cadastro-colaboradores\.html$/i.test(location.pathname);
   const routes = ['gestao', 'acompanhamento', 'auditoria'];
@@ -71,7 +71,7 @@
       ? menu.filter(item=>item.admin)
       : role==='rh'
       ? menu.filter(item=>item.id==='cadastro')
-      : normalize(displayEmail)==='gerencia@credvix.com'
+      : ['gerencia@credvix.com','marielen@credvix.com','daiellysilva@credvix.com','mfernanda@credvix.com'].includes(normalize(displayEmail))
       ? menu.filter(item=>item.id==='esforco')
       : [];
     const homeHref=role==='rh'?'cadastro-colaboradores.html':'app.html#visao-geral';
