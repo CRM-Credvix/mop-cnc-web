@@ -5,9 +5,11 @@ const M=window.PulseModel,T=window.PulseTemporal,$=id=>document.getElementById(i
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number.isFinite(n)?n.toLocaleString('pt-BR'):'—',pct=(a,b)=>{const p=M.ratio(a,b);return p===null?'—':p.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';};
 const labels={normal:'—',zero:'Sem acion.',none:'Sem prop.',review:'Revisar redução',gap:'Sem comparação / lacuna'};
+const COORD_EMAILS=new Set(['marielen@credvix.com','daiellysilva@credvix.com','mfernanda@credvix.com']);
+let scopeCodes=null;
 let snaps=[],k=0,mode='month',metric=0,selected=null,busy=false,revision=0,authorized=false,failed=false,checked=null,choice='month',customStart='',customEnd='',temporal=null,temporalMeta=null,pendingPeriod=null;
 function wipe(){temporalMeta=null;snaps=[];selected=null;k=0;['strip','scope','globalRatios','signalCount','pulsebar','matrixHead','matrixBody','detailIntro','detailSignal','detailRatios','detailVolumes','consultBody','periodFooter','publication','notice','rowsCount','windowDescription','legendMax'].forEach(id=>{$(id).textContent='';});$('dashboard').hidden=true;$('notice').hidden=true;$('temporalStatus').textContent='';}
-function deny(msg){revision++;pendingPeriod=null;authorized=false;wipe();$('main').hidden=true;$('pulseAccess').hidden=false;$('pulseAccess').querySelector('h1').textContent='Acesso ao PULSE';$('pulseAccessMessage').textContent=msg;}
+function deny(msg){scopeCodes=null;revision++;pendingPeriod=null;authorized=false;wipe();$('main').hidden=true;$('pulseAccess').hidden=false;$('pulseAccess').querySelector('h1').textContent='Acesso ao PULSE';$('pulseAccessMessage').textContent=msg;}
 function status(title,msg){$('dashboard').hidden=true;$('statebox').hidden=false;$('statebox').replaceChildren();const h=document.createElement('h2'),p=document.createElement('p');h.textContent=title;p.textContent=msg;$('statebox').append(h,p);}
 function ok(){ $('pulseAccess').hidden=true;$('main').hidden=false;authorized=true;}
 function selectRows(){const s=snaps[k],q=M.norm($('query').value),f=$('signalFilter').value,sort=$('sort').value;
@@ -19,7 +21,8 @@ function reveal(){const sc=document.querySelector('.scroll'),th=$('matrixHead').
 function render(){
  if(!authorized||!snaps.length)return;
  const isTemporal=!!temporal,active=snaps.at(-1),s=snaps[k],iv=M.interval(snaps,k),rows=selectRows(),codes=rows.map(x=>x.code),all=rows.length===s.stores.size;
- const d=M.aggregate(snaps,k,mode,codes,all),prev=M.aggregate(snaps,k,'window',codes,all);
+ const whole=all&&!scopeCodes;
+ const d=M.aggregate(snaps,k,mode,codes,whole),prev=M.aggregate(snaps,k,'window',codes,whole);
  const valueMode=isTemporal?'month':'window';
  const age=Math.max(0,Math.floor((Date.now()-Date.parse(active.published))/60000));
  $('publication').innerHTML='<strong>Último lote oficial · '+esc(M.stamp(active.published))+' BRT</strong><span>Há '+fmt(age)+' min · '+(failed?'falha na atualização':'consulta '+esc(checked?M.stamp(checked):'—'))+'</span><span>Agenda 30 min prevista, não confirmada</span>';
@@ -29,8 +32,8 @@ function render(){
   $('publication').textContent='Consulta direta ao DNA · '+M.stamp(active.published)+' BRT';
   $('notice').hidden=!failed&&!(s.end===T.today()&&age>45);
   $('notice').textContent=failed?'Falha de atualização; última coleta válida deste período em memória.':'Coleta de hoje há mais de 45 minutos.';
-  $('temporalStatus').textContent='Período consultado: '+M.dateLabel(s.start)+' a '+M.dateLabel(s.end)+(temporalMeta.missing.length?' · Cobertura parcial · ausentes: '+temporalMeta.missing.join(', '):' · Cobertura completa (35 lojas)');
- }else $('temporalStatus').textContent='Modo mensal ao vivo';
+  $('temporalStatus').textContent='Período consultado: '+M.dateLabel(s.start)+' a '+M.dateLabel(s.end)+(temporalMeta.missing.length?' · Cobertura parcial · ausentes: '+temporalMeta.missing.join(', '):' · Cobertura completa ('+temporalMeta.scope+' lojas)');
+ }else $('temporalStatus').textContent='Modo mensal ao vivo'+(scopeCodes&&scopeCodes.some(c=>!s.stores.has(c))?' · Cobertura parcial · ausentes: '+scopeCodes.filter(c=>!s.stores.has(c)).join(', '):'');
  $('matrix-title').textContent=isTemporal?'Matriz do período':'Matriz de ritmo';
  $('matrixSubtitle').textContent=isTemporal?'Valores da consulta direta · sem soma entre dias':'Variação observada · últimas 22 publicações da competência · lacunas sinalizadas';
  $('matrixCaption').textContent=isTemporal?'Indicadores observados diretamente no período selecionado.':'Indicadores por loja e janela. Os valores são diferenças entre snapshots; as células exibem números além da intensidade de cor.';
@@ -42,10 +45,10 @@ function render(){
  $('periodFooter').textContent=M.dateLabel(s.start)+' a '+M.dateLabel(s.end);
  $('strip').innerHTML=M.names.map((n,i)=>'<div class="metric '+(i===5?'output':'')+'"><span class="name">'+n+'</span><strong class="value">'+fmt(d[i])+'</strong><span class="change">'+(isTemporal?'Consulta direta ao DNA':mode==='month'&&prev[i]!==null?'<b>'+(prev[i]>0?'+':'')+fmt(prev[i])+'</b> vs lote anterior'+(prev[i]<0?' · revisar':''):mode==='window'?'Diferença entre publicações':'Sem comparação anterior')+'</span></div>').join('');
  const count=rows.reduce((n,x)=>n+(s.people.get(x.code)?.size||0),0);
- $('scope').textContent=rows.length+' / '+(isTemporal?temporalMeta.scope:s.stores.size)+' lojas · '+count+' registros de consultores · '+(all?'TOTAL_GERAL oficial':'Soma das lojas filtradas');
+ $('scope').textContent=rows.length+' / '+(scopeCodes?scopeCodes.length:isTemporal?temporalMeta.scope:s.stores.size)+' lojas · '+count+' registros de consultores · '+(scopeCodes?'Soma das lojas autorizadas observadas':all?'TOTAL_GERAL oficial':'Soma das lojas filtradas');
  $('globalRatios').innerHTML='CPC/A* <b>'+pct(d[3],d[0])+'</b> · Prop./agend.* <b>'+pct(d[5],d[4])+'</b>';
  $('signalCount').textContent=isTemporal?Object.keys(temporalMeta.discrepancies).length+' lojas com divergências observadas':rows.filter(x=>M.signal(snaps,k,x.code)==='none').length+' acionaram sem propostas · '+rows.filter(x=>M.signal(snaps,k,x.code)==='review').length+' revisões · '+rows.filter(x=>M.signal(snaps,k,x.code)==='gap').length+' sem comparação / lacuna';
- const trend=snaps.map((_,i)=>M.aggregate(snaps,i,valueMode,codes,all)[metric]),maxT=Math.max(1,...trend.filter(n=>n!==null&&n>0));
+ const trend=snaps.map((_,i)=>M.aggregate(snaps,i,valueMode,codes,whole)[metric]),maxT=Math.max(1,...trend.filter(n=>n!==null&&n>0));
  $('pulsebar').innerHTML=snaps.map((x,i)=>{const j=M.interval(snaps,i),v=trend[i];return '<button type="button" data-window="'+i+'" aria-pressed="'+(k===i)+'" title="'+esc(j.reason||('Intervalo '+fmt(Math.round(j.minutes))+' min'))+'"><span class="num">'+fmt(v)+'</span><span class="bar" style="height:'+Math.max(2,(v>0?v:0)/maxT*38)+'px"></span><span class="time">'+esc(M.stamp(x.published))+'</span></button>';}).join('');
  $('windowDescription').textContent=isTemporal?'Consulta direta · '+M.names[metric]:(iv.ok?'Intervalo '+fmt(Math.round(iv.minutes))+' min · '+M.stamp(snaps[k-1].published)+' → '+M.stamp(s.published)+(iv.reason?' · '+iv.reason:''):iv.reason)+' · '+M.names[metric];
  const max=Math.max(0,...rows.flatMap(x=>snaps.map((_,i)=>M.values(snaps,i,valueMode,x.code)[metric])).filter(n=>n!==null&&n>0));
@@ -71,8 +74,25 @@ async function refresh(){
  try{const requested=T.range(choice,customStart,customEnd);if(JSON.stringify(requested)!==JSON.stringify(temporal)){wipe();temporal=requested;mode='month';}}catch(e){wipe();status('Período inválido',e.message);busy=false;$('refresh').disabled=false;$('applyPeriod').disabled=false;return;}
  try{
   const u=await client.auth.getUser();if(id!==revision)return;
-  if(u.error||!u.data?.user||!['crm@credvix.com','gerencia@credvix.com'].includes(String(u.data.user.email||'').trim().toLowerCase())){deny('Acesso restrito às contas autorizadas.');return;}
-  ok();if(!snaps.length)status('Carregando indicadores','Consultando a publicação oficial.');
+  const email=String(u.data?.user?.email||'').trim().toLowerCase(),coordinator=COORD_EMAILS.has(email);
+  if(u.error||!u.data?.user||(!coordinator&&!['crm@credvix.com','gerencia@credvix.com'].includes(email))){deny('Acesso restrito às contas autorizadas.');return;}
+  if(coordinator){
+   const requested=temporal;
+   const panel=await query(client.rpc('pulse_coordinator_panel',{p_kind:requested?.kind??null,p_start:requested?.start??null,p_end:requested?.end??null}));if(id!==revision)return;
+   if(!Array.isArray(panel?.scope)||!panel.scope.length||panel.scope.some(c=>typeof c!=='string')||new Set(panel.scope).size!==panel.scope.length)throw Error('Escopo inválido');
+   if(scopeCodes&&JSON.stringify(scopeCodes)!==JSON.stringify(panel.scope))wipe();
+   scopeCodes=panel.scope;ok();
+   if(requested){
+    if(!panel.temporal){wipe();$('temporalStatus').textContent='Período sem coleta disponível';status('Período ainda não coletado','Nenhuma coleta acessível para suas lojas nestas datas.');return;}
+    const result=T.adapt(panel.temporal,requested,M,scopeCodes);snaps=[result.snap];temporalMeta=result.meta;k=0;mode='month';checked=new Date().toISOString();failed=false;render();return;
+   }
+   if(!panel.active||!panel.snapshots?.length){wipe();status('Nenhuma publicação acessível','Não há publicação para suas lojas.');return;}
+   const next=M.build(panel.snapshots,panel.active);
+   if(next.some(s=>[...s.stores.keys()].some(c=>!scopeCodes.includes(c))))throw Error('Escopo incompatível');
+   const old=snaps[k]?.id,wasLatest=k===snaps.length-1;snaps=next;k=wasLatest||!old?snaps.length-1:Math.max(0,snaps.findIndex(s=>s.id===old));if(k===0&&old&&snaps[0].id!==old)k=snaps.length-1;
+   if(!M.interval(snaps,k).ok)mode='month';checked=new Date().toISOString();failed=false;render();reveal();return;
+  }
+  scopeCodes=null;ok();if(!snaps.length)status('Carregando indicadores','Consultando a publicação oficial.');
   const ptr=await query(client.from('pulse_active').select('run_id').eq('singleton',true).maybeSingle());if(id!==revision)return;
   if(!ptr){wipe();status('Nenhuma publicação acessível','Acesso de leitura não liberado ou nenhum lote publicado.');return;}
   if(temporal){
@@ -90,7 +110,7 @@ async function refresh(){
   if(ptr2.run_id!==ptr.run_id)throw Error('Publicação alterada durante consulta; atualize novamente');
   const next=M.build(data,ptr.run_id),old=snaps[k]?.id,wasLatest=k===snaps.length-1;snaps=next;k=wasLatest||!old?snaps.length-1:Math.max(0,snaps.findIndex(s=>s.id===old));if(k===0&&old&&snaps[0].id!==old)k=snaps.length-1;
   if(!M.interval(snaps,k).ok)mode='month';checked=new Date().toISOString();failed=false;render();reveal();
- }catch(e){if(id!==revision)return;if(e.denied||!authorized){deny('Não foi possível validar o acesso. Entre novamente no HUB.');return;}failed=true;if(snaps.length)render();else status('Falha ao consultar publicação','Use Atualizar dados para tentar novamente. Nenhum valor fictício será exibido.');}
+ }catch(e){if(id!==revision)return;if(e.denied||!authorized){deny('Não foi possível validar o acesso. Entre novamente no HUB.');return;}failed=true;if(scopeCodes){wipe();status('Falha ao consultar publicação','Atualize os dados para validar novamente suas lojas.');}else if(snaps.length)render();else status('Falha ao consultar publicação','Use Atualizar dados para tentar novamente. Nenhum valor fictício será exibido.');}
  finally{busy=false;$('refresh').disabled=false;$('applyPeriod').disabled=false;if(pendingPeriod){const next=pendingPeriod;pendingPeriod=null;activatePeriod(next);}}
 }
 const choiceInput=$('periodChoice'),startInput=$('periodStart'),endInput=$('periodEnd');
