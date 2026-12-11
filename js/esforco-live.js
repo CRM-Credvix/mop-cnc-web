@@ -5,9 +5,9 @@ const M=window.PulseModel,T=window.PulseTemporal,$=id=>document.getElementById(i
 const esc=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const fmt=n=>Number.isFinite(n)?n.toLocaleString('pt-BR'):'—',pct=(a,b)=>{const p=M.ratio(a,b);return p===null?'—':p.toLocaleString('pt-BR',{minimumFractionDigits:1,maximumFractionDigits:1})+'%';};
 const labels={normal:'—',zero:'Sem acion.',none:'Sem prop.',review:'Revisar redução',gap:'Sem comparação / lacuna'};
-let snaps=[],k=0,mode='month',metric=0,selected=null,busy=false,revision=0,authorized=false,failed=false,checked=null,choice='month',customStart='',customEnd='',temporal=null,temporalMeta=null;
+let snaps=[],k=0,mode='month',metric=0,selected=null,busy=false,revision=0,authorized=false,failed=false,checked=null,choice='month',customStart='',customEnd='',temporal=null,temporalMeta=null,pendingPeriod=null;
 function wipe(){temporalMeta=null;snaps=[];selected=null;k=0;['strip','scope','globalRatios','signalCount','pulsebar','matrixHead','matrixBody','detailIntro','detailSignal','detailRatios','detailVolumes','consultBody','periodFooter','publication','notice','rowsCount','windowDescription','legendMax'].forEach(id=>{$(id).textContent='';});$('dashboard').hidden=true;$('notice').hidden=true;$('temporalStatus').textContent='';}
-function deny(msg){revision++;authorized=false;wipe();$('main').hidden=true;$('pulseAccess').hidden=false;$('pulseAccess').querySelector('h1').textContent='Acesso ao PULSE';$('pulseAccessMessage').textContent=msg;}
+function deny(msg){revision++;pendingPeriod=null;authorized=false;wipe();$('main').hidden=true;$('pulseAccess').hidden=false;$('pulseAccess').querySelector('h1').textContent='Acesso ao PULSE';$('pulseAccessMessage').textContent=msg;}
 function status(title,msg){$('dashboard').hidden=true;$('statebox').hidden=false;$('statebox').replaceChildren();const h=document.createElement('h2'),p=document.createElement('p');h.textContent=title;p.textContent=msg;$('statebox').append(h,p);}
 function ok(){ $('pulseAccess').hidden=true;$('main').hidden=false;authorized=true;}
 function selectRows(){const s=snaps[k],q=M.norm($('query').value),f=$('signalFilter').value,sort=$('sort').value;
@@ -81,7 +81,7 @@ async function refresh(){
    if(!data){wipe();$('publication').textContent='Consulta temporal · '+M.dateLabel(requested.start)+' a '+M.dateLabel(requested.end);$('temporalStatus').textContent='Período sem coleta disponível';status('Período ainda não coletado','Não há consulta direta publicada para estas datas. Nenhum valor foi estimado.');return;}
    const result=T.adapt(data,requested,M);snaps=[result.snap];temporalMeta=result.meta;k=0;mode='month';checked=new Date().toISOString();failed=false;render();return;
   }
-  const anchor=await query(client.from('pulse_snapshots').select('run_id,start_date,published_at').eq('run_id',ptr.run_id).maybeSingle());
+  const anchor=await query(client.from('pulse_snapshots').select('run_id,start_date,published_at').eq('run_id',ptr.run_id).maybeSingle());if(id!==revision)return;
   if(!anchor){wipe();status('Publicação indisponível','Não foi possível ler o lote ativo.');return;}
   const data=await query(client.from('pulse_snapshots').select('run_id,published_at,start_date,end_date,row_count,store_count,consultant_count,rows').eq('start_date',anchor.start_date).eq('visible',true).lte('published_at',anchor.published_at).order('published_at',{ascending:false}).order('run_id',{ascending:false}).limit(22));
   const ptr2=await query(client.from('pulse_active').select('run_id').eq('singleton',true).maybeSingle());
@@ -91,12 +91,21 @@ async function refresh(){
   const next=M.build(data,ptr.run_id),old=snaps[k]?.id,wasLatest=k===snaps.length-1;snaps=next;k=wasLatest||!old?snaps.length-1:Math.max(0,snaps.findIndex(s=>s.id===old));if(k===0&&old&&snaps[0].id!==old)k=snaps.length-1;
   if(!M.interval(snaps,k).ok)mode='month';checked=new Date().toISOString();failed=false;render();reveal();
  }catch(e){if(id!==revision)return;if(e.denied||!authorized){deny('Não foi possível validar o acesso. Entre novamente no HUB.');return;}failed=true;if(snaps.length)render();else status('Falha ao consultar publicação','Use Atualizar dados para tentar novamente. Nenhum valor fictício será exibido.');}
- finally{busy=false;$('refresh').disabled=false;$('applyPeriod').disabled=false;}
+ finally{busy=false;$('refresh').disabled=false;$('applyPeriod').disabled=false;if(pendingPeriod){const next=pendingPeriod;pendingPeriod=null;activatePeriod(next);}}
 }
 const choiceInput=$('periodChoice'),startInput=$('periodStart'),endInput=$('periodEnd');
-function fields(){const custom=choiceInput.value==='custom';$('startField').hidden=!custom;$('endField').hidden=!custom;startInput.max=endInput.max=T.today();if(!startInput.value)startInput.value=T.today();if(!endInput.value)endInput.value=T.today();}
-choiceInput.onchange=fields;fields();
-$('applyPeriod').onclick=()=>{if(busy)return;try{T.range(choiceInput.value,startInput.value,endInput.value);}catch(e){$('temporalStatus').textContent=e.message;return;}choice=choiceInput.value;customStart=startInput.value;customEnd=endInput.value;mode='month';$('signalFilter').value='all';wipe();status('Consultando período','Buscando a consulta exata publicada.');refresh();};
+function fields(){const custom=choiceInput.value==='custom';$('startField').hidden=!custom;$('endField').hidden=!custom;$('applyPeriod').hidden=!custom;startInput.max=endInput.max=T.today();if(!startInput.value)startInput.value=T.today();if(!endInput.value)endInput.value=T.today();}
+function activatePeriod(next){
+ if(busy){pendingPeriod=next;revision++;wipe();status('Consultando período','Buscando a consulta exata publicada.');return;}
+ choice=next.choice;customStart=next.start;customEnd=next.end;mode='month';$('signalFilter').value='all';wipe();status('Consultando período','Buscando a consulta exata publicada.');refresh();
+}
+function requestPeriod(){
+ const next={choice:choiceInput.value,start:startInput.value,end:endInput.value};
+ try{T.range(next.choice,next.start,next.end);}catch(e){$('temporalStatus').textContent=e.message;return;}
+ activatePeriod(next);
+}
+choiceInput.onchange=()=>{fields();if(choiceInput.value!=='custom')requestPeriod();};fields();
+$('applyPeriod').onclick=()=>{if(choiceInput.value==='custom')requestPeriod();};
 $('measure').innerHTML=M.names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
 $('measure').onchange=e=>{metric=+e.target.value;render();};$('query').oninput=render;$('signalFilter').onchange=render;$('sort').onchange=render;
 $('monthMode').onclick=()=>{mode='month';render();};$('windowMode').onclick=()=>{if(!temporal&&M.interval(snaps,k).ok){mode='window';render();}};
