@@ -35,7 +35,7 @@ function render(){
  $('matrixSubtitle').textContent=isTemporal?'Valores da consulta direta · sem soma entre dias':'Variação observada · últimas 22 publicações da competência · lacunas sinalizadas';
  $('matrixCaption').textContent=isTemporal?'Indicadores observados diretamente no período selecionado.':'Indicadores por loja e janela. Os valores são diferenças entre snapshots; as células exibem números além da intensidade de cor.';
  $('legendUnit').textContent=isTemporal?'por loja / período':'por loja / janela';
- $('pulsebar').hidden=isTemporal;$('signalFilter').disabled=isTemporal;
+ $('pulsebar').hidden=isTemporal;$('signalFilter').disabled=isTemporal;$('signalFilter').previousElementSibling.textContent=isTemporal?'Sinal (somente janela)':'Sinal na janela';
  $('monthMode').textContent=isTemporal?'Período consultado':'Mês acumulado';
  $('statebox').hidden=true;$('dashboard').hidden=false;
  $('windowMode').disabled=isTemporal||!iv.ok;$('windowMode').setAttribute('aria-pressed',mode==='window');$('monthMode').setAttribute('aria-pressed',mode==='month');
@@ -50,7 +50,7 @@ function render(){
  $('windowDescription').textContent=isTemporal?'Consulta direta · '+M.names[metric]:(iv.ok?'Intervalo '+fmt(Math.round(iv.minutes))+' min · '+M.stamp(snaps[k-1].published)+' → '+M.stamp(s.published)+(iv.reason?' · '+iv.reason:''):iv.reason)+' · '+M.names[metric];
  const max=Math.max(0,...rows.flatMap(x=>snaps.map((_,i)=>M.values(snaps,i,valueMode,x.code)[metric])).filter(n=>n!==null&&n>0));
  $('legendMax').textContent=fmt(max);
- $('matrixHead').innerHTML='<tr><th scope="col" class="unit">Loja / código</th>'+snaps.map((x,i)=>'<th scope="col" class="'+(i===k?'activecol':'')+'" title="'+esc(M.interval(snaps,i).reason)+'">'+esc(isTemporal?M.dateLabel(x.start)+(x.start===x.end?'':' a '+M.dateLabel(x.end)):M.stamp(x.published))+'</th>').join('')+'<th scope="col">Acion.</th><th scope="col">CPC</th><th scope="col">Prop.</th><th scope="col">CPC/A*</th><th scope="col">Sinal</th></tr>';
+ $('matrixHead').innerHTML='<tr><th scope="col" class="unit">Loja / código</th>'+snaps.map((x,i)=>'<th scope="col" class="'+(i===k?'activecol':'')+'" title="'+esc(isTemporal?'Consulta direta ao DNA':M.interval(snaps,i).reason)+'">'+esc(isTemporal?M.dateLabel(x.start)+(x.start===x.end?'':' a '+M.dateLabel(x.end)):M.stamp(x.published))+'</th>').join('')+'<th scope="col">Acion.</th><th scope="col">CPC</th><th scope="col">Prop.</th><th scope="col">CPC/A*</th><th scope="col">Sinal</th></tr>';
  if(!rows.some(x=>x.code===selected))selected=rows[0]?.code??null;
  $('matrixBody').innerHTML=rows.length?rows.map((x,index)=>{const v=M.values(snaps,k,mode,x.code);return '<tr class="'+(x.code===selected?'selected':'')+'"><th scope="row" class="unit"><button type="button" data-store-index="'+index+'" aria-pressed="'+(x.code===selected)+'"><span>'+esc(x.name)+'</span><small>'+esc(x.code)+' ›</small></button></th>'+snaps.map((_,i)=>'<td class="hot '+(i===k?'activecol':'')+'">'+cell(M.values(snaps,i,valueMode,x.code)[metric],max)+'</td>').join('')+'<td>'+fmt(v[0])+'</td><td>'+fmt(v[3])+'</td><td>'+fmt(v[5])+'</td><td>'+pct(v[3],v[0])+'</td><td class="flag">'+(isTemporal?(Object.hasOwn(temporalMeta.discrepancies,x.code)?'Divergência observada':'—'):labels[M.signal(snaps,k,x.code)])+'</td></tr>';}).join(''):'<tr><td colspan="'+(snaps.length+6)+'">Nenhuma loja encontrada.</td></tr>';
  $('rowsCount').textContent=rows.length+(isTemporal?' lojas observadas · ausentes não equivalem a zero.':' lojas · mapa de diferenças entre publicações; resumo e detalhe seguem o período selecionado.');
@@ -96,7 +96,7 @@ async function refresh(){
 const choiceInput=$('periodChoice'),startInput=$('periodStart'),endInput=$('periodEnd');
 function fields(){const custom=choiceInput.value==='custom';$('startField').hidden=!custom;$('endField').hidden=!custom;startInput.max=endInput.max=T.today();if(!startInput.value)startInput.value=T.today();if(!endInput.value)endInput.value=T.today();}
 choiceInput.onchange=fields;fields();
-$('applyPeriod').onclick=()=>{if(busy)return;try{T.range(choiceInput.value,startInput.value,endInput.value);}catch(e){$('temporalStatus').textContent=e.message;return;}choice=choiceInput.value;customStart=startInput.value;customEnd=endInput.value;$('signalFilter').value='all';wipe();status('Consultando período','Buscando a consulta exata publicada.');refresh();};
+$('applyPeriod').onclick=()=>{if(busy)return;try{T.range(choiceInput.value,startInput.value,endInput.value);}catch(e){$('temporalStatus').textContent=e.message;return;}choice=choiceInput.value;customStart=startInput.value;customEnd=endInput.value;mode='month';$('signalFilter').value='all';wipe();status('Consultando período','Buscando a consulta exata publicada.');refresh();};
 $('measure').innerHTML=M.names.map((n,i)=>'<option value="'+i+'">'+n+'</option>').join('');
 $('measure').onchange=e=>{metric=+e.target.value;render();};$('query').oninput=render;$('signalFilter').onchange=render;$('sort').onchange=render;
 $('monthMode').onclick=()=>{mode='month';render();};$('windowMode').onclick=()=>{if(!temporal&&M.interval(snaps,k).ok){mode='window';render();}};
