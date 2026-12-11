@@ -13,3 +13,13 @@
 /* PULSE typography: Montserrat throughout, scoped to this page. */
 :root{--font-display:"Montserrat","Segoe UI",system-ui,sans-serif;--font-ui:"Montserrat","Segoe UI",system-ui,sans-serif;--title:var(--font-display);--body:var(--font-ui)}
 body,button,input,select,textarea,table{font-family:var(--body)}
+
+/* Temporal controls only: preserve monthly matrix and typography. */
+.temporal-toolbar{display:flex;align-items:flex-end;flex-wrap:wrap;gap:12px;margin:0 0 14px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.temporal-toolbar .field{min-width:0}
+.temporal-toolbar select,.temporal-toolbar input,.temporal-toolbar button{max-width:100%;min-height:40px;font:inherit;color:var(--ink);background:var(--sub);border:1px solid var(--line);border-radius:6px;padding:8px 10px}
+.temporal-toolbar button{background:var(--action);color:#fff;cursor:pointer;font-weight:600}
+.temporal-toolbar button:disabled{opacity:.6;cursor:wait}
+#temporalStatus{flex:1 1 200px;min-width:0;overflow-wrap:anywhere;font-size:.8rem;color:var(--muted)}
+.temporal-toolbar [hidden],#pulsebar[hidden]{display:none!important}
+@media(max-width:639px){.temporal-toolbar .field,.temporal-toolbar button{flex:1 1 100%}.temporal-toolbar select,.temporal-toolbar input{width:100%;box-sizing:border-box}}
