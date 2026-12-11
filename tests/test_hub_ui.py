@@ -252,6 +252,61 @@ def run():
             assert not err,err
             c.close()
             print("PASS official PULSE mock, escaped strings, period boundaries, errors, viewport",width)
+        # Temporal integration: mock exact period only; never use commercial fixtures.
+        for width in [390,1440]:
+            c,page,err=new_page(browser,width,"crm@credvix.com")
+            page.goto(BASE+"esforco-live.html")
+            expect(page.locator("#strip .value").first).to_have_text("300")
+            page.evaluate("""() => {
+                const base=MOP_SUPABASE.from.bind(MOP_SUPABASE);
+                const rows=[
+                    ['TOTAL_GERAL','','TOTAL GERAL','',25,20,15,2,1,3,'09/12/2026','09/12/2026','09/12/2026 09:01:00'],
+                    ['LOJA','53744','Loja teste <script>','',25,20,15,2,1,3,'09/12/2026','09/12/2026','09/12/2026 09:01:00'],
+                    ['CONSULTOR','53744','Loja teste <script>','Consultor <img>',25,20,15,2,1,3,'09/12/2026','09/12/2026','09/12/2026 09:01:00']
+                ];
+                const payload={schema_version:1,source:'SCREEN_CRAB_DAILY',run_id:'a'.repeat(32),kind:'DAY',start_date:'2026-12-09',end_date:'2026-12-09',scope_size:35,observed_store_codes:['53744'],missing_store_codes:Array.from({length:34},(_,i)=>String(10000+i)),coverage_status:'PARTIAL_SCOPE',stores:1,consultants:1,row_count:3,total:[25,20,15,2,1,3],discrepancies:{},rows};
+                MOP_SUPABASE.from=(table)=>{
+                    if(table!=='pulse_temporal_latest')return base(table);
+                    const filters={},q={select(){return this},eq(k,v){filters[k]=v;return this},async maybeSingle(){
+                        if(filters.kind==='DAY'&&filters.start_date==='2026-12-09'&&filters.end_date==='2026-12-09')return {data:{run_id:payload.run_id,kind:'DAY',start_date:payload.start_date,end_date:payload.end_date,observed_until:'2026-12-09T12:01:00Z',payload},error:null};
+                        if(filters.kind==='INTERVAL'&&filters.start_date==='2026-12-09'&&filters.end_date==='2026-12-10'){
+                            const p={...payload,kind:'INTERVAL',run_id:'b'.repeat(32),end_date:'2026-12-10',total:[40,20,15,2,1,3],rows:rows.map(r=>{const a=[...r];a[4]=40;a[11]='10/12/2026';a[12]='10/12/2026 09:01:00';return a;})};
+                            return {data:{run_id:p.run_id,kind:p.kind,start_date:p.start_date,end_date:p.end_date,observed_until:'2026-12-10T12:01:00Z',payload:p},error:null};
+                        }
+                        return {data:null,error:null};
+                    }};return q;
+                };
+            }""")
+            page.locator("#periodChoice").select_option("custom")
+            page.locator("#periodStart").fill("2026-12-09")
+            page.locator("#periodEnd").fill("2026-12-09")
+            page.locator("#applyPeriod").click()
+            expect(page.locator("#strip .value").first).to_have_text("25")
+            expect(page.locator("#scope")).to_contain_text("1 / 35 lojas")
+            expect(page.locator("#temporalStatus")).to_contain_text("Cobertura parcial")
+            expect(page.locator("#pulsebar")).to_be_hidden()
+            expect(page.locator("#windowMode")).to_be_disabled()
+            expect(page.locator("#matrix-title")).to_have_text("Matriz do período")
+            expect(page.locator("#consultBody img")).to_have_count(0)
+            expect(page.locator("#matrixBody .cell").first).to_have_text("25")
+            page.locator("#periodEnd").fill("2026-12-10")
+            page.locator("#applyPeriod").click()
+            expect(page.locator("#strip .value").first).to_have_text("40")
+            expect(page.locator("#matrixBody .cell").first).to_have_text("40")
+            page.locator("#periodStart").fill("2026-12-08")
+            page.locator("#applyPeriod").click()
+            expect(page.locator("#statebox")).to_contain_text("Período ainda não coletado")
+            expect(page.locator("#dashboard")).to_be_hidden()
+            expect(page.locator("#strip")).to_have_text("")
+            page.locator("#periodChoice").select_option("month")
+            page.locator("#applyPeriod").click()
+            expect(page.locator("#strip .value").first).to_have_text("300")
+            expect(page.locator("#matrix-title")).to_have_text("Matriz de ritmo")
+            expect(page.locator("#pulsebar")).to_be_visible()
+            check_width(page)
+            assert not err,err
+            c.close()
+            print("PASS PULSE exact temporal dates, partial coverage, unavailable state and monthly return",width)
         for email in [None,"operador@example.invalid","rh@credvix.com","pulse-sync@example.invalid"]:
             c,page,err=new_page(browser,1440,email)
             page.goto(BASE+"esforco-live.html")
