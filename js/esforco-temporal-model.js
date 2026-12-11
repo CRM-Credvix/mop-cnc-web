@@ -18,13 +18,14 @@ function range(choice,start,end,now=new Date()){
  if(!valid(start)||!valid(end)||start>end||end>t||(Date.parse(end)-Date.parse(start))/86400000>30)throw Error('Informe datas válidas, até hoje, em um intervalo de até 31 dias.');
  return {kind:start===end?'DAY':'INTERVAL',start,end};
 }
-function adapt(row,requested,M){
+function adapt(row,requested,M,scopeCodes=null){
+ const expected=scopeCodes?scopeCodes.length:35;
  const p=row?.payload;
- if(!p||row.kind!==requested.kind||row.start_date!==requested.start||row.end_date!==requested.end||p.run_id!==row.run_id||p.kind!==row.kind||p.start_date!==row.start_date||p.end_date!==row.end_date||p.scope_size!==35||p.schema_version!==1||p.source!=='SCREEN_CRAB_DAILY'||!Array.isArray(p.missing_store_codes)||!Array.isArray(p.observed_store_codes)||p.stores+p.missing_store_codes.length!==35||p.observed_store_codes.length!==p.stores||p.coverage_status!==(p.missing_store_codes.length?'PARTIAL_SCOPE':'FULL_SCOPE'))throw Error('Publicação temporal incompatível.');
+ if(!p||row.kind!==requested.kind||row.start_date!==requested.start||row.end_date!==requested.end||p.run_id!==row.run_id||p.kind!==row.kind||p.start_date!==row.start_date||p.end_date!==row.end_date||p.scope_size!==expected||p.schema_version!==1||p.source!=='SCREEN_CRAB_DAILY'||!Array.isArray(p.missing_store_codes)||!Array.isArray(p.observed_store_codes)||p.stores+p.missing_store_codes.length!==expected||p.observed_store_codes.length!==p.stores||p.coverage_status!==(p.missing_store_codes.length?'PARTIAL_SCOPE':'FULL_SCOPE'))throw Error('Publicação temporal incompatível.');
  const s=M.parse({run_id:row.run_id,start_date:row.start_date,end_date:row.end_date,published_at:row.observed_until,rows:p.rows,row_count:p.row_count,store_count:p.stores,consultant_count:p.consultants});
  const actual=[...s.stores.keys()].sort(),obs=[...p.observed_store_codes].sort(),missing=p.missing_store_codes;
- if(JSON.stringify(actual)!==JSON.stringify(obs)||new Set([...obs,...missing]).size!==35||JSON.stringify(s.total)!==JSON.stringify(p.total)||!p.discrepancies||typeof p.discrepancies!=='object'||Array.isArray(p.discrepancies))throw Error('Cobertura ou totais incompatíveis.');
- return {snap:s,meta:{missing:[...missing],scope:35,discrepancies:p.discrepancies}};
+ if(JSON.stringify(actual)!==JSON.stringify(obs)||new Set([...obs,...missing]).size!==expected||(scopeCodes&&[...obs,...missing].some(c=>!scopeCodes.includes(c)))||JSON.stringify(s.total)!==JSON.stringify(p.total)||!p.discrepancies||typeof p.discrepancies!=='object'||Array.isArray(p.discrepancies))throw Error('Cobertura ou totais incompatíveis.');
+ return {snap:s,meta:{missing:[...missing],scope:expected,discrepancies:p.discrepancies}};
 }
 const api={today,shift,range,adapt};if(typeof module!=='undefined'&&module.exports)module.exports=api;else root.PulseTemporal=api;
 })(typeof globalThis!=='undefined'?globalThis:this);
