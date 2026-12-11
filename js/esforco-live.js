@@ -71,7 +71,7 @@ async function refresh(){
  try{const requested=T.range(choice,customStart,customEnd);if(JSON.stringify(requested)!==JSON.stringify(temporal)){wipe();temporal=requested;mode='month';}}catch(e){wipe();status('Período inválido',e.message);busy=false;$('refresh').disabled=false;$('applyPeriod').disabled=false;return;}
  try{
   const u=await client.auth.getUser();if(id!==revision)return;
-  if(u.error||!u.data?.user||String(u.data.user.email||'').trim().toLowerCase()!=='crm@credvix.com'){deny('Acesso restrito ao administrador autorizado.');return;}
+  if(u.error||!u.data?.user||!['crm@credvix.com','gerencia@credvix.com'].includes(String(u.data.user.email||'').trim().toLowerCase())){deny('Acesso restrito às contas autorizadas.');return;}
   ok();if(!snaps.length)status('Carregando indicadores','Consultando a publicação oficial.');
   const ptr=await query(client.from('pulse_active').select('run_id').eq('singleton',true).maybeSingle());if(id!==revision)return;
   if(!ptr){wipe();status('Nenhuma publicação acessível','Acesso de leitura não liberado ou nenhum lote publicado.');return;}
