@@ -374,7 +374,7 @@
       idempotencia,
       nome:form.elements.namedItem('nome').value.trim(),
       cpf,
-      nascimento:form.elements.namedItem('nascimento').value,
+      nascimento:normalizarNascimento(form.elements.namedItem('nascimento').value),
       email:form.elements.namedItem('email').value.trim(),
       telefone:form.elements.namedItem('telefone').value.replace(/\D/g,''),
       perfil:form.elements.namedItem('perfil').value,
@@ -443,6 +443,21 @@
   }
   function limparFeedback() { $('formFeedback').textContent=''; }
   const camposValidacao=['nome','cpf','nascimento','email','telefone','lojaBusca','perfil'];
+  function normalizarNascimento(valor, hoje = new Date()) {
+    const texto=String(valor||'').trim();
+    let dia,mes,ano;
+    const br=/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(texto);
+    const iso=/^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
+    const compacto=/^(\d{2})(\d{2})(\d{4})$/.exec(texto);
+    if(br||compacto){[,dia,mes,ano]=br||compacto;}
+    else if(iso){[,ano,mes,dia]=iso;}
+    else return '';
+    if(ano==='0000')return '';
+    const dataISO=ano+'-'+mes.padStart(2,'0')+'-'+dia.padStart(2,'0');
+    const data=new Date(dataISO+'T12:00:00Z');
+    const limite=String(hoje.getFullYear()).padStart(4,'0')+'-'+String(hoje.getMonth()+1).padStart(2,'0')+'-'+String(hoje.getDate()).padStart(2,'0');
+    return Number.isFinite(data.getTime())&&data.toISOString().slice(0,10)===dataISO&&dataISO<=limite?dataISO:'';
+  }
   function erroCampo(nome) {
     const campo=form.elements.namedItem(nome);
     const v=campo.value.trim();
@@ -451,10 +466,7 @@
       return n.length>=5 && n.length<=140 && n.includes(' ') ? '' : 'Informe o nome completo (nome e sobrenome).';
     }
     if(nome==='cpf') return validarCPF(v.replace(/\D/g,'')) ? '' : 'Informe um CPF válido com 11 dígitos.';
-    if(nome==='nascimento') {
-      const d=new Date(v+'T12:00:00Z');
-      return /^\d{4}-\d{2}-\d{2}$/.test(v) && Number.isFinite(d.getTime()) && d.toISOString().slice(0,10)===v && d<=new Date() ? '' : 'Informe uma data de nascimento válida, não futura.';
-    }
+    if(nome==='nascimento') return normalizarNascimento(v) ? '' : 'Informe uma data de nascimento válida, não futura (dd/mm/aaaa).';
     if(nome==='email') return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v) && v.length<=254 ? '' : 'Informe um e-mail válido.';
     if(nome==='telefone') return /^\d{10,11}$/.test(v.replace(/\D/g,'')) ? '' : 'Informe o DDD e o telefone com 10 ou 11 dígitos.';
     if(nome==='lojaBusca') return form.elements.namedItem('loja').value && catalogoLojas.some(l=>l.codigo===form.elements.namedItem('loja').value) ? '' : 'Selecione uma loja válida do catálogo.';
@@ -747,6 +759,11 @@
   });
   $('lojaBusca').addEventListener('change',verificarCodigoLoja);
   $('lojaBusca').addEventListener('blur',verificarCodigoLoja);
+  form.elements.namedItem('nascimento').addEventListener('blur',event=>{
+    const campo=event.target;
+    const data=normalizarNascimento(campo.value);
+    if(data)campo.value=data.slice(8,10)+'/'+data.slice(5,7)+'/'+data.slice(0,4);
+  });
   form.addEventListener('input',event=>{
     limparFeedback();
     const nome=event.target.name;
