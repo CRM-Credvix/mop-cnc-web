@@ -12,8 +12,8 @@ function status(title,msg){$('dashboard').hidden=true;$('statebox').hidden=false
 function ok(){ $('pulseAccess').hidden=true;$('main').hidden=false;authorized=true;}
 function selectRows(){const s=snaps[k],q=M.norm($('query').value),f=$('signalFilter').value,sort=$('sort').value;
  const arr=[...s.stores.values()].filter(x=>M.norm(x.code+' '+x.name).includes(q)&&(f==='all'||M.signal(snaps,k,x.code)===f));
- const score=x=>{const d=M.values(snaps,k,mode,x.code);return sort==='props'?d[5]:sort==='calls'?d[0]:M.ratio(d[3],d[0]);};
- arr.sort((a,b)=>sort==='name'?a.code.localeCompare(b.code,'pt-BR',{numeric:true}):(score(b)??-Infinity)-(score(a)??-Infinity)||a.code.localeCompare(b.code));return arr;}
+ const score=x=>{const d=M.values(snaps,k,mode,x.code);return sort==='props'?d[5]:sort==='calls'||sort==='fewest_calls'?d[0]:M.ratio(d[3],d[0]);};
+ arr.sort((a,b)=>{if(sort==='name')return a.code.localeCompare(b.code,'pt-BR',{numeric:true});if(sort==='fewest_calls'){const x=score(a),y=score(b),valid=n=>Number.isFinite(n)&&n>=0;return (valid(x)?x:Infinity)-(valid(y)?y:Infinity)||a.code.localeCompare(b.code);}return (score(b)??-Infinity)-(score(a)??-Infinity)||a.code.localeCompare(b.code);});return arr;}
 function cell(n,max){return '<span class="cell '+(n===null?'missing':n<0?'negative':n===0?'h0':'h'+Math.max(1,Math.min(4,Math.ceil(n/(max||1)*4))))+'" title="'+(n===null?'Sem comparação':n<0?'Redução observada; revisar':'Valor observado')+'">'+fmt(n)+'</span>';}
 function reveal(){const sc=document.querySelector('.scroll'),th=$('matrixHead').querySelector('.activecol'),unit=$('matrixHead').querySelector('.unit');if(sc&&th&&unit&&sc.scrollWidth>sc.clientWidth)sc.scrollLeft=Math.max(0,th.offsetLeft-unit.offsetWidth-8);}
 function render(){
