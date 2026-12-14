@@ -139,10 +139,12 @@
     return states[item.estado]||item.estado||'Estado inválido';
   }
   function podeReautorizar(item){
+    if(shell.dataset.readOnly==='true')return false;
     return item.estado==='revisao' && item.iniciado_em===null &&
       item.resultado?.motivo==='autorizacao_expirada_sem_execucao';
   }
   async function reautorizar(item,botao){
+    if(shell.dataset.readOnly==='true')return;
     if(!podeReautorizar(item)||reauthorizing.has(item.id))return;
     if(!window.confirm('Reautorizar esta solicitação expirada que não chegou a ser executada? O pedido original voltará para a fila e será consultado pelo robô.'))return;
     reauthorizing.add(item.id);botao.disabled=true;
@@ -303,6 +305,7 @@
     return 'Não foi possível registrar ou confirmar o envio. Código técnico: '+(/^[A-Z0-9]{4,10}$/.test(code)?code:'indisponível')+'. Consulte o Acompanhamento.';
   }
   async function submit(){
+    if(shell.dataset.readOnly==='true')return;
     if(sending||!ready||!active.has(selected()))return;
     let rows,code,mode;
     try{
