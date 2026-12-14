@@ -75,7 +75,7 @@ async function refresh(){
  try{
   const u=await client.auth.getUser();if(id!==revision)return;
   const email=String(u.data?.user?.email||'').trim().toLowerCase(),coordinator=COORD_EMAILS.has(email);
-  if(u.error||!u.data?.user||(!coordinator&&!['crm@credvix.com','gerencia@credvix.com'].includes(email))){deny('Acesso restrito às contas autorizadas.');return;}
+  if(u.error||!u.data?.user||(!coordinator&&!['crm@credvix.com','gerencia@credvix.com','operacional@credvix.com'].includes(email))){deny('Acesso restrito às contas autorizadas.');return;}
   if(coordinator){
    const requested=temporal;
    const panel=await query(client.rpc('pulse_coordinator_panel',{p_kind:requested?.kind??null,p_start:requested?.start??null,p_end:requested?.end??null}));if(id!==revision)return;

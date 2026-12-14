@@ -41,7 +41,7 @@
     return stages.includes(key)?key:'gestao';
   }
   function showStage(key,replace=true){
-    const next=stages.includes(key)?key:'gestao';
+    const next=shell.dataset.readOnly==='true'&&key==='gestao'?'acompanhamento':stages.includes(key)?key:'gestao';
     document.querySelectorAll('.dna-stage').forEach(el=>{
       el.classList.toggle('active',el.dataset.stage===next);
     });
@@ -78,9 +78,10 @@
       if(error||!data?.user){location.replace('index.html');return;}
       const email=data.user.email||'';
       // Restricao visual adicional: o banco valida administrador nas RPCs e RLS.
-      if(normalize(email)!=='crm@credvix.com'){denied.hidden=false;return;}
+      if(!['crm@credvix.com','operacional@credvix.com'].includes(normalize(email))){denied.hidden=false;return;}
       window.MOP_SHELL?.setUser(data.user);
       $('userName').textContent=email;
+      if(normalize(email)==='operacional@credvix.com'){shell.dataset.readOnly='true';document.querySelectorAll('[data-target="gestao"]').forEach(el=>el.hidden=true);location.hash='acompanhamento';}
       shell.hidden=false;
       bind();updateModel();countNames();showStage(stage());
     }catch(_){denied.hidden=false;}

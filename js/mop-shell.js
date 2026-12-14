@@ -5,7 +5,7 @@
   const MAX_AGE = 8 * 60 * 60 * 1000;
   const ADMIN_EMAIL = 'crm@credvix.com';
   const RH_EMAIL = 'rh@credvix.com';
-  const VERSION = 'v2026-12-11-pulse-coord';
+  const VERSION = 'v2026-12-14-operacional';
   const isDna = /(?:^|\/)perfis-dna\.html$/i.test(location.pathname);
   const isCadastro = /(?:^|\/)cadastro-colaboradores\.html$/i.test(location.pathname);
   const routes = ['gestao', 'acompanhamento', 'auditoria'];
@@ -67,7 +67,7 @@
     if (!host) return;
     const role=accessRole(displayEmail);
     const emissionItems=role==='rh'?[]:menu.filter(item=>!item.admin);
-    const adminItems=role==='admin'
+    const adminItems=(role==='admin'||normalize(displayEmail)==='operacional@credvix.com')
       ? menu.filter(item=>item.admin)
       : role==='rh'
       ? menu.filter(item=>item.id==='cadastro')
