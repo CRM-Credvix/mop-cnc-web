@@ -6,7 +6,7 @@
   const client = window.MOP_SUPABASE;
   const FILA = 'dna_cadastro_conexao_testes';
   const PERFIS = Object.freeze({CONSULTOR:'Consultor 2',SUPERVISOR:'Supervisor 2'});
-  const ALLOWED_EMAILS = new Set(['crm@credvix.com','rh@credvix.com']);
+  const ALLOWED_EMAILS = new Set(['crm@credvix.com','rh@credvix.com','operacional@credvix.com']);
   const RH_EMAIL = 'rh@credvix.com';
   let user = null;
   let somenteLeitura = false;
@@ -89,7 +89,7 @@
     if(somenteLeitura){
       cadastroAtivo=false;
       $('solicitar').disabled=true;
-      $('cadastroEstado').textContent='● Consulta RH';
+      $('cadastroEstado').textContent='● Consulta autorizada';
       $('avisoBloqueio').textContent='Consulta completa habilitada: cadastros, detalhes, históricos e comprovantes. Novas solicitações de cadastro permanecem desabilitadas.';
       return;
     }
@@ -713,7 +713,7 @@
         return;
       }
       user=data.user;
-      somenteLeitura=(data.user.email||'').trim().toLowerCase()===RH_EMAIL;
+      somenteLeitura=[RH_EMAIL,'operacional@credvix.com'].includes((data.user.email||'').trim().toLowerCase());
       $('cadastroShell').hidden=false;
       window.MOP_SHELL?.setUser(user);
       $('atualizar').disabled=false;
