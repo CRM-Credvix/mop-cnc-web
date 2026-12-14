@@ -1,7 +1,7 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.57.0'
 
 const allowedOrigin = Deno.env.get('DNA_CADASTRO_ALLOWED_ORIGIN') || ''
-const allowedEmails = new Set(['crm@credvix.com','rh@credvix.com'])
+const allowedEmails = new Set(['crm@credvix.com','rh@credvix.com','operacional@credvix.com'])
 
 const headers = (origin: string | null) => ({
   'Content-Type':'application/json; charset=utf-8',
@@ -86,7 +86,7 @@ Deno.serve(async req=>{
     if(!pedido)return reply(404,{erro:'PEDIDO_NAO_ENCONTRADO'},origin)
 
     const donoId=String(pedido.solicitante_id||'')
-    const leituraRh=email==='rh@credvix.com'
+    const leituraRh=['rh@credvix.com','operacional@credvix.com'].includes(email)
     if(!leituraRh && donoId!==user.id)return reply(404,{erro:'PEDIDO_NAO_ENCONTRADO'},origin)
 
     if(body.acao==='comprovante'){
@@ -126,7 +126,7 @@ Deno.serve(async req=>{
       solicitacao_id:id,
       tipo:'dados_visualizados',
       detalhe_publico:leituraRh && donoId!==user.id
-        ? 'Dados do colaborador visualizados por perfil RH autorizado.'
+        ? 'Dados do colaborador visualizados por perfil de consulta autorizado.'
         : 'Dados do colaborador visualizados pelo solicitante autenticado.'
     })
 
