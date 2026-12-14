@@ -13,7 +13,7 @@ window.MOP_EMISSOES.mountApp = async function(user,{signal}={}){
   const BULK_EMAILS=new Set(['crm@credvix.com','gerencia@credvix.com']);
   let restoringFocus=false;
   const canBulk=BULK_EMAILS.has(String(user.email||'').trim().toLowerCase());
-  routeRoot.querySelectorAll('[data-hub-admin]').forEach(el=>{el.hidden=String(user.email||'').trim().toLowerCase()!=='crm@credvix.com';});
+  routeRoot.querySelectorAll('[data-hub-admin]').forEach(el=>{el.hidden=!['crm@credvix.com','operacional@credvix.com'].includes(String(user.email||'').trim().toLowerCase());});
 
   function normalize(v){return v.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();}
   function renderOptions(){
