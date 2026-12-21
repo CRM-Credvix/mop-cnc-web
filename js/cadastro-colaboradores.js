@@ -564,7 +564,40 @@
       : 'Selecione um teste de conectividade no acompanhamento para visualizar seu registro.';
     aba('detalhe');
   }
+  let consultando35=false;
+  async function avisoSenha35() {
+    if (!user || consultando35) return;
+    consultando35=true;
+    let box=$('senha35');
+    if (!box) {
+      box=document.createElement('section');
+      box.id='senha35';
+      box.hidden=true;
+      box.setAttribute('role','alert');
+      box.style.cssText='margin:12px 0;padding:16px;border:1px solid #c88613;border-left:5px solid #995300;border-radius:10px;color:#603600;background:#fff7de;line-height:1.5';
+      const title=document.createElement('strong'), hint=document.createElement('div');
+      title.id='titulo35';
+      hint.id='orientacao35';
+      box.append(title,hint);
+      $('cadastroMain').querySelector('.cvx-page-title').after(box);
+    }
+    const titulo=$('titulo35'), dica=$('orientacao35');
+    try {
+      const {data,error}=await client.rpc('dna_aviso_senha_rc35');
+      if (error || !['expirada','troca','conferir','livre'].includes(data)) throw Error();
+      box.hidden=data==='livre';
+      titulo.textContent=({expirada:'Senha do DNA expirada. Fila pausada.',troca:'O DNA exige a troca de senha. Fila pausada.',conferir:'Verifique o acesso ao DNA. Fila pausada.'})[data]||'';
+      dica.textContent=box.hidden?'':(somenteLeitura?'Avise o responsável pelo robô. ':((data==='conferir'?'Confira o acesso':'Atualize a senha')+' no DNA. No computador do robô, salve a credencial pela opção 3 do INICIAR_ROBO.bat. Mantenha o robô e a retomada parados até a confirmação do acesso. '))+'Os pedidos em espera continuam na fila. Não os reenvie.';
+    } catch (_) {
+      if (box.hidden) {
+        titulo.textContent='Não foi possível consultar o aviso de acesso ao DNA.';
+        dica.textContent='';
+        box.hidden=false;
+      }
+    } finally {consultando35=false;}
+  }
   async function atualizarConexao() {
+    void avisoSenha35();
     if (!user || carregando) return;
     carregando = true;
     $('atualizar').disabled = true;
