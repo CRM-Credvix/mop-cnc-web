@@ -5,7 +5,7 @@ import tempfile
 from datetime import datetime
 from pathlib import Path
 from unittest import TestCase, main
-from unittest.mock import patch
+from unittest.mock import patch, Mock
 import zipfile
 from openpyxl import Workbook
 import rf5_enriquecer as rf
@@ -52,4 +52,40 @@ class WorkerTest(TestCase):
                 self.assertIsNone(row['cpf']);self.assertIsNone(row['nome'])
     def test_pdf_and_png_bad(self):
         self.assertEqual(rf.validate_zip(self.name,self.blob,self.ref)['situacao'],'revisao')
+    def test_broken_engine_keeps_pending(self):
+        api=Mock()
+        api.states.return_value={}
+        api.list.return_value=[self.name]
+        api.download.return_value=self.blob
+        with patch.object(rf,'ocr_identity',side_effect=rf.OCRUnavailable('engine')):
+            with self.assertRaises(rf.OCRUnavailable):
+                rf.cycle(api,{self.batch:{2:self.ref}},None,False)
+        api.save.assert_not_called()
+
+    def test_model_hash(self):
+        from contextlib import closing
+        with tempfile.TemporaryDirectory() as folder:
+            with patch.object(rf.urllib.request,'urlopen',return_value=closing(io.BytesIO(b'bad'))):
+                with self.assertRaises(rf.OCRUnavailable):rf.ensure_model(Path(folder))
+                self.assertFalse((Path(folder)/'eng.traineddata').exists())
+
+    def test_engine_selftest_is_local(self):
+        with patch.object(rf,'ensure_model'),patch.object(rf,'read_image',return_value='TESTE LOCAL 4826'),patch.object(rf,'API') as api,patch.object(rf,'read_sheet') as sheet,patch('sys.argv',['rf5','--testar-ocr']):
+            rf.main()
+            api.assert_not_called()
+            sheet.assert_not_called()
+
+    def test_no_external_binary(self):
+        with patch.object(rf,'ensure_model'),patch.object(rf,'read_image',return_value=''),patch.object(rf,'API') as api,patch('sys.argv',['rf5','--assistido']):
+            with self.assertRaises(rf.OCRUnavailable):rf.main()
+            api.assert_not_called()
+
+    def test_existing_entry_not_overwritten(self):
+        api=Mock()
+        api.states.return_value={self.name:'validado'}
+        api.list.return_value=[self.name]
+        rf.cycle(api,{self.batch:{2:self.ref}},None,True)
+        api.download.assert_not_called()
+        api.save.assert_not_called()
+
 if __name__=='__main__':main()
