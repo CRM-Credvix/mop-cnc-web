@@ -227,7 +227,7 @@
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape'&&document.body.classList.contains('mop-nav--open')){event.preventDefault();closeDrawer();}
       if(event.key==='Tab'&&document.body.classList.contains('mop-nav--open')){
-        const focusables=[...document.querySelectorAll('.mop-nav__panel a,.mop-nav__panel button')].filter(x=>!x.closest('[hidden]'));
+        const focusables=[...document.querySelectorAll('.mop-nav__panel a,.mop-nav__panel button')].filter(x=>x.getClientRects().length>0);
         if(!focusables.length)return;
         const first=focusables[0],last=focusables[focusables.length-1];
         if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}

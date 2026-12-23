@@ -263,3 +263,10 @@ html[data-theme='dark'] .mop-shared-topbar .mop-identity small { color: #b8ada7;
  .compact-nav .mop-nav__panel .mop-nav__item{grid-template-columns:20px;justify-content:center;width:48px;padding:10px}
 }
 @media(min-width:640px) and (max-width:1023px){.mop-nav__brand small{display:none}}
+@media(prefers-reduced-motion:reduce){
+ body .mop-shell,body .mop-shell *{transition-property:none!important}
+}
+@media(max-width:639px){
+ #rf .stats{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #rf .stats>div,.dna-page-head>div{min-width:0;overflow-wrap:anywhere}
+}
