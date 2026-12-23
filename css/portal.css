@@ -5,7 +5,7 @@
 .login-brand h1{font:700 clamp(42px,5.1vw,88px)/1.1 Montserrat,sans-serif;letter-spacing:-.06em}
 .login-brand h1 span{color:#ff943f}
 .login-brand .login-lead{max-width:38ch;line-height:1.65;margin:0 0 230px}
-.login-brand .orbit{position:absolute;bottom:0;right:0;width:100%;height:auto;max-height:42%;z-index:0}
+.login-brand .portal-art{position:absolute;bottom:0;right:0;width:94%;height:auto;max-height:42%;object-fit:contain;z-index:0}
 .login-shell .login-panel{padding:80px 28px 36px;background:var(--hub-bg)}
 .login-shell .login-card{padding:clamp(22px,3vw,46px);border-radius:24px}
 .login-card h2{font:700 clamp(23px,2.2vw,36px)/1.25 Montserrat,sans-serif;letter-spacing:-.04em}
@@ -16,7 +16,7 @@
  .login-shell .login-brand{padding:76px 24px 28px}
  .login-brand .brand-lockup,.login-brand .login-lead{display:none}
  .login-brand h1{font-size:32px;margin:0}
- .login-brand .orbit{width:44%;right:-12%;max-height:100%}
+ .login-brand .portal-art{width:38%;right:-4%;max-height:100%}
  .login-shell .login-panel{padding:24px 14px;align-items:start}
  .login-card .hub-login-links{flex-wrap:wrap}
 }

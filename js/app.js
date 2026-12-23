@@ -149,33 +149,17 @@ window.MOP_EMISSOES.mountApp = async function(user,{signal}={}){
     document.getElementById('metricProcessing').textContent=counts.emitindo;
     document.getElementById('metricSent').textContent=counts.enviado;
     document.getElementById('metricError').textContent=counts.erro;
-    const chart=routeRoot.querySelector('#hubChart');const chartText=routeRoot.querySelector('#hubChartText');
-    chart.replaceChildren();
-    const total=Object.values(counts).reduce((a,b)=>a+b,0);
-    chartText.textContent=total?'Participação no total de pedidos':'Você ainda não tem pedidos.';
-    routeRoot.querySelector('#sampleSize').textContent=total;
-    const segments=[];
-    let offset=0;
-    const categories=[
-      ['na_fila','Na fila','var(--hub-info)'],
-      ['emitindo','Emitindo','var(--hub-warning)'],
-      ['enviado','Enviado','var(--hub-success)'],
-      ['erro','Erro','var(--hub-error)']
-    ];
-    for(const [status,label,color] of categories){
+    const total=list.length;
+    routeRoot.querySelector('#hubChartText').textContent=total>1
+      ? `Últimos ${total} pedidos disponíveis para você`
+      : total?'1 pedido disponível':'Você ainda não tem pedidos.';
+    const rows=routeRoot.querySelectorAll('#hubChart > span');
+    ['na_fila','emitindo','enviado','erro'].forEach((status,index)=>{
       const percent=total?100*counts[status]/total:0;
-      if(percent)segments.push(color+' '+offset+'% '+(offset+percent)+'%');
-      offset+=percent;
-      const row=document.createElement('span');
-      row.style.setProperty('--share',percent+'%');
-      row.style.setProperty('--series',color);
-      const value=document.createElement('b');
-      value.textContent=percent.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
-      row.append(label,document.createElement('i'),value);
-      chart.append(row);
-    }
-    if(offset<100)segments.push('var(--hub-border) '+offset+'% 100%');
-    routeRoot.querySelector('.ring').style.background='conic-gradient('+segments.join(',')+')';
+      rows[index].style.setProperty('--share',percent+'%');
+      rows[index].querySelector('b').textContent=total
+        ? percent.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%' : '';
+    });
     const recent=list.slice(0,6);
     document.getElementById('recentEmpty').hidden=recent.length>0;
     document.getElementById('recentTableBody').innerHTML=recent.map(x=>`
@@ -185,7 +169,7 @@ window.MOP_EMISSOES.mountApp = async function(user,{signal}={}){
         <td><strong>${D.escapeHtml(x.franquia_codigo)}</strong><br><small>${D.escapeHtml(x.franquia_nome)}</small></td>
         <td>${D.escapeHtml(x.whatsapp)}</td>
         <td>${D.statusBadge(x.status)}</td>
-        <td><div class="table-actions"><a class="table-action" href="pedido.html?id=${encodeURIComponent(x.id)}" title="Ver detalhes" aria-label="Ver detalhes do pedido">↗</a></div></td>
+        <td><div class="table-actions"><a class="table-action" href="pedido.html?id=${encodeURIComponent(x.id)}" title="Ver detalhes" aria-label="Ver detalhes do pedido"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#chevron-right"/></svg></a></div></td>
       </tr>`).join('');
   }
   const tbody=routeRoot.querySelector('#recentTableBody');

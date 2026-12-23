@@ -38,7 +38,7 @@ window.MOP_EMISSOES.mountDetail = async function(user){
     }else{
       cls=i<current?'done':i===current?'current':'future';
     }
-    return `<li class="${cls}"><span class="timeline-dot">${cls==='done'?'✓':i+1}</span><strong>${x[1]}</strong><small>${x[2]}</small></li>`;
+    return `<li class="${cls}"><span class="timeline-dot">${cls==='done'?'<svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#check-check"/></svg>':i+1}</span><strong>${x[1]}</strong><small>${x[2]}</small></li>`;
   }).join('')+(isError
     ? '<li class="current"><span class="timeline-dot">!</span><strong>Erro na emissão</strong><small>A emissão não foi concluída.</small></li>' : '');
 

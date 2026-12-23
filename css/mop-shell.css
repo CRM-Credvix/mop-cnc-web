@@ -256,7 +256,7 @@ html[data-theme='dark'] .mop-shared-topbar .mop-identity small { color: #b8ada7;
  .rail-toggle{display:flex;align-items:center;gap:12px;background:none;color:#eee8e4;border:0;border-top:1px solid #50463e;min-height:48px;margin-top:auto;padding:10px;cursor:pointer}
  .rail-toggle:hover{color:#ffac69}
  .compact-nav .rail-toggle svg{transform:rotate(180deg)}
- .compact-nav{--mop-sidebar-w:76px}
+ html.compact-nav{--mop-sidebar-w:76px}
  .compact-nav .mop-nav__panel{padding-inline:8px;align-items:center}
  .compact-nav .mop-nav__brand{font-size:13px;padding:0;align-self:center}
  .compact-nav .mop-nav__brand small,.compact-nav .mop-nav__label,.compact-nav .mop-nav__section{display:none}

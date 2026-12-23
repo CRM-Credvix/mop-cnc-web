@@ -30,36 +30,42 @@
       <main class="content">
         <section id="visao-geral" class="hub-overview" aria-labelledby="hub-overview-title">
           <header class="welcome">
-            <div><p class="eyebrow eyebrow--dark">Visão geral · MOP</p>
+            <div>
               <h1 id="hub-overview-title">Olá!</h1>
-              <p>Resumo de até 50 solicitações recentes disponíveis para você.</p>
+              <p>O que você quer fazer agora?</p>
+              <a class="button" href="app.html#nova-solicitacao"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#plus"/></svg> Nova solicitação</a>
             </div>
-            <a class="button button--primary" href="app.html#nova-solicitacao">＋ Nova solicitação</a>
           </header>
-          <section class="metric-grid" aria-label="Resumo de status">
-          <article class="metric-card"><div class="metric-icon metric-icon--neutral"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg></div><div><span>Na fila</span><strong id="metricQueue">—</strong><small>Aguardando início</small></div></article>
-          <article class="metric-card"><div class="metric-icon metric-icon--warning"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M9 7h6l-6 10h6z"/></svg></div><div><span>Emitindo</span><strong id="metricProcessing">—</strong><small>Em processamento</small></div></article>
-          <article class="metric-card"><div class="metric-icon metric-icon--success"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m7 12 3 3 7-7"/></svg></div><div><span>Enviado</span><strong id="metricSent">—</strong><small>Concluído com sucesso</small></div></article>
-          <article class="metric-card"><div class="metric-icon metric-icon--danger"><svg width="23" height="23" viewBox="0 0 24 24" stroke="currentColor" fill="none" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M12 7v6m0 3v.1"/></svg></div><div><span>Erro</span><strong id="metricError">—</strong><small>Requer verificação</small></div></article>
-        </section>
-
-
-          <div class="command-grid">
-            <section class="card breakdown">
-              <h2>Pedidos por situação</h2>
+          <nav class="shortcuts" aria-label="Acesso rápido">
+            <a class="hub-quick" href="historico.html"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#history"/></svg><strong>Histórico</strong><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#arrow-up-right"/></svg></a>
+            <a class="hub-quick" href="cadastro-colaboradores.html" data-hub-admin hidden><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#users-round"/></svg><strong>Colaboradores</strong><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#arrow-up-right"/></svg></a>
+            <a class="hub-quick" href="perfis-dna.html#gestao" data-hub-admin hidden><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#sliders-horizontal"/></svg><strong>Perfis DNA</strong><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#arrow-up-right"/></svg></a>
+            <a class="hub-quick" href="app.html#ajuda"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#circle-help"/></svg><strong>Central de ajuda</strong><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#arrow-up-right"/></svg></a>
+          </nav>
+          <section class="card overview-report" aria-labelledby="report-title">
+            <header>
+              <h2 id="report-title">Emissões MOP</h2>
               <p id="hubChartText" role="status">Carregando resumo…</p>
-              <div class="chart-layout">
-                <div class="ring" aria-hidden="true"><strong id="sampleSize">—</strong></div>
-                <div id="hubChart"></div>
-              </div>
-            </section>
-            <section class="card shortcuts"><div><h2>Acesso rápido</h2><div class="hub-quick-grid">
-              <a href="app.html#ajuda" class="hub-quick"><strong>Ajuda</strong><span>Como fazer um pedido →</span></a>
-              <a href="historico.html" class="hub-quick"><strong>Histórico de emissões</strong><span>Acompanhar pedidos →</span></a>
-              <a href="cadastro-colaboradores.html" class="hub-quick" data-hub-admin hidden><strong>Cadastro DNA</strong><span>Consultar colaboradores →</span></a>
-              <a href="perfis-dna.html#gestao" class="hub-quick" data-hub-admin hidden><strong>Padronização DNA</strong><span>Gerenciar perfis →</span></a>
-            </div></div></section>
-          </div>
+            </header>
+            <div id="hubChart">
+              <span style="--series:var(--hub-info)">
+                <span class="state-label"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#inbox"/></svg>Na fila</span>
+                <strong id="metricQueue">—</strong><b></b><i></i>
+              </span>
+              <span style="--series:var(--hub-warning)">
+                <span class="state-label"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#loader-circle"/></svg>Em processamento</span>
+                <strong id="metricProcessing">—</strong><b></b><i></i>
+              </span>
+              <span style="--series:var(--hub-success)">
+                <span class="state-label"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#send"/></svg>Enviados</span>
+                <strong id="metricSent">—</strong><b></b><i></i>
+              </span>
+              <span style="--series:var(--hub-error)">
+                <span class="state-label"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#triangle-alert"/></svg>Com erro</span>
+                <strong id="metricError">—</strong><b></b><i></i>
+              </span>
+            </div>
+          </section>
         </section>
 
         <section class="page-header" id="nova-solicitacao">
@@ -72,13 +78,13 @@
 
         <section class="request-card card">
           <div class="section-heading">
-            <div class="icon-tile">▤</div>
+            <div class="icon-tile"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#file-plus-2"/></svg></div>
             <div><h2>Nova solicitação</h2><p>Após o envio, a solicitação entra na fila e aguarda o processamento automático.</p></div>
           </div>
           <form id="requestForm" class="request-form" novalidate>
             <div class="field combobox" id="franchiseCombobox">
               <label for="franchiseSearch">Franquia <b>*</b></label>
-              <div class="search-input"><span>⌕</span><input id="franchiseSearch" type="text" autocomplete="off" placeholder="Busque pelo código ou nome da franquia..." role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="franchiseOptions" aria-describedby="franchiseError" /></div>
+              <div class="search-input"><span><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#search"/></svg></span><input id="franchiseSearch" type="text" autocomplete="off" placeholder="Busque pelo código ou nome da franquia..." role="combobox" aria-expanded="false" aria-autocomplete="list" aria-controls="franchiseOptions" aria-describedby="franchiseError" /></div>
               <input id="franchiseCode" type="hidden" />
               <div id="franchiseOptions" class="combo-options" role="listbox" aria-label="Franquias disponíveis" hidden></div>
               <small>Digite o código ou parte do nome da franquia.</small>
@@ -87,13 +93,13 @@
 
             <label class="field">
               <span>WhatsApp <b>*</b></span>
-              <div class="search-input"><span>◉</span><input id="whatsapp" aria-describedby="whatsappError" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="(27) 99999-9999 ou +55 27 99999-9999" /></div>
+              <div class="search-input"><span><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#message-circle"/></svg></span><input id="whatsapp" aria-describedby="whatsappError" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="(27) 99999-9999" /></div>
               <small>Informe DDD + número. O prefixo do Brasil (+55 ou 55) é opcional.</small>
               <p class="field-error" id="whatsappError" hidden>Informe um WhatsApp válido com DDD e número.</p>
             </label>
 
             <div class="form-action">
-              <button class="button button--primary button--lg" type="submit"><span>➤</span> Solicitar emissão</button>
+              <button class="button button--primary button--lg" type="submit"><span><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#send"/></svg></span> Solicitar emissão</button>
             </div>
           </form>
           <div id="requestFeedback" class="inline-alert" role="status" aria-live="polite" hidden></div>
@@ -101,8 +107,8 @@
 
         <section class="card history-card">
           <div class="section-heading section-heading--between">
-            <div class="section-heading"><div class="icon-tile icon-tile--soft">◷</div><div><h2>Atividade recente</h2><p>Últimas solicitações de emissão MOP.</p></div></div>
-            <a class="text-link" href="historico.html">Ver histórico completo →</a>
+            <div class="section-heading"><div class="icon-tile icon-tile--soft"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#activity"/></svg></div><div><h2>Atividade recente</h2></div></div>
+            <a class="text-link" href="historico.html">Ver histórico <svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#arrow-right"/></svg></a>
           </div>
           <div class="table-wrap">
             <table class="data-table">
@@ -129,8 +135,8 @@
   <script src="js/data.js?v=20261117-rh1"></script>
   <script src="js/mop-shell.js?v=command2"></script>
   <script src="js/app.js?v=command2"></script>
-  <script src="js/history.js?v=20261203-ux2"></script>
-  <script src="js/detail.js?v=20261023-01"></script>
+  <script src="js/history.js?v=command2"></script>
+  <script src="js/detail.js?v=command2"></script>
   <script src="js/emissoes-router.js?v=command2"></script>
 
   <script src="js/hub-ui.js?v=20261203-ux2" defer></script>
