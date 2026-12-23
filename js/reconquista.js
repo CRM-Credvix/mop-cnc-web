@@ -4,7 +4,20 @@
   const client=window.MOP_SUPABASE;
   const bucket=client.storage.from('rf-documentos');
   const say=msg=>{$('notice').textContent=msg;};
-  let items=[], account, sending=false;
+  let items=[], account, sending=false, authorized=false, generation=0;
+  const normalize=value=>String(value??"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLocaleLowerCase("pt-BR").replace(/\s+/g," ").trim();
+  const digits=value=>String(value??"").replace(/\D/g,"");
+  function matches(item,query){
+    const q=normalize(query);if(!q)return true;
+    if(/^[0-9.\s-]+$/.test(q)){const d=digits(q);if(!d)return false;return [item.line,item.meta?.cpf,item.meta?.ade,item.ade].some(v=>v!=null&&digits(v).includes(d));}
+    return q.split(" ").every(part=>normalize(item.meta?.nome).includes(part));
+  }
+  function formatCpf(cpf){return /^[0-9]{11}$/.test(cpf??"")?cpf.replace(/^(\d{3})(\d{3})(\d{3})(\d{2})$/,"$1.$2.$3-$4"):"—";}
+  function selectMeta(i,m){
+    if(!m||m.objeto!==i.name||!/^\d{1,15}$/.test(m.ade??"")||m.ade.padStart(3,"0").slice(-3)!==i.ade)return null;
+    if(m.situacao==="validado"&&m.nome&&/^\d{11}$/.test(m.cpf??""))return m;
+    return {...m,nome:null,cpf:null,situacao:m.situacao==="revisao"?"revisao":"pendente"};
+  }
   function parse(name){
     const m=/^rf_([a-f0-9]{20})_([0-9]{6,7})_([0-9]{3})_([0-9]{4}-[0-9]{2}-[0-9]{2})_([an])_([a-f0-9]{64})[.]zip$/.exec(name);
     if(!m)return null;
@@ -56,10 +69,11 @@
   let page=1;
   function render(){
     const q=$('query').value.trim(),day=$('day').value;
-    const rows=items.filter(i=>i.batch===$('batch').value&&(!day||day===i.date)&&
-      (!$('warning').checked||i.warn)&&(!q||String(i.line)===q||i.ade.endsWith(q)));
+    const chosen=$('batch').value;
+    const rows=items.filter(i=>(!chosen||i.batch===chosen)&&(!day||day===i.date)&&
+      (!$('warning').checked||i.warn)&&matches(i,q));
     $('rows').replaceChildren();
-    const current=items.filter(i=>i.batch===$('batch').value);
+    const current=items.filter(i=>!chosen||i.batch===chosen);
     $('lots').textContent=new Set(items.map(i=>i.batch)).size;
     $('zips').textContent=current.length;
     $('alerts').textContent=current.filter(i=>i.warn).length;
@@ -77,20 +91,30 @@
     $('count').textContent=rows.length?(offset+1)+'–'+Math.min(offset+25,rows.length)+' de '+rows.length+' arquivos':'';
     for(const i of rows.sort((a,b)=>a.line-b.line).slice(offset,offset+25)){
       const tr=document.createElement('tr');
-      function cell(txt){const td=document.createElement('td');td.textContent=txt;tr.append(td);return td;}
-      cell(i.line);cell(i.ade);cell(i.date.split('-').reverse().join('/'));
-      cell(new Date(i.created).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}));
-      const tag=document.createElement('span');tag.className=i.warn?'tag warn':'tag';
-      tag.textContent=i.warn?'Aviso de ADE':'Disponível';cell('').append(tag);
+      function cell(txt,label){const td=document.createElement('td');td.textContent=txt;if(label)td.dataset.label=label;tr.append(td);return td;}
+      cell(i.line,'Linha');
+      cell(i.meta?.nome??'Aguardando conferência','Cliente').classList.add('rf-client');
+      cell(formatCpf(i.meta?.cpf),'CPF');
+      cell(i.meta?.ade??('Final '+i.ade),'ADE');
+      cell(i.date.split('-').reverse().join('/'),'Promessa');
+      const status=cell('','Conferência');status.className='rf-status';
+      const tag=document.createElement('span');
+      const state=i.meta?.situacao;
+      tag.className=state==='validado'?'tag':state==='revisao'?'tag review':'tag pending';
+      tag.textContent=state==='validado'?'Identidade validada':state==='revisao'?'Revisão necessária':'Pendente';
+      status.append(tag);
+      if(i.warn){const warning=document.createElement('span');warning.className='tag warn';warning.textContent='Aviso de ADE';status.append(warning);}
+
       const btn=document.createElement('button');
       btn.className='rf-download secondary';
       btn.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>ZIP</span>';
       btn.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border-color:transparent;min-width:64px';
       btn.setAttribute('aria-label','Baixar ZIP da linha '+i.line);
-      btn.onclick=()=>download(i,btn);cell('').append(btn);$('rows').append(tr);
+      btn.onclick=()=>download(i,btn);cell('','Arquivo').append(btn);$('rows').append(tr);
     }
   }
   async function list(prefer){
+    const ticketAtStart=generation;
     const next=[];
     for(let offset=0;;offset+=100){
       const {data,error}=await bucket.list('',{limit:100,offset,sortBy:{column:'name',order:'asc'}});
@@ -102,23 +126,39 @@
       if(data.length<100)break;
     }
     $('sync').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
-    const existing=new Set(items.map(i=>i.name));
-    if(!prefer&&items.length===next.length&&next.every(x=>existing.has(x.name))&&$('batch').options.length)return;
+    const ticket=ticketAtStart;
+    const byName=new Map();
+    let metadataOk=true;
+    // Separate read: failure must not disable RF4 downloads or retain stale identity data.
+    try{
+      for(let offset=0;;offset+=200){
+        const {data,error}=await client.from('rf_metadados').select('objeto,ade,nome,cpf,situacao').order('objeto').range(offset,offset+199);
+        if(error||!Array.isArray(data))throw Error('metadata');
+        for(const m of data)byName.set(m.objeto,m);
+        if(data.length<200)break;
+      }
+    }catch{metadataOk=false;byName.clear();}
+    if(!authorized||generation!==ticket)return;
+    for(const i of next)i.meta=selectMeta(i,byName.get(i.name));
+    const pending=next.filter(i=>i.meta?.situacao!=='validado').length;
+    $('metadataNotice').hidden=metadataOk&&!pending;
+    $('metadataNotice').textContent=!metadataOk?'Metadados temporariamente indisponíveis. Os ZIPs continuam disponíveis.':pending+' documento(s) aguardando conferência de identidade. Nenhum nome ou CPF não validado é exibido.';
     items=next.sort((a,b)=>String(b.created).localeCompare(String(a.created)));
     const sel=$('batch'),prev=prefer||sel.value;
     sel.replaceChildren();
     const seen=new Set();
+    if(items.length)sel.add(new Option('Todos os lotes',''));
     for(const i of items)if(!seen.has(i.batch)){
       seen.add(i.batch);
       sel.add(new Option(new Date(i.created).toLocaleDateString('pt-BR')+' · '+i.batch.slice(0,8),i.batch));
     }
     if(!seen.size)sel.add(new Option('Sem lotes',''));
     sel.disabled=!seen.size;
-    if(seen.has(prev))sel.value=prev;
+    if(seen.has(prev)||(!prev&&items.length))sel.value=prev;
     render();
   }
   async function refresh(auto=false){
-    if(sending||$('refresh').disabled)return;
+    if(!authorized||sending||$('refresh').disabled)return;
     $('refresh').disabled=true;
     try{await list();if(auto!==true)say('');}
     catch{items=[];$('batch').replaceChildren();$('sync').textContent='Sem atualização';render();$('empty').hidden=true;say('Falha ao consultar documentos. Confira sua sessão e tente atualizar.');}
@@ -180,12 +220,13 @@
     if(crumb)crumb.textContent='Início › Reconquista Fácil';
     client.auth.onAuthStateChange((event,s)=>{
       if(event==='SIGNED_OUT'||(s&&s.user.id!==account)){
-        $('private').hidden=true;items=[];$('rows').replaceChildren();location.replace('index.html');
+        authorized=false;generation++;$('private').hidden=true;items=[];$('rows').replaceChildren();location.replace('index.html');
       }
     });
     const result=await client.from('rf_acessos').select('publicar').maybeSingle();
     if(result.error)throw result.error;
     if(!result.data){say('Esta conta não tem acesso ao Reconquista Fácil.');return;}
+    authorized=true;
     $('private').hidden=false;
     for(const id of ['batch','day','query','warning'])$(id).oninput=()=>{page=1;render();};
     $('prev').onclick=()=>{page--;render();};
