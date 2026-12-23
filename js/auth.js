@@ -6,6 +6,12 @@
   const button=form?.querySelector('button[type="submit"]');
   const toggle=document.getElementById('togglePass');
   const RH_EMAIL='rh@credvix.com';
+  const voltarRF=new URLSearchParams(location.search).get('destino')==='reconquista';
+  if(voltarRF){
+    const hint=document.createElement('p');
+    hint.textContent='Entre com sua conta autorizada para continuar no Reconquista Fácil.';
+    form.before(hint);
+  }
   const messages={
     'sem-loja':'Seu e-mail não possui loja liberada. Solicite o vínculo ao administrador.',
     erro:'Não foi possível validar seu acesso. Tente novamente.'
@@ -29,7 +35,7 @@
       showError(messages['sem-loja']);
       return false;
     }
-    location.replace('app.html#visao-geral');
+    location.replace(voltarRF?'reconquista.html':'app.html#visao-geral');
     return true;
   }
 
