@@ -24,8 +24,14 @@
     label.textContent='Validando…';
     let stage='storage';
     try {
-      const {data,error}=await bucket.download(item.name);
-      if(error||!data)throw Error('storage');
+      let {data,error}=await bucket.download(item.name);
+      if(error||!data){
+        const signed=await bucket.createSignedUrl(item.name,60);
+        if(signed.error||!signed.data?.signedUrl)throw Error('storage');
+        const response=await fetch(signed.data.signedUrl,{cache:'no-store',referrerPolicy:'no-referrer'});
+        if(!response.ok)throw Error('storage');
+        data=await response.blob();
+      }
       stage='integrity';
       await check(data,item);
       stage='browser';
