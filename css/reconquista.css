@@ -1,0 +1,24 @@
+#rf{max-width:1400px;margin:auto;width:100%;min-width:0}
+#rf [hidden]{display:none!important}
+#rf section,#rf details{background:#fff;color:#2a221e;border:1px solid #ded5cf;border-radius:18px;padding:clamp(14px,2vw,26px);margin:18px 0;box-shadow:0 4px 16px #40383208}
+#rf summary{cursor:pointer;font:600 16px Montserrat,sans-serif;padding:12px 0}
+#rf p:not(.eyebrow){margin:12px 0;line-height:1.55}
+#rf .filters{display:flex;gap:16px;flex-wrap:wrap;align-items:end}
+#rf label{display:grid;gap:8px;font-size:13px;font-weight:600;flex:1;min-width:145px}
+#rf input,#rf select,#rf button{min-height:44px;max-width:100%;min-width:0;padding:10px 12px;border:1px solid #b8ada7;border-radius:10px;background:white;color:#2a221e;font:inherit}
+#rf label.check{display:flex;align-items:center;min-height:44px}
+#rf input[type=checkbox]{width:18px;accent-color:#bd4404}
+#rf button{background:#ae3d00;border-color:#ae3d00;color:white;font-weight:600;cursor:pointer;white-space:nowrap}
+#rf button:hover{filter:brightness(.92)}
+#rf button.secondary{background:white;color:#993600}
+#rf button:disabled{opacity:.55;cursor:wait}
+#rf progress{accent-color:#c94f08;width:100%}
+#rf .scroll{overflow:auto;max-height:62vh}
+#rf table{width:100%;border-collapse:collapse;font-size:14px;color:inherit}
+#rf th,#rf td{padding:12px;text-align:left;border-bottom:1px solid #eee8e3;white-space:nowrap}
+#rf th{position:sticky;top:0;background:#f6f4f1;color:#403832;z-index:1}
+#rf td:last-child,#rf th:last-child{text-align:right}
+#rf .tag{border-radius:20px;padding:6px 10px;background:#e9f6ef;color:#155a40;font-weight:600;font-size:13px}
+#rf .warn{background:#fff4df;color:#824200}
+#rf :focus-visible{outline:3px solid #397394;outline-offset:3px}
+@media(max-width:600px){#rf .filters>*{flex-basis:100%}#rf table,#rf tbody,#rf tr{display:block}#rf thead{display:none}#rf tr{display:grid;grid-template-columns:1fr 1fr;align-items:center;border-top:1px solid #ded5cf;padding:10px 0}#rf td{border:0;white-space:normal;padding:8px 2px}#rf td:first-child:before{content:"Linha "}#rf td:nth-child(2):before{content:"ADE …"}#rf td:last-child{grid-column:1/-1}#rf td button{width:100%}}

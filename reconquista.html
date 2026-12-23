@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="pt-BR" class="mop-shell-loading">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Reconquista Fácil | CREDVIX HUB</title>
+  <script src="js/theme.js"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/app.css" />
+
+  <link rel="stylesheet" href="css/mop-shell.css?v=20261023-02b">
+  <link rel="stylesheet" href="css/hub-ui.css?v=20261203-ux2">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="css/hub-motion.css?v=20261203-motion1">
+  <link rel="stylesheet" href="css/reconquista.css?v=1">
+</head>
+<body>
+  <div class="mop-shell">
+    <aside class="mop-nav" data-mop-shell-sidebar aria-label="Menu de navegação"></aside>
+
+    <div class="app-main">
+      <header class="topbar mop-shared-topbar" data-mop-shell-topbar></header>
+
+      <main class="content" id="rf">
+          <header class="page-header"><div><p class="eyebrow eyebrow--dark">DOCUMENTOS • INSS</p>
+          <h1>Reconquista <span class="brand-text">Fácil</span></h1>
+          <p>Baixe o ZIP da linha para conferir a situação do benefício e os termos.</p></div></header>
+          <p role="status" id="notice">Verificando seu acesso…</p>
+          <div id="private" hidden>
+            <details hidden id="publisher"><summary>Publicar documentos do robô</summary>
+              <p>Escolha os ZIPs de uma única pasta gerada por PREPARAR.bat. As contas autorizadas poderão baixar cada arquivo assim que o envio terminar.</p>
+              <input id="files" type="file" multiple accept=".zip" aria-label="Arquivos ZIP do lote">
+              <p id="selection"></p><button disabled id="send">Publicar lote</button>
+              <progress hidden id="progress" aria-label="Envio do lote"></progress>
+            </details>
+            <section aria-label="Documentos disponíveis">
+              <div class="filters">
+                <label>Lote<select id="batch"></select></label>
+                <label>Linha ou final da ADE<input type="search" id="query" placeholder="Ex. 6 ou 554" inputmode="numeric"></label>
+                <label>Data da promessa<input type="date" id="day"></label>
+                <label class="check"><input type="checkbox" id="warning"> Com aviso</label>
+                <button class="secondary" id="refresh">Atualizar</button>
+              </div>
+              <p id="count" aria-live="polite"></p>
+              <div class="scroll"><table><thead><tr><th>Linha</th><th>Final da ADE</th><th>Data da promessa</th><th>Conferência</th><th>Arquivo</th></tr></thead><tbody id="rows"></tbody></table></div>
+            </section>
+          </div>
+        </main>
+    </div>
+  </div>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="js/config.js"></script>
+  <script src="js/mop-shell.js?v=20261223-rf1"></script>
+  <script src="js/reconquista.js?v=1"></script>
+</body></html>
