@@ -1,0 +1,26 @@
+.login-shell{grid-template-columns:1fr 1fr;background:var(--hub-bg)}
+.login-shell .login-brand{justify-content:flex-start;padding:clamp(36px,6vw,105px);background:radial-gradient(ellipse at bottom right,#602808,transparent 65%),#171411}
+.login-brand::before,.login-brand::after{display:none}
+.login-brand .brand-lockup{font-size:26px;margin:0 0 clamp(64px,14vh,185px)}
+.login-brand h1{font:700 clamp(42px,5.1vw,88px)/1.1 Montserrat,sans-serif;letter-spacing:-.06em}
+.login-brand h1 span{color:#ff943f}
+.login-brand .login-lead{max-width:38ch;line-height:1.65;margin:0 0 230px}
+.login-brand .orbit{position:absolute;bottom:0;right:0;width:100%;height:auto;max-height:42%;z-index:0}
+.login-shell .login-panel{padding:80px 28px 36px;background:var(--hub-bg)}
+.login-shell .login-card{padding:clamp(22px,3vw,46px);border-radius:24px}
+.login-card h2{font:700 clamp(23px,2.2vw,36px)/1.25 Montserrat,sans-serif;letter-spacing:-.04em}
+.login-card input,.login-card button[type=submit]{min-height:50px}
+.login-card .text-link{display:inline-flex;align-items:center;min-height:44px}
+@media(max-width:860px){
+ .login-shell{grid-template-columns:minmax(0,1fr);grid-template-rows:auto 1fr}
+ .login-shell .login-brand{padding:76px 24px 28px}
+ .login-brand .brand-lockup,.login-brand .login-lead{display:none}
+ .login-brand h1{font-size:32px;margin:0}
+ .login-brand .orbit{width:44%;right:-12%;max-height:100%}
+ .login-shell .login-panel{padding:24px 14px;align-items:start}
+ .login-card .hub-login-links{flex-wrap:wrap}
+}
+@media(max-width:860px){
+ .login-shell .login-panel{position:static}
+ .login-panel .theme-switcher-login{position:absolute;top:16px;right:16px}
+}
