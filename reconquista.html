@@ -18,7 +18,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="css/hub-motion.css?v=20261203-motion1">
-  <link rel="stylesheet" href="css/reconquista.css?v=rf2">
+  <link rel="stylesheet" href="css/reconquista.css?v=rf5">
 </head>
 <body>
   <div class="mop-shell">
@@ -30,12 +30,12 @@
       <main class="content" id="rf">
           <header class="page-header"><div><p class="eyebrow eyebrow--dark">BENEFÍCIOS INSS</p>
           <h1>Reconquista <span class="brand-text">Fácil</span></h1>
-          <p>Baixe o ZIP da linha para conferir a situação do benefício e os termos.</p></div></header>
+          <p>Localize o cliente e baixe o ZIP para conferir o benefício e os termos.</p></div></header>
           <p role="status" id="notice">Verificando seu acesso…</p>
           <div id="private" hidden>
             <div class="stats">
               <div><i></i><span>Lotes disponíveis</span><strong id="lots">0</strong></div>
-              <div><i></i><span>ZIPs no lote</span><strong id="zips">0</strong></div>
+              <div><i></i><span>ZIPs disponíveis</span><strong id="zips">0</strong></div>
               <div><i></i><span>Avisos de ADE</span><strong id="alerts">0</strong></div>
             </div>
             <details class="rf-ade-explanation">
@@ -47,13 +47,14 @@
               <div class="rf-head"><h2>Documentos</h2><span id="sync"></span><button class="secondary" id="refresh">Atualizar</button></div>
               <div class="filters">
                 <label>Lote<select id="batch"></select></label>
-                <label>Linha ou final da ADE<input type="search" id="query" placeholder="Ex. 6 ou 554" inputmode="numeric"></label>
+                <label>Nome, CPF ou ADE<input type="search" id="query" placeholder="Digite parte do nome, CPF ou ADE" autocomplete="off" spellcheck="false"></label>
                 <label>Data da promessa<input type="date" id="day"></label>
                 <label class="check"><input type="checkbox" id="warning"> Com aviso</label>
                 <button class="secondary" id="clear">Limpar filtros</button>
               </div>
+              <p id="metadataNotice" role="status" hidden></p>
               <p id="count" aria-live="polite"></p>
-              <div class="scroll"><table><thead><tr><th>Linha</th><th>Final da ADE</th><th>Data da promessa</th><th>Publicado em</th><th>Conferência</th><th>Arquivo</th></tr></thead><tbody id="rows"></tbody></table></div>
+              <div class="scroll"><table><thead><tr><th scope="col">Linha</th><th scope="col">Nome do cliente</th><th scope="col">CPF</th><th scope="col">ADE</th><th scope="col">Data da promessa</th><th scope="col">Conferência</th><th scope="col">Arquivo</th></tr></thead><tbody id="rows"></tbody></table></div>
             <div id="empty" hidden>
               <svg width="68" height="52" viewBox="0 0 68 52" fill="none" aria-hidden="true"><path d="M5 44V10Q5 6 10 6H26L32 13H57Q62 13 62 18V44Z" fill="#FFD8BA" stroke="#B64D13" stroke-width="2"/><path d="M5 44L11 23H66L60 44Q59 47 55 47H8Z" fill="#FFF1E6" stroke="#B64D13" stroke-width="2"/><path d="M31 33H43" stroke="#B64D13" stroke-width="3" stroke-linecap="round"/></svg>
               <h3 id="emptyTitle"></h3><p id="emptyText"></p></div>
@@ -71,5 +72,5 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/mop-shell.js?v=20261223-rf1"></script>
-  <script src="js/reconquista.js?v=rf4"></script>
+  <script src="js/reconquista.js?v=rf5"></script>
 </body></html>
