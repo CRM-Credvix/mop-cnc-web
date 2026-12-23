@@ -1,24 +1,29 @@
-# RF5 | Indexação de documentos privados
-O código é independente do robô Reconquista Fácil. Não faz chamadas ao DNA, não modifica arquivos de produção e não publica, substitui nem exclui ZIPs.
+# Reconquista Fácil | Auxiliar RF5.1 para Windows
 
-## Operação
-1. Em um computador autorizado, baixe esta branch e extraia o repositório em uma pasta independente.
-2. Pré-requisitos: Python 3.12 e Tesseract OCR local. O instalador de dependências usa apenas bibliotecas gratuitas e versões fixadas.
-3. Execute `tools/RF5_INICIAR.bat`. Informe o caminho da planilha original e autentique a conta administrativa já autorizada. A senha é digitada no terminal sem eco; não é gravada nem deverá ser enviada por chat. Nenhuma chave privada é necessária.
-4. O processo realiza uma primeira varredura e, enquanto a janela permanecer aberta, consulta a cada 60 segundos os ZIPs novos. A sessão é renovada em memória. Ao reiniciar o computador, reabra o auxiliar e autentique novamente.
-5. Para uma única varredura, execute `python tools/rf5_enriquecer.py "caminho da planilha.xlsx"`. Para uma lista de lotes, informe várias planilhas. Para tentar novamente documentos em revisão, use `--retry-review`. A conta Gerência não precisa executar o auxiliar.
+Este auxiliar confere os ZIPs publicados no site, sem entrar no DNA ou alterar o robô. Não é preciso instalar o programa Tesseract no Windows.
 
-## Controles
-- O lote é reproduzido conforme o algoritmo exato de hash do robô. A linha, data e final da ADE devem corresponder. A ADE completa vem somente da planilha.
-- O ZIP é obtido pelo acesso autenticado ao bucket privado e seu SHA-256 deve corresponder ao nome do objeto.
-- A imagem é analisada localmente por OCR e a identidade deve coincidir com todos os termos PDF, incluindo CPF válido, benefício e data da promessa.
-- Se houver qualquer dúvida, salvam-se apenas ADE e estado de revisão; nome/CPF ficam vazios. A interface continua permitindo baixar o documento.
-- A RLS restringe o cadastro e alteração de metadados ao administrador. A Gerência tem somente leitura.
-- Os dados reais nunca são colocados em Git, logs ou serviços de OCR externos. O ZIP é manipulado em memória e uma cópia temporária da imagem é removida após OCR.
-- As tabelas usam o nome imutável do objeto como identificador: documentos de clientes ou CPFs repetidos são permitidos.
-- O SQL de estrutura não contém dados reais. O conteúdo da tabela de referência é cadastrado pelo auxiliar por lote/linha.
-- A publicação da interface é independente do auxiliar. A conferência de nomes e CPFs novos depende de o auxiliar estar em execução; uma interrupção não afeta o robô nem os downloads.
+## Como iniciar
 
-## Testes
-`python tools/test_rf5_worker.py` (5 testes offline com arquivos sintéticos).
-`python tools/test_rf5_ui.py` testa a interface com Chromium/Playwright, sem autenticação real nem dados pessoais.
+1. Extraia o ZIP inteiro em uma pasta gravável, separada da instalação do robô. Abra a pasta que contém `RF5_INICIAR.bat` (no repositório, ela se chama `tools`).
+2. Clique duas vezes em `RF5_INICIAR.bat`. Use preferencialmente o Python 3.12 de 64 bits. Na primeira execução, o auxiliar precisa de internet para instalar bibliotecas no ambiente local `.rf5_venv`.
+3. Aguarde a mensagem **OCR integrado aprovado.** Essa leitura usa uma imagem de teste e ocorre antes do login. O pacote independente já inclui o modelo de idioma do Tesseract. No repositório, o auxiliar obtém o modelo oficial no primeiro uso e verifica o SHA-256.
+4. Arraste a planilha original de promessas para a janela e pressione Enter. A planilha precisa conter a aba Export.
+5. Digite a senha da conta administrativa do site apenas no terminal e pressione Enter. A digitação fica invisível. A senha não é salva.
+6. Acompanhe os totais de validação, revisão e erros. Deixe a janela aberta para conferir os novos ZIPs do lote. Para encerrar o auxiliar, use Ctrl+C. Ao reiniciar o computador, reabra o auxiliar e autentique-se.
+
+## Funcionamento
+
+- A varredura repete a cada 60 segundos depois que o ciclo anterior termina. Registros já validados são ignorados. Arquivos de outro lote exigem a planilha correspondente.
+- O auxiliar calcula a chave do lote com os mesmos dados usados pelo robô e verifica a linha, o final da ADE e a data. Verifica também o SHA-256 do ZIP e exige concordância entre os dados do benefício na imagem, nos termos em PDF e na planilha.
+- Se houver dúvida sobre a identidade, o documento fica em revisão sem nome e CPF. Falhas de preparação do OCR interrompem a execução antes da leitura dos ZIPs.
+- O OCR integrado usa o PyMuPDF e o arquivo eng.traineddata em memória, sem enviar documentos para serviços externos de reconhecimento. A conexão com o Supabase do site é necessária para login, leitura dos ZIPs e atualização dos metadados.
+- O acesso de escrita exige a conta administrativa. A gerência pode usar a página do site normalmente.
+- A mensagem do openpyxl sobre a ausência de estilo padrão no arquivo Excel não impede o processamento.
+
+## Diagnóstico e execução manual
+
+Na pasta do iniciador, execute `RF5_INICIAR.bat --testar-ocr` no Prompt de Comando para testar somente o ambiente e o OCR, sem login ou consulta ao site.
+
+Use `.rf5_venv\\Scripts\\python.exe rf5_enriquecer.py "planilha.xlsx"` para uma varredura única. É possível passar mais de uma planilha, usar `--loop` para continuar acompanhando, `--retry-review` para tentar novamente os documentos em revisão, ou `--ocr "caminho do tesseract.exe"` para selecionar um executável externo já instalado.
+
+Se precisar de suporte, informe apenas a mensagem de erro ou os totais. Não envie senha, CPF, imagem ou termos de clientes.
