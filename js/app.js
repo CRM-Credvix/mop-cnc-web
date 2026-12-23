@@ -4,6 +4,8 @@ window.MOP_EMISSOES.mountApp = async function(user,{signal}={}){
   if(!user)return;
   const routeRoot=document.querySelector('.app-main main.content');
 
+  const hour=new Date().getHours();
+  routeRoot.querySelector('#hub-overview-title').textContent=hour<12?'Bom dia!':hour<18?'Boa tarde!':'Boa noite!';
   const search=document.getElementById('franchiseSearch');
   const code=document.getElementById('franchiseCode');
   const options=document.getElementById('franchiseOptions');
@@ -150,8 +152,30 @@ window.MOP_EMISSOES.mountApp = async function(user,{signal}={}){
     const chart=routeRoot.querySelector('#hubChart');const chartText=routeRoot.querySelector('#hubChartText');
     chart.replaceChildren();
     const total=Object.values(counts).reduce((a,b)=>a+b,0);
-    chartText.textContent=total?total+' solicitações na amostra. '+counts.enviado+' enviadas; '+counts.erro+' com erro.':'Nenhuma solicitação na amostra.';
-    if(total)for(const status of ['na_fila','emitindo','enviado','erro']){if(!counts[status])continue;const bar=document.createElement('span');bar.className='hub-chart-'+status;bar.style.flexGrow=String(counts[status]);chart.append(bar);}
+    chartText.textContent=total?'Participação no total de pedidos':'Você ainda não tem pedidos.';
+    routeRoot.querySelector('#sampleSize').textContent=total;
+    const segments=[];
+    let offset=0;
+    const categories=[
+      ['na_fila','Na fila','var(--hub-info)'],
+      ['emitindo','Emitindo','var(--hub-warning)'],
+      ['enviado','Enviado','var(--hub-success)'],
+      ['erro','Erro','var(--hub-error)']
+    ];
+    for(const [status,label,color] of categories){
+      const percent=total?100*counts[status]/total:0;
+      if(percent)segments.push(color+' '+offset+'% '+(offset+percent)+'%');
+      offset+=percent;
+      const row=document.createElement('span');
+      row.style.setProperty('--share',percent+'%');
+      row.style.setProperty('--series',color);
+      const value=document.createElement('b');
+      value.textContent=percent.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%';
+      row.append(label,document.createElement('i'),value);
+      chart.append(row);
+    }
+    if(offset<100)segments.push('var(--hub-border) '+offset+'% 100%');
+    routeRoot.querySelector('.ring').style.background='conic-gradient('+segments.join(',')+')';
     const recent=list.slice(0,6);
     document.getElementById('recentEmpty').hidden=recent.length>0;
     document.getElementById('recentTableBody').innerHTML=recent.map(x=>`

@@ -1,0 +1,64 @@
+/* Keep the draft mounted while navigating between emission views. */
+html:not([data-hub-view="app"]) :is(#nova-solicitacao,.request-card),
+html:not([data-hub-view="help"]) #ajuda,
+html:is([data-hub-view="app"],[data-hub-view="help"]) #visao-geral,
+html[data-hub-view="help"] #visao-geral ~ .history-card{display:none}
+#visao-geral,#nova-solicitacao,#ajuda{scroll-margin-top:90px}
+.hub-overview{grid-template-columns:minmax(0,1fr);gap:20px;margin-bottom:20px}
+.welcome{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px}
+.welcome h1{font:700 clamp(28px,3vw,40px)/1.2 Montserrat,sans-serif;letter-spacing:-.04em;margin:4px 0 8px}
+.welcome p:last-child,.breakdown p{color:var(--hub-muted);font-size:15px}
+.welcome .button{min-height:48px}
+.hub-overview .metric-card{display:flex;flex-direction:row-reverse;justify-content:space-between;align-items:flex-start;padding:20px;min-width:0}
+.hub-overview .metric-card strong{font:700 36px/1.3 Montserrat,sans-serif;display:block;margin:5px 0}
+.hub-overview .metric-card small{font-size:13px;color:var(--hub-muted)}
+.hub-overview .metric-icon{width:40px;height:40px;flex:none}
+.hub-overview .metric-icon--neutral{background:#eaf4f9;color:#265f82}
+.command-grid{display:grid;grid-template-columns:1.1fr 1fr;gap:20px}
+.command-grid .card{min-width:0;padding:24px;margin:0}
+.command-grid h2{font:700 19px/1.3 Montserrat,sans-serif;margin-bottom:14px}
+.chart-layout{display:flex;align-items:center;gap:clamp(16px,2vw,36px);margin-top:18px}
+.ring{width:32%;max-width:155px;aspect-ratio:1;border-radius:50%;background:var(--hub-border);display:grid;place-items:center}
+.ring strong{display:grid;place-content:center;width:75%;aspect-ratio:1;border-radius:50%;background:var(--hub-card);text-align:center;font:700 30px Montserrat,sans-serif}
+.ring strong:after{content:'pedidos';font:500 13px Montserrat,sans-serif;color:var(--hub-muted)}
+#hubChart{flex:1;display:grid;gap:16px;font-size:14px}
+#hubChart span{display:grid;grid-template-columns:66px 1fr 56px;gap:10px;align-items:center}
+#hubChart b{text-align:right;font-variant-numeric:tabular-nums}
+#hubChart i{height:8px;border-radius:6px;background:linear-gradient(to right,var(--series) var(--share),var(--hub-border) var(--share))}
+.hub-quick{align-content:center;font-size:15px;min-height:83px}
+.hub-quick[hidden]{display:none}
+.shortcuts .hub-quick-grid:has([hidden]){grid-template-columns:1fr}
+@media(max-width:1220px){
+ .command-grid{grid-template-columns:minmax(0,1fr)}
+ .hub-overview .metric-card{padding:14px}
+ .hub-overview .metric-card small{display:none}
+ .hub-overview .metric-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:639px){
+ .hub-overview .metric-grid{gap:10px}
+ .hub-overview .metric-card{position:relative;padding:12px}
+ .hub-overview .metric-icon{position:absolute;right:10px;bottom:12px;width:30px;height:30px}
+ .hub-overview .metric-icon svg{width:18px}
+ .hub-overview .metric-card strong{font-size:28px;margin-bottom:0}
+ .command-grid .card{padding:16px}
+ .chart-layout{display:grid;justify-items:center}
+ .ring{width:132px}
+ #hubChart,.welcome .button{width:100%}
+ .hub-quick{min-height:62px;padding:12px}
+}
+@media(prefers-reduced-motion:no-preference){
+ #hubChart i{animation:share-in .3s cubic-bezier(.22,1,.36,1);transform-origin:left}
+ @keyframes share-in{from{transform:scaleX(0)}}
+}
+@media(max-width:639px){
+ .hub-overview .metric-card{justify-content:flex-end}
+ #visao-geral ~ .history-card .data-table,
+ #recentTableBody{display:block;min-width:0;width:100%}
+ #visao-geral ~ .history-card thead{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+ #recentTableBody tr{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px 0;border-bottom:1px solid var(--hub-border)}
+ #recentTableBody td{white-space:normal;overflow-wrap:anywhere;padding:4px;border:0;font-size:14px}
+ #recentTableBody td:nth-child(5){grid-column:2;grid-row:1}
+ #recentTableBody td:nth-child(6){grid-column:2;grid-row:2/5;justify-self:end}
+ #recentTableBody td:nth-child(-n+4){grid-column:1}
+ #recentTableBody td:nth-child(4):before{content:'WhatsApp '}
+}

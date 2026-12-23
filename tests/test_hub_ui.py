@@ -133,6 +133,8 @@ def run():
             expect(page.locator(".mop-nav__panel")).to_be_visible()
             page.keyboard.press("Escape")
             expect(page.locator(".mop-nav__panel")).to_be_hidden()
+            expect(page.locator("#requestForm")).to_be_hidden()
+            page.locator(".welcome a").click()
             page.locator("#franchiseSearch").scroll_into_view_if_needed()
             page.locator("#franchiseSearch").fill("12345")
             expect(page.locator("#franchiseOptions")).to_be_visible()
