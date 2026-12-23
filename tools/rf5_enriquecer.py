@@ -84,12 +84,76 @@ def pdf_identity(data):
     dates=set(re.findall(r'\bData\s*:\s*(\d{2}/\d{2}/\d{4})\b',txt,re.I))
     return n,c,b,dates
 
+BASE = Path(__file__).resolve().parent
+MODEL_DIR = BASE / 'tessdata'
+MODEL_HASH = '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2'
+MODEL_URL = 'https://raw.githubusercontent.com/tesseract-ocr/tessdata_fast/main/eng.traineddata'
+
+class OCRUnavailable(Exception):
+    """Falha do ambiente. Nunca deve marcar documentos como inconclusivos."""
+
+def ensure_model(folder):
+    path = folder / 'eng.traineddata'
+    try:
+        if path.is_file() and path.stat().st_size == 4113088 and digest(path.read_bytes()) == MODEL_HASH:
+            return
+        print('Preparando o arquivo de idioma do OCR. Nenhum documento será enviado.')
+        with urllib.request.urlopen(MODEL_URL, timeout=60) as response:
+            data = response.read(4113089)
+        if digest(data) != MODEL_HASH:
+            raise OCRUnavailable('Arquivo de idioma inválido. Extraia novamente o pacote RF5.1.')
+        folder.mkdir(exist_ok=True)
+        with tempfile.TemporaryDirectory(dir=folder) as tmp:
+            part = Path(tmp) / 'eng.traineddata'
+            part.write_bytes(data)
+            part.replace(path)
+    except OSError as exc:
+        raise OCRUnavailable('Arquivo de idioma indisponível. Extraia o ZIP completo em uma pasta gravável ou confira o acesso ao GitHub.') from exc
+
+def read_image(png, ocr):
+    if not png.startswith(b'\x89PNG\r\n\x1a\n') or len(png)<24 or png[12:16]!=b'IHDR':
+        raise ValueError('png')
+    width=int.from_bytes(png[16:20],'big')
+    height=int.from_bytes(png[20:24],'big')
+    if not (0 < width <= 8192 and 0 < height <= 8192 and width*height <= 12000000):
+        raise ValueError('resolução')
+    if ocr:
+        # Compatibility with the original optional --ocr executable.
+        try:
+            run=subprocess.run([ocr,'stdin','stdout','--psm','6'],input=png,capture_output=True,check=True,timeout=40)
+            return run.stdout.decode('utf-8','replace')
+        except (OSError,subprocess.SubprocessError) as exc:
+            raise OCRUnavailable('O mecanismo externo falhou. Reinicie sem o parâmetro --ocr.') from exc
+    pix=fitz.Pixmap(png)
+    if pix.alpha:
+        pix=fitz.Pixmap(pix,0)
+    if pix.n != 3:
+        pix=fitz.Pixmap(fitz.csRGB,pix)
+    if width*height <= 3000000:
+        pix=fitz.Pixmap(pix,width*2,height*2)
+        pix.set_dpi(192,192)
+    try:
+        # Explicit model path keeps the OCR independent of PATH and TESSDATA_PREFIX.
+        directory='tessdata' if Path.cwd().resolve()==BASE else MODEL_DIR.as_posix()
+        pdf=pix.pdfocr_tobytes(language='eng',tessdata=directory)
+    except Exception as exc:
+        raise OCRUnavailable('Falha do OCR integrado. Confirme que a pasta tessdata foi extraída junto com o iniciador.') from exc
+    with fitz.open(stream=pdf,filetype='pdf') as doc:
+        return doc[0].get_text(sort=True)
+
+def preflight(ocr=None):
+    if not ocr:
+        ensure_model(MODEL_DIR)
+    with fitz.open() as doc:
+        page=doc.new_page(width=600,height=140)
+        page.insert_text((28,82),'TESTE LOCAL 4826',fontsize=32)
+        png=page.get_pixmap(dpi=144).tobytes('png')
+    if '4826' not in read_image(png,ocr):
+        raise OCRUnavailable('O teste de leitura falhou. Nenhum documento foi processado.')
+    print('OCR local aprovado.' if ocr else 'OCR integrado aprovado.',flush=True)
+
 def ocr_identity(png,ocr):
-    if not png.startswith(b'\x89PNG\r\n\x1a\n'):raise ValueError('png')
-    # OCR stays local; screenshot/PDF never leave the authorized machine.
-    with tempfile.TemporaryDirectory(prefix='rf5_') as tmp:
-        p=Path(tmp)/'situacao.png';p.write_bytes(png)
-        text=subprocess.run([ocr,str(p),'stdout','--psm','6'],capture_output=True,check=True,timeout=40).stdout.decode('utf-8','replace')
+    text=read_image(png,ocr)
     # A result row must contain both CPF and benefit, not a login or an input label.
     entries=set()
     for line in text.splitlines():
@@ -100,7 +164,7 @@ def ocr_identity(png,ocr):
     if len(entries)!=1:raise ValueError('ocr ambigua')
     return entries.pop()
 
-def validate_zip(name,blob,ref,ocr='tesseract'):
+def validate_zip(name,blob,ref,ocr=None):
     result=pending(name,ref,'revisao','documento_inconclusivo')
     m=PAT.fullmatch(name)
     if not m or not 0<len(blob)<=MAX_ZIP or digest(blob)!=m.group(6):
@@ -181,29 +245,64 @@ def cycle(api,batches,ocr,retry):
         try:
             row=validate_zip(name,api.download(name),ref,ocr);api.save(row);counts[row['situacao']]+=1
         except (RuntimeError,OSError):counts['erro']+=1
+        n=counts['validado']+counts['revisao']+counts['erro']
+        if n==1 or n%10==0:print(f"Conferidos nesta rodada: {n} | Validados: {counts['validado']} | Revisão: {counts['revisao']} | Erros: {counts['erro']}",flush=True)
     print('RF5 | '+' | '.join(f'{k}={v}' for k,v in counts.items()),flush=True)
 
 def main():
-    ap=argparse.ArgumentParser(description=__doc__);ap.add_argument('planilha',type=Path,nargs='+');ap.add_argument('--config',type=Path,default=Path(__file__).resolve().parents[1]/'js/config.js');ap.add_argument('--ocr',default='tesseract');ap.add_argument('--loop',action='store_true');ap.add_argument('--retry-review',action='store_true');args=ap.parse_args()
-    key=re.search(r'supabaseKey\s*:\s*["\']([^"\']+)["\']',args.config.read_text()).group(1)
+    config=BASE/'js/config.js'
+    if not config.exists():config=BASE.parent/'js/config.js'
+    ap=argparse.ArgumentParser(description=__doc__)
+    ap.add_argument('planilha',type=Path,nargs='*')
+    ap.add_argument('--config',type=Path,default=config)
+    ap.add_argument('--ocr',help='Executável de OCR opcional. Por padrão usa o leitor integrado.')
+    ap.add_argument('--testar-ocr',action='store_true')
+    ap.add_argument('--assistido',action='store_true')
+    ap.add_argument('--loop',action='store_true')
+    ap.add_argument('--retry-review',action='store_true')
+    args=ap.parse_args()
+    preflight(args.ocr)
+    if args.testar_ocr:return
+    if args.assistido and not args.planilha:
+        while True:
+            path=input('Arraste a planilha original (.xlsx) para esta janela e pressione Enter (vazio cancela): ').strip().strip('"')
+            if not path:return
+            sheet=Path(path)
+            if sheet.is_file() and sheet.suffix.lower()=='.xlsx':
+                args.planilha=[sheet]
+                break
+            print('Selecione um arquivo .xlsx existente.')
+    if not args.planilha:ap.error('Informe a planilha original.')
+    if not args.config.is_file():raise SystemExit('Configuração ausente. Extraia o pacote completo, incluindo a pasta js.')
+    conf=args.config.read_text(encoding='utf-8')
+    key=re.search(r'supabaseKey\s*:\s*["\']([^"\']+)["\']',conf).group(1)
     if not key.startswith(('eyJ','sb_publishable_')):raise SystemExit('Chave pública inválida.')
-    # For legacy JWT require anon role, never accept a service-role key.
     if key.startswith('eyJ'):
         import base64
         part=key.split('.')[1];claims=json.loads(base64.urlsafe_b64decode(part+'='*(-len(part)%4)))
         if claims.get('role')!='anon':raise SystemExit('Somente chave pública anon.')
-    subprocess.run([args.ocr,'--version'],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,check=True)
     batches={}
-    for sheet in args.planilha:batches.update(read_sheet(sheet))
-    api=API(key);pw=getpass.getpass('Senha da conta administrativa RF5 (não será salva): ')
+    try:
+        for sheet in args.planilha:batches.update(read_sheet(sheet))
+    except (OSError,ValueError,KeyError,zipfile.BadZipFile):
+        raise SystemExit('Planilha inválida ou inacessível. Confira a aba Export e as colunas A, B e D.') from None
+    print('Planilha lida. Use a senha da conta administrativa do site. A digitação ficará oculta.')
+    api=API(key)
+    pw=getpass.getpass('Senha de '+ADMIN+' (não será salva): ')
     try:api.login(pw)
+    except (RuntimeError,OSError) as e:
+        reason=str(e) if re.fullmatch(r'HTTP \d{3}',str(e)) else 'verifique a conexão e a permissão da conta'
+        raise SystemExit('Não foi possível entrar no site. '+reason+'.') from None
     finally:del pw
+    print('Acesso confirmado. Conferindo arquivos. Para encerrar, use Ctrl+C.',flush=True)
     while True:
         cycle(api,batches,args.ocr,args.retry_review)
         if not args.loop:break
+        print('Próxima verificação em 60 segundos.',flush=True)
         time.sleep(60)
 
 if __name__=='__main__':
     try:main()
-    except KeyboardInterrupt:print('RF5 encerrado; robô não afetado.')
-    except (OSError,RuntimeError,ValueError,AttributeError) as e:raise SystemExit('RF5 interrompido: verifique a configuração, a sessão e a conexão.') from None
+    except KeyboardInterrupt:print('RF5 encerrado. Robô não afetado.')
+    except OCRUnavailable as exc:raise SystemExit('RF5 interrompido. '+str(exc)) from None
+    except (OSError,RuntimeError,ValueError,AttributeError,EOFError):raise SystemExit('RF5 interrompido. Verifique a configuração, a sessão e a conexão.') from None
