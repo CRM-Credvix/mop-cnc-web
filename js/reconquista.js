@@ -19,18 +19,33 @@
   }
   async function download(item,btn){
     btn.disabled=true;
+    btn.setAttribute('aria-busy','true');
+    const label=btn.querySelector('span');
+    label.textContent='Validando…';
+    let stage='storage';
     try {
       const {data,error}=await bucket.download(item.name);
-      if(error)throw error;
+      if(error||!data)throw Error('storage');
+      stage='integrity';
       await check(data,item);
+      stage='browser';
       const a=document.createElement('a');
-      a.href=URL.createObjectURL(data);
+      const url=URL.createObjectURL(new Blob([data],{type:'application/zip'}));
+      a.href=url;
       a.download='Reconquista_L'+item.line+'_ADE'+item.ade+'_'+item.date+'_'+item.batch.slice(0,6)+'.zip';
-      document.body.append(a);a.click();a.remove();
-      setTimeout(()=>URL.revokeObjectURL(a.href),30000);
-      say('Download iniciado para a linha '+item.line+'. Confira os documentos no ZIP.');
-    } catch {say('Não foi possível validar o download. Atualize a lista e confira seu acesso.');}
-    finally{btn.disabled=false;}
+      document.body.append(a);
+      a.click();
+      setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},60000);
+      say('Download solicitado para a linha '+item.line+'. Confira os downloads do navegador.');
+    } catch(e){
+      const reason=stage==='storage'?'Falha ao obter o arquivo. Confira a sessão e a conexão.':stage==='integrity'?({size:'Tamanho inválido.',zip:'Formato ZIP inválido.',hash:'Assinatura SHA-256 divergente.'}[e.message]||'Não foi possível verificar a integridade.'):'O navegador não iniciou o download.';
+      say('Linha '+item.line+': '+reason);
+      label.textContent='Tentar novamente';
+    } finally{
+      btn.disabled=false;
+      btn.removeAttribute('aria-busy');
+      if(label.textContent==='Validando…')label.textContent='ZIP';
+    }
   }
   let page=1;
   function render(){
@@ -62,7 +77,10 @@
       const tag=document.createElement('span');tag.className=i.warn?'tag warn':'tag';
       tag.textContent=i.warn?'Aviso de ADE':'Disponível';cell('').append(tag);
       const btn=document.createElement('button');
-      btn.textContent='Baixar ZIP';btn.setAttribute('aria-label','Baixar ZIP da linha '+i.line);
+      btn.className='rf-download secondary';
+      btn.innerHTML='<svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg><span>ZIP</span>';
+      btn.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:8px;background:transparent;border-color:transparent;min-width:64px';
+      btn.setAttribute('aria-label','Baixar ZIP da linha '+i.line);
       btn.onclick=()=>download(i,btn);cell('').append(btn);$('rows').append(tr);
     }
   }
