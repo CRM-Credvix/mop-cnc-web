@@ -1,0 +1,27 @@
+name: RF5 | Synthetic regression
+on:
+  push:
+    branches: ['rf5/metadados-identidade']
+    paths:
+      - '.github/workflows/rf5-test.yml'
+      - 'reconquista.html'
+      - 'js/reconquista.js'
+      - 'css/reconquista.css'
+      - 'tools/rf5*'
+      - 'tools/test_rf5*'
+permissions:
+  contents: read
+jobs:
+  rf5:
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: python -m pip install playwright==1.62.0 openpyxl==3.1.5 PyMuPDF==1.26.6
+      - run: python -m playwright install --with-deps chromium
+      - run: node --check js/reconquista.js
+      - run: python tools/test_rf5_worker.py
+      - run: python tools/test_rf5_ui.py
