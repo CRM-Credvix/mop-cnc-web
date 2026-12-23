@@ -12,13 +12,13 @@
   const isCadastro = /(?:^|\/)cadastro-colaboradores\.html$/i.test(location.pathname);
   const routes = ['gestao', 'acompanhamento', 'auditoria'];
   const menu = Object.freeze([
-    {id:'overview',label:'Visão geral',icon:'▦',href:'app.html#visao-geral'},
-    {id:'app',label:'Nova solicitação',icon:'⌂',href:'app.html#nova-solicitacao'},
-    {id:'history',label:'Histórico de emissões',icon:'◷',href:'historico.html'},
-    {id:'help',label:'Ajuda',icon:'?',href:'app.html#ajuda'},
-    {id:'cadastro',label:'Cadastro de colaboradores',icon:'+',href:'cadastro-colaboradores.html',admin:true},
-    {id:'gestao',label:'Padronização DNA',icon:'◇',href:'perfis-dna.html#gestao',admin:true},
-    {id:'esforco',label:'Inteligência de Esforço',icon:'▥',href:'esforco-live.html',admin:true}
+    {id:'overview',label:'Visão geral',href:'app.html#visao-geral'},
+    {id:'app',label:'Nova solicitação',href:'app.html#nova-solicitacao'},
+    {id:'history',label:'Histórico de emissões',href:'historico.html'},
+    {id:'help',label:'Ajuda',href:'app.html#ajuda'},
+    {id:'cadastro',label:'Cadastro de colaboradores',href:'cadastro-colaboradores.html',admin:true},
+    {id:'gestao',label:'Padronização DNA',href:'perfis-dna.html#gestao',admin:true},
+    {id:'esforco',label:'Inteligência de Esforço',href:'esforco-live.html',admin:true}
   ]);
 
   const normalize = value => String(value||'').trim().toLowerCase();
@@ -52,17 +52,14 @@
     return location.hash==='#ajuda'?'help':location.hash==='#nova-solicitacao'?'app':'overview';
   }
 
-  const paths={
-    overview:'<rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/>',
-    app:'<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/>',
-    history:'<path d="M3 12a9 9 0 1 0 3-6.7L3 8m0-5v5h5"/><path d="M12 7v5l3 2"/>',
-    help:'<circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 3c-1 .5-1 1-1 2m0 3h.01"/>',
-    cadastro:'<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M19 8v6m-3-3h6"/>',
-    gestao:'<path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11z"/><path d="m9 12 2 2 4-4"/>'
-  ,
-    esforco:'<path d="M3 3v18h18M8 16v-4m5 4V5m5 11V9"/>',
-    reconquista:'<path d="M3 11a9 9 0 1 1 3 8M3 4v7h7m-1 2 3 3 5-6"/>'
+  const icons={
+    overview:'layout-dashboard',app:'file-plus-2',history:'history',
+    esforco:'chart-no-axes-combined',reconquista:'folder-search-2',
+    cadastro:'users-round',gestao:'sliders-horizontal',help:'circle-help'
   };
+  function icon(name){
+    return '<svg class="cv-icon" width="22" height="22" aria-hidden="true"><use href="icons.svg#'+name+'"/></svg>';
+  }
   function menuItem(item) {
     const sameDocument=isDna&&routes.includes(item.id);
     const tag=sameDocument?'button':'a';
@@ -70,7 +67,7 @@
     const current=item.id===route();
     const label=item.label;
     return `<${tag} class="mop-nav__item${sameDocument?' dna-side-link':''}${current?' is-active':''}" data-mop-route="${item.id}" ${attributes} title="${label}" aria-label="${label}"${current?' aria-current="page"':''}>
-      <span class="mop-nav__icon" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${paths[item.id]}</svg></span>
+      <span class="mop-nav__icon" aria-hidden="true">${icon(icons[item.id])}</span>
       <span class="mop-nav__label">${label}</span>
 
     </${tag}>`;
@@ -81,7 +78,7 @@
     if (!host) return;
     const role=accessRole(displayEmail);
     const emissionItems=role==='rh'?[]:menu.filter(item=>!item.admin);
-    if(canRF) emissionItems.push({id:'reconquista',label:'Reconquista Fácil',icon:'⇩',href:'reconquista.html'});
+    if(canRF) emissionItems.push({id:'reconquista',label:'Reconquista Fácil',href:'reconquista.html'});
     const adminItems=(role==='admin'||normalize(displayEmail)==='operacional@credvix.com')
       ? menu.filter(item=>item.admin)
       : role==='rh'
@@ -101,13 +98,12 @@
       <div class="mop-nav__backdrop" data-mop-nav-dismiss aria-hidden="true"></div>
       <div class="mop-nav__panel" id="mop-nav-panel">
         <a class="mop-nav__brand" href="${homeHref}" aria-label="CREDVIX HUB — início"><span>CRED</span><strong>VIX</strong><small>HUB</small></a>
-        ${group('Início',['overview'])}
-        ${group('Emissões',['app','history'])}
+        ${group('Principal',['overview','app','history'])}
         ${group('Comercial',['esforco','reconquista'])}
         ${group('Pessoas',['cadastro','gestao'])}
-        ${group('Suporte',['help'])}
+        <div class="nav-end">${group('Suporte',['help'])}</div>
         <button type="button" class="rail-toggle" aria-controls="mop-nav-panel">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="m14 6-6 6 6 6M4 4v16"/></svg>
+          ${icon('panel-left-close')}
           <span class="mop-nav__label">Recolher menu</span>
         </button>
       </div>`;
@@ -137,7 +133,7 @@
     if (!el) return;
     el.innerHTML=`
       <div class="mop-topbar__leading">
-        <button class="mop-nav__toggle" type="button" aria-controls="mop-nav-panel" aria-expanded="false" aria-label="Abrir menu" title="Abrir menu"><span aria-hidden="true">☰</span></button>
+        <button class="mop-nav__toggle" type="button" aria-controls="mop-nav-panel" aria-expanded="false" aria-label="Abrir menu" title="Abrir menu">${icon('menu')}</button>
         <p class="breadcrumb" id="${isDna?'dnaBreadcrumb':'mopBreadcrumb'}"></p>
       </div>
       <div class="topbar-actions mop-topbar-actions">
@@ -145,7 +141,7 @@
           <span class="avatar" aria-hidden="true">CV</span>
           <div class="mop-identity"><strong id="userName"></strong><small id="mopUserSubtitle">Identidade em verificação</small></div>
         </div>
-        <button class="button button--ghost button--sm" id="logoutButton" type="button">Sair</button>
+        <button class="button button--ghost button--sm" id="logoutButton" type="button">${icon('log-out')} Sair</button>
       </div>`;
     const toggle=$('.mop-nav__toggle');
     toggle?.addEventListener('click',()=>document.body.classList.contains('mop-nav--open')?closeDrawer():openDrawer());

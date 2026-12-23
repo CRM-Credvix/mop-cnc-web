@@ -50,9 +50,9 @@
     switcher.setAttribute('aria-label', 'Tema da interface');
 
     const options = [
-      ['light', '☀', 'Claro'],
-      ['system', '◐', 'Sistema'],
-      ['dark', '☾', 'Escuro']
+      ['light', 'sun', 'Claro'],
+      ['system', 'monitor', 'Sistema'],
+      ['dark', 'moon', 'Escuro']
     ];
 
     for (const [value, icon, label] of options) {
@@ -62,7 +62,7 @@
       button.dataset.themeChoice = value;
       button.setAttribute('aria-label', `Tema ${label}`);
       button.setAttribute('title', `Tema ${label}`);
-      button.innerHTML = `<span class="theme-choice-icon" aria-hidden="true">${icon}</span><span class="theme-choice-label">${label}</span>`;
+      button.innerHTML = `<span class="theme-choice-icon" aria-hidden="true"><svg width="16" height="16" aria-hidden="true" class="cv-icon"><use href="icons.svg#${icon}"/></svg></span><span class="theme-choice-label">${label}</span>`;
       button.addEventListener('click', () => applyTheme(value, true));
       switcher.appendChild(button);
     }
