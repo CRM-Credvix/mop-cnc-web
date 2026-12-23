@@ -59,3 +59,22 @@ html[data-theme=dark] #rf{--surface:#29231f;--ink:#fffaf7;--muted:#d2c7bf;--rim:
 #rf button:disabled{cursor:default}
 @media(max-width:800px){#rf .stats{gap:6px}#rf .stats>div{display:flex;flex-direction:column;align-items:flex-start;justify-content:space-between;padding:12px}#rf .stats i{display:none}#rf .stats span{font-size:12px}#rf .stats strong{font-size:22px}#rf .rf-head #sync{order:3;width:100%}}
 @media(max-width:600px){#rf .filters label:first-child{flex-basis:100%}#rf td:nth-child(3):before{content:"Promessa ";display:block;font-size:12px}#rf td:nth-child(4):before{content:"Publicado ";display:block;font-size:12px}#rf td:last-child{grid-column:auto}#rf td{padding:8px 1px}#rf .stats>div{padding:10px 7px}}
+
+#rf{max-width:1600px}
+#rf .filters label:has(#query){flex:2.5;min-width:min(250px,100%)}
+#rf .rf-client{white-space:normal;min-width:180px;font-weight:600;overflow-wrap:anywhere;font-variant-numeric:normal}
+#rf .rf-status{white-space:normal;min-width:130px}
+#rf .rf-status .tag{display:table;margin:3px 0;white-space:nowrap}
+#rf .tag.pending{background:var(--cvx-neutral-100);color:var(--cvx-neutral-700)}
+#rf .tag.review{background:var(--cvx-review-bg);color:var(--cvx-review)}
+#rf #metadataNotice{background:var(--soft);border-left:3px solid var(--accent);padding:10px 12px;color:var(--muted);font-size:13px;border-radius:var(--cvx-radius-sm)}
+@media(max-width:600px){
+  #rf .filters label:has(#query){min-width:0}
+  #rf .scroll{max-height:none}
+  #rf tr{gap:4px 10px}
+  #rf td[data-label]:before{content:attr(data-label) !important;display:block;font-size:12px;font-weight:600;color:var(--muted);margin-bottom:4px}
+  #rf td.rf-client{grid-column:1/-1;grid-row:1;min-width:0}
+  #rf td.rf-status{min-width:0}
+  #rf td:last-child{grid-column:1/-1}
+  #rf td:last-child:before{display:none}
+}
