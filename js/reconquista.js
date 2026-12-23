@@ -32,17 +32,33 @@
     } catch {say('Não foi possível validar o download. Atualize a lista e confira seu acesso.');}
     finally{btn.disabled=false;}
   }
+  let page=1;
   function render(){
     const q=$('query').value.trim(),day=$('day').value;
     const rows=items.filter(i=>i.batch===$('batch').value&&(!day||day===i.date)&&
       (!$('warning').checked||i.warn)&&(!q||String(i.line)===q||i.ade.endsWith(q)));
     $('rows').replaceChildren();
-    $('count').textContent=rows.length?rows.length+' arquivo(s) • '+rows.filter(i=>i.warn).length+' com aviso de ADE':
-      items.length?'Nenhum resultado para estes filtros.':'Nenhum documento publicado.';
-    for(const i of rows.sort((a,b)=>a.line-b.line)){
+    const current=items.filter(i=>i.batch===$('batch').value);
+    $('lots').textContent=new Set(items.map(i=>i.batch)).size;
+    $('zips').textContent=current.length;
+    $('alerts').textContent=current.filter(i=>i.warn).length;
+    const total=Math.max(1,Math.ceil(rows.length/25));
+    page=Math.max(1,Math.min(page,total));
+    const offset=(page-1)*25;
+    $('pages').hidden=total===1;
+    $('page').textContent=page+' de '+total;
+    $('prev').disabled=page===1;
+    $('next').disabled=page===total;
+    $('empty').hidden=!!rows.length;
+    $('emptyTitle').textContent=items.length?'Nenhum resultado':'Aguardando a primeira publicação';
+    $('emptyText').textContent=items.length?'Limpe os filtros ou selecione outro lote.':'Assim que o robô publicar um ZIP, ele aparecerá aqui.';
+    document.querySelector('#rf .scroll').hidden=!rows.length;
+    $('count').textContent=rows.length?(offset+1)+'–'+Math.min(offset+25,rows.length)+' de '+rows.length+' arquivos':'';
+    for(const i of rows.sort((a,b)=>a.line-b.line).slice(offset,offset+25)){
       const tr=document.createElement('tr');
       function cell(txt){const td=document.createElement('td');td.textContent=txt;tr.append(td);return td;}
       cell(i.line);cell(i.ade);cell(i.date.split('-').reverse().join('/'));
+      cell(new Date(i.created).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short',timeZone:'America/Sao_Paulo'}));
       const tag=document.createElement('span');tag.className=i.warn?'tag warn':'tag';
       tag.textContent=i.warn?'Aviso de ADE':'Disponível';cell('').append(tag);
       const btn=document.createElement('button');
@@ -61,6 +77,9 @@
       }
       if(data.length<100)break;
     }
+    $('sync').textContent='Atualizado às '+new Date().toLocaleTimeString('pt-BR',{hour:'2-digit',minute:'2-digit'});
+    const existing=new Set(items.map(i=>i.name));
+    if(!prefer&&items.length===next.length&&next.every(x=>existing.has(x.name))&&$('batch').options.length)return;
     items=next.sort((a,b)=>String(b.created).localeCompare(String(a.created)));
     const sel=$('batch'),prev=prefer||sel.value;
     sel.replaceChildren();
@@ -69,13 +88,16 @@
       seen.add(i.batch);
       sel.add(new Option(new Date(i.created).toLocaleDateString('pt-BR')+' · '+i.batch.slice(0,8),i.batch));
     }
+    if(!seen.size)sel.add(new Option('Sem lotes',''));
+    sel.disabled=!seen.size;
     if(seen.has(prev))sel.value=prev;
     render();
   }
-  async function refresh(){
+  async function refresh(auto=false){
+    if(sending||$('refresh').disabled)return;
     $('refresh').disabled=true;
-    try{await list();say('Área privada. Mantenha os arquivos em local protegido.');}
-    catch{items=[];render();say('Falha ao consultar documentos. Confira sua sessão e tente atualizar.');}
+    try{await list();if(auto!==true)say('');}
+    catch{items=[];$('batch').replaceChildren();$('sync').textContent='Sem atualização';render();$('empty').hidden=true;say('Falha ao consultar documentos. Confira sua sessão e tente atualizar.');}
     finally{$('refresh').disabled=false;}
   }
   function selection(){
@@ -127,7 +149,7 @@
   }
   async function start(){
     const {data,error}=await client.auth.getUser();
-    if(error||!data.user){location.replace('index.html');return;}
+    if(error||!data.user){location.replace('index.html?destino=reconquista');return;}
     account=data.user.id;
     window.MOP_SHELL.setUser(data.user);
     const crumb=document.getElementById('mopBreadcrumb');
@@ -141,7 +163,11 @@
     if(result.error)throw result.error;
     if(!result.data){say('Esta conta não tem acesso ao Reconquista Fácil.');return;}
     $('private').hidden=false;
-    for(const id of ['batch','day','query','warning'])$(id).oninput=render;
+    for(const id of ['batch','day','query','warning'])$(id).oninput=()=>{page=1;render();};
+    $('prev').onclick=()=>{page--;render();};
+    $('next').onclick=()=>{page++;render();};
+    $('clear').onclick=()=>{page=1;$('query').value=$('day').value='';$('warning').checked=false;render();};
+    setInterval(()=>{if(!document.hidden&&!$('private').hidden)refresh(true);},30000);
     $('refresh').onclick=refresh;
     if(result.data.publicar){
       $('publisher').hidden=false;$('files').onchange=selection;$('send').onclick=publish;
