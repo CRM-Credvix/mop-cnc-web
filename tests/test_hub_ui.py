@@ -301,7 +301,7 @@ def run():
             expect(page.locator("#dashboard")).to_be_hidden()
             expect(page.locator("#strip")).to_have_text("")
             page.locator("#periodChoice").select_option("month")
-            page.locator("#applyPeriod").click()
+            expect(page.locator("#applyPeriod")).to_be_hidden()
             expect(page.locator("#strip .value").first).to_have_text("300")
             expect(page.locator("#matrix-title")).to_have_text("Matriz de ritmo")
             expect(page.locator("#pulsebar")).to_be_visible()
@@ -316,6 +316,47 @@ def run():
             expect(page.locator("#main")).to_be_hidden()
             assert not err,err
             c.close()
+        for name in ['crm','operacional','gerencia','marielen','daiellysilva','mfernanda','rh','operador']:
+            admin=name in ('crm','operacional')
+            rf=admin or name=='gerencia'
+            c,page,err=new_page(browser,1440,name+'@credvix.com')
+            page.goto(BASE+'app.html')
+            expect(page.locator('#cadastroShell' if name=='rh' else '#metricSent')).to_be_visible()
+            routes=set(page.locator('[data-mop-route]').evaluate_all('els=>els.map(el=>el.dataset.mopRoute)'))
+            expected={'overview','app','history','help'}
+            if admin: expected.update(['cadastro','gestao'])
+            if rf: expected.add('reconquista')
+            if name!='operador': expected.add('esforco')
+            if name=='rh': expected={'cadastro'}
+            assert routes==expected,(name,routes,expected)
+            page.locator('.rail-toggle').click()
+            expect(page.locator('.rail-toggle')).to_have_attribute('aria-expanded','false')
+            page.reload()
+            expect(page.locator('.rail-toggle')).to_have_attribute('aria-expanded','false')
+            page.locator('.rail-toggle').click()
+            paths=['reconquista.html']
+            if name!='rh': paths+=['app.html#visao-geral','app.html#nova-solicitacao','app.html#ajuda','historico.html','pedido.html?id=1']
+            if admin or name=='rh': paths+=['cadastro-colaboradores.html']
+            if admin: paths+=['perfis-dna.html']
+            if name=='crm': paths+=['senha.html']
+            for path in paths:
+                page.goto(BASE+path)
+                if path.startswith('app.html'):
+                    expect(page.locator('#'+path.split('#')[1])).to_be_visible()
+                    expect(page.locator('#requestForm')).to_be_visible(visible=path.endswith('nova-solicitacao'))
+                if path=='reconquista.html':
+                    expect(page.locator('#private')).to_be_visible(visible=rf)
+                    expect(page.locator('#publisher')).to_be_visible(visible=name=='crm')
+                if path=='senha.html': expect(page.locator('#passwordForm')).to_be_visible()
+                for w in [320,390,768,1024,1366,1440,1920]:
+                    page.set_viewport_size({'width':w,'height':844})
+                    for theme in ['light','dark','system']:
+                        page.evaluate('(t)=>window.MOPTheme?.setPreference(t)',theme)
+                        try: check_width(page)
+                        except AssertionError as error: raise AssertionError((path,name,w,theme,error))
+            assert not err,(name,err)
+            c.close()
+            print("PASS navigation and layouts",name)
         browser.close()
 
 try:
