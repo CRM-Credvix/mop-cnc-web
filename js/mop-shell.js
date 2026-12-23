@@ -6,6 +6,8 @@
   const ADMIN_EMAIL = 'crm@credvix.com';
   const RH_EMAIL = 'rh@credvix.com';
   const VERSION = 'v2026-12-14-operacional';
+  const isRF=location.pathname.endsWith('/reconquista.html');
+  let canRF=false;
   const isDna = /(?:^|\/)perfis-dna\.html$/i.test(location.pathname);
   const isCadastro = /(?:^|\/)cadastro-colaboradores\.html$/i.test(location.pathname);
   const routes = ['gestao', 'acompanhamento', 'auditoria'];
@@ -39,6 +41,7 @@
   const $ = selector => document.querySelector(selector);
 
   function route() {
+    if (isRF) return 'reconquista';
     if (isCadastro) return 'cadastro';
     if (isDna) {
       const key=location.hash.slice(1).toLowerCase();
@@ -67,6 +70,7 @@
     if (!host) return;
     const role=accessRole(displayEmail);
     const emissionItems=role==='rh'?[]:menu.filter(item=>!item.admin);
+    if(canRF) emissionItems.push({id:'reconquista',label:'Reconquista Fácil',icon:'⇩',href:'reconquista.html'});
     const adminItems=(role==='admin'||normalize(displayEmail)==='operacional@credvix.com')
       ? menu.filter(item=>item.admin)
       : role==='rh'
@@ -157,6 +161,12 @@
   function setUser(user) {
     const email=typeof user==='string'?user:user?.email;
     if(!email)return;
+    canRF=false;
+    if(window.MOP_SUPABASE?.from) {
+      window.MOP_SUPABASE.from('rf_acessos').select('usuario').maybeSingle().then(({data,error})=>{
+        if(!error && data && verifiedEmail===email){canRF=true;renderSidebar();}
+      }).catch(()=>{});
+    }
     verifiedEmail=email;displayEmail=email;cachedEmail=email;
     try{sessionStorage.setItem(CACHE_KEY,JSON.stringify({email,when:Date.now()}));}catch(_){}
     setDisplayedUser(email);
@@ -166,7 +176,7 @@
     if(document.body.classList.contains('mop-nav--open'))closeDrawer();
   }
   function clearUser() {
-    verifiedEmail=null;cachedEmail=null;displayEmail=null;
+    canRF=false;verifiedEmail=null;cachedEmail=null;displayEmail=null;
     try{sessionStorage.removeItem(CACHE_KEY);}catch(_){}
     closeDrawer();setDisplayedUser(null);renderSidebar();syncRoute();
   }
@@ -177,7 +187,7 @@
     const logout=$('#logoutButton');
     if(logout){
       logout.addEventListener('click',clearUser,{capture:true});
-      if(isDna||isCadastro)logout.addEventListener('click',async()=>{await window.MOP_SUPABASE.auth.signOut({scope:'local'});location.replace('index.html');});
+      if(isDna||isCadastro||isRF)logout.addEventListener('click',async()=>{await window.MOP_SUPABASE.auth.signOut({scope:'local'});location.replace('index.html');});
     }
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape'&&document.body.classList.contains('mop-nav--open')){event.preventDefault();closeDrawer();}
