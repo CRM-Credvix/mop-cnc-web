@@ -246,3 +246,20 @@ html[data-theme='dark'] .mop-shared-topbar .mop-identity small { color: #b8ada7;
   body .mop-shell .mop-identity small { display:none; }
   body .mop-shell #logoutButton { flex:0 0 auto; }
 }
+/* Navigation shared by the authenticated pages */
+.mop-nav__brand small{font:700 12px Montserrat,sans-serif;letter-spacing:.06em;color:#ffac69;border:1px solid #95532c;padding:3px 6px;margin-left:8px;border-radius:6px}
+.mop-nav__panel .mop-nav__links{flex:none;gap:3px;margin-bottom:16px}
+.mop-nav__panel .mop-nav__section{text-transform:uppercase;color:#c6bbb4;margin-bottom:2px}
+.mop-nav__panel .mop-nav__item{min-height:44px;height:auto;font-size:14px}
+.rail-toggle{display:none}
+@media(min-width:1024px){
+ .rail-toggle{display:flex;align-items:center;gap:12px;background:none;color:#eee8e4;border:0;border-top:1px solid #50463e;min-height:48px;margin-top:auto;padding:10px;cursor:pointer}
+ .rail-toggle:hover{color:#ffac69}
+ .compact-nav .rail-toggle svg{transform:rotate(180deg)}
+ .compact-nav{--mop-sidebar-w:76px}
+ .compact-nav .mop-nav__panel{padding-inline:8px;align-items:center}
+ .compact-nav .mop-nav__brand{font-size:13px;padding:0;align-self:center}
+ .compact-nav .mop-nav__brand small,.compact-nav .mop-nav__label,.compact-nav .mop-nav__section{display:none}
+ .compact-nav .mop-nav__panel .mop-nav__item{grid-template-columns:20px;justify-content:center;width:48px;padding:10px}
+}
+@media(min-width:640px) and (max-width:1023px){.mop-nav__brand small{display:none}}
