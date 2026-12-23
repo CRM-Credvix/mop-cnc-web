@@ -331,6 +331,9 @@ def run():
             assert routes==expected,(name,routes,expected)
             page.locator('.rail-toggle').click()
             expect(page.locator('.rail-toggle')).to_have_attribute('aria-expanded','false')
+            assert page.locator('.mop-nav').bounding_box()['width']<=80
+            assert page.locator('.mop-nav__icon svg').evaluate_all(
+                '(icons)=>icons.length>0 && icons.every(icon=>icon.getBBox().width>0)')
             page.reload()
             expect(page.locator('.rail-toggle')).to_have_attribute('aria-expanded','false')
             page.locator('.rail-toggle').click()
