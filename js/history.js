@@ -26,7 +26,7 @@ window.MOP_EMISSOES.mountHistory = async function(user, {signal}={}){
       <tr><td><strong>#${D.escapeHtml(D.pedidoNumero(x))}</strong></td><td>${D.formatDate(x.criado_em)}</td>
       <td><strong>${D.escapeHtml(x.franquia_codigo)}</strong><br><small>${D.escapeHtml(x.franquia_nome)}</small></td>
       <td>${D.escapeHtml(x.whatsapp)}</td><td>${D.statusBadge(x.status)}</td>
-      <td><a class="table-action" aria-label="Ver detalhes do pedido" title="Ver detalhes" href="pedido.html?id=${encodeURIComponent(x.id)}">↗</a></td></tr>`).join('');
+      <td><a class="table-action" aria-label="Ver detalhes do pedido" title="Ver detalhes" href="pedido.html?id=${encodeURIComponent(x.id)}"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#chevron-right"/></svg></a></td></tr>`).join('');
     empty.hidden=rows.length>0;empty.textContent=invalid?'A data inicial deve ser anterior ou igual à data final.':'Nenhum pedido encontrado com os filtros atuais.';
     count.textContent=rows.length?`${offset+1}–${Math.min(offset+pageSize,rows.length)} de ${rows.length} pedidos`:'0 pedidos';
     prev.disabled=page===0;next.disabled=offset+pageSize>=rows.length;

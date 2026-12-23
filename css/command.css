@@ -1,0 +1,79 @@
+/* Keep the draft mounted while navigating between emission views. */
+html:not([data-hub-view="app"]) :is(#nova-solicitacao,.request-card),
+html:not([data-hub-view="help"]) #ajuda,
+html:is([data-hub-view="app"],[data-hub-view="help"]) #visao-geral,
+html[data-hub-view="help"] #visao-geral ~ .history-card{display:none}
+#visao-geral,#nova-solicitacao,#ajuda{scroll-margin-top:90px}
+.hub-overview{grid-template-columns:minmax(0,1fr);gap:20px;margin-bottom:20px}
+@media(max-width:639px){
+
+ #visao-geral ~ .history-card .data-table,
+ #recentTableBody{display:block;min-width:0;width:100%}
+ #visao-geral ~ .history-card thead{position:absolute;clip-path:inset(50%);width:1px;overflow:hidden}
+ #recentTableBody tr{display:grid;grid-template-columns:1fr auto;align-items:center;padding:12px 0;border-bottom:1px solid var(--hub-border)}
+ #recentTableBody td{white-space:normal;overflow-wrap:anywhere;padding:4px;border:0;font-size:14px}
+ #recentTableBody td:nth-child(5){grid-column:2;grid-row:1}
+ #recentTableBody td:nth-child(6){grid-column:2;grid-row:2/5;justify-self:end}
+ #recentTableBody td:nth-child(-n+4){grid-column:1}
+ #recentTableBody td:nth-child(4):before{content:'WhatsApp '}
+}
+.welcome{border-radius:20px;padding:26px 32px;color:#fff;background:url(../hub-art.svg) right 4% center/auto 100% no-repeat,linear-gradient(110deg,#171411 30%,#403832)}
+.welcome h1{font:700 clamp(28px,2.6vw,38px)/1.15 Montserrat,sans-serif;letter-spacing:-.04em;color:white;margin:0}
+.welcome p{font-size:16px;color:#eee8e3;margin:6px 0 20px}
+.welcome .button{background:#F27010;color:#171411;gap:8px;min-height:46px;padding:0 19px;font-weight:700;border:none}
+.welcome .button:hover{background:#F99503}
+.welcome .button:focus-visible{outline-color:white}
+.shortcuts{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.shortcuts:has([hidden]){grid-template-columns:repeat(2,minmax(0,1fr))}
+.shortcuts .hub-quick{display:flex;align-items:center;gap:12px;font-size:15px;background:var(--hub-card);color:var(--hub-text);padding:14px 16px;min-height:68px}
+.shortcuts .hub-quick[hidden]{display:none}
+.hub-quick svg:first-child{color:var(--hub-accent);width:24px;height:24px}
+.hub-quick svg:last-child{margin-left:auto;width:18px;color:var(--hub-muted)}
+.shortcuts .hub-quick:hover{color:var(--hub-accent);border-color:currentColor}
+.overview-report.card{padding:22px 26px;margin:0}
+.overview-report header{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.overview-report h2{font:700 19px Montserrat,sans-serif;margin:0}
+#hubChartText{color:var(--hub-muted);font-size:14px}
+#hubChart{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+#hubChart>span{padding:0 22px;border-left:1px solid var(--hub-border)}
+#hubChart>span:first-child{padding-left:0;border:none}
+#hubChart>span:last-child{padding-right:0}
+.state-label{display:flex;align-items:center;gap:10px;font-weight:600;font-size:14px;line-height:1.2}
+.state-label svg{color:var(--series);background:color-mix(in srgb,var(--series) 12%,transparent);padding:8px;border-radius:12px;width:38px;height:38px}
+#hubChart strong{display:inline-block;font:700 32px Montserrat,sans-serif;margin:10px 8px 10px 0}
+#hubChart b{font-size:14px;color:var(--hub-muted);font-variant-numeric:tabular-nums}
+#hubChart i{display:block;height:7px;border-radius:6px;background:linear-gradient(to right,var(--series) var(--share,0%),var(--hub-border) var(--share,0%))}
+#visao-geral ~ .history-card .section-heading h2{margin:0}
+#visao-geral ~ .history-card .section-heading .text-link{display:inline-flex;align-items:center;gap:8px;min-height:44px}
+#recentTableBody .table-action{border:none;background:transparent;color:var(--hub-accent)}
+@media(max-width:1240px){
+ .shortcuts,#hubChart{grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+ #hubChart>span{border:0;padding:0}
+ .welcome{background-size:auto 78%,cover;background-position:right center,center}
+}
+@media(max-width:720px){
+ .welcome{padding:22px;background-size:54% auto,cover;background-position:right -40px center,center}
+ .welcome p{max-width:60%;font-size:14px}
+ .shortcuts{gap:10px}
+ .shortcuts .hub-quick{flex-direction:column;align-items:start;position:relative;gap:8px;padding:13px;font-size:14px;overflow-wrap:anywhere}
+ .shortcuts .hub-quick svg:last-child{position:absolute;right:12px;top:12px}
+ .overview-report.card{padding:16px}
+ .state-label{flex-direction:column;align-items:start;min-height:80px;font-size:13px;overflow-wrap:anywhere}
+ #hubChart strong{font-size:26px}
+}
+@media(max-width:370px){.welcome{background-position:right -54px top 12px,center}.welcome .button{padding-inline:12px}}
+@media(prefers-reduced-motion:no-preference){
+ #hubChart i{animation:share-in .3s cubic-bezier(.22,1,.36,1);transform-origin:left}
+ @keyframes share-in{from{transform:scaleX(0)}}
+ .hub-quick svg:last-child{transition:transform .15s}
+ .hub-quick:hover svg:last-child{transform:translate(2px,-2px)}
+}
+.request-card + .history-card{margin-top:20px}
+.request-card .request-form{align-items:start}
+.request-card .form-action{padding-top:26px}
+.detail-top .cv-icon{transform:rotate(180deg)}
+.timeline-dot .cv-icon{width:16px;height:16px}
+@media(max-width:1120px){
+ .request-card .request-form{grid-template-columns:minmax(0,1fr)}
+ .request-card .form-action{padding-top:0}
+}

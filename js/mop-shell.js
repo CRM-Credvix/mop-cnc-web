@@ -12,13 +12,13 @@
   const isCadastro = /(?:^|\/)cadastro-colaboradores\.html$/i.test(location.pathname);
   const routes = ['gestao', 'acompanhamento', 'auditoria'];
   const menu = Object.freeze([
-    {id:'overview',label:'Visão geral',icon:'▦',href:'app.html#visao-geral'},
-    {id:'app',label:'Nova solicitação',icon:'⌂',href:'app.html#nova-solicitacao'},
-    {id:'history',label:'Histórico de emissões',icon:'◷',href:'historico.html'},
-    {id:'help',label:'Ajuda',icon:'?',href:'app.html#ajuda'},
-    {id:'cadastro',label:'Cadastro de colaboradores',icon:'+',href:'cadastro-colaboradores.html',admin:true},
-    {id:'gestao',label:'Padronização DNA',icon:'◇',href:'perfis-dna.html#gestao',admin:true},
-    {id:'esforco',label:'Inteligência de Esforço',icon:'▥',href:'esforco-live.html',admin:true}
+    {id:'overview',label:'Visão geral',href:'app.html#visao-geral'},
+    {id:'app',label:'Nova solicitação',href:'app.html#nova-solicitacao'},
+    {id:'history',label:'Histórico de emissões',href:'historico.html'},
+    {id:'help',label:'Ajuda',href:'app.html#ajuda'},
+    {id:'cadastro',label:'Cadastro de colaboradores',href:'cadastro-colaboradores.html',admin:true},
+    {id:'gestao',label:'Padronização DNA',href:'perfis-dna.html#gestao',admin:true},
+    {id:'esforco',label:'Inteligência de Esforço',href:'esforco-live.html',admin:true}
   ]);
 
   const normalize = value => String(value||'').trim().toLowerCase();
@@ -52,6 +52,14 @@
     return location.hash==='#ajuda'?'help':location.hash==='#nova-solicitacao'?'app':'overview';
   }
 
+  const icons={
+    overview:'layout-dashboard',app:'file-plus-2',history:'history',
+    esforco:'chart-no-axes-combined',reconquista:'folder-search-2',
+    cadastro:'users-round',gestao:'sliders-horizontal',help:'circle-help'
+  };
+  function icon(name){
+    return '<svg class="cv-icon" width="22" height="22" aria-hidden="true"><use href="icons.svg#'+name+'"/></svg>';
+  }
   function menuItem(item) {
     const sameDocument=isDna&&routes.includes(item.id);
     const tag=sameDocument?'button':'a';
@@ -59,9 +67,9 @@
     const current=item.id===route();
     const label=item.label;
     return `<${tag} class="mop-nav__item${sameDocument?' dna-side-link':''}${current?' is-active':''}" data-mop-route="${item.id}" ${attributes} title="${label}" aria-label="${label}"${current?' aria-current="page"':''}>
-      <span class="mop-nav__icon" aria-hidden="true">${item.icon}</span>
+      <span class="mop-nav__icon" aria-hidden="true">${icon(icons[item.id])}</span>
       <span class="mop-nav__label">${label}</span>
-      ${item.id==='gestao'?'<span class="mop-nav__badge" aria-hidden="true">🔒</span>':''}
+
     </${tag}>`;
   }
 
@@ -70,7 +78,7 @@
     if (!host) return;
     const role=accessRole(displayEmail);
     const emissionItems=role==='rh'?[]:menu.filter(item=>!item.admin);
-    if(canRF) emissionItems.push({id:'reconquista',label:'Reconquista Fácil',icon:'⇩',href:'reconquista.html'});
+    if(canRF) emissionItems.push({id:'reconquista',label:'Reconquista Fácil',href:'reconquista.html'});
     const adminItems=(role==='admin'||normalize(displayEmail)==='operacional@credvix.com')
       ? menu.filter(item=>item.admin)
       : role==='rh'
@@ -79,19 +87,41 @@
       ? menu.filter(item=>item.id==='esforco')
       : [];
     const homeHref=role==='rh'?'cadastro-colaboradores.html':'app.html#visao-geral';
-    const product='<strong>CREDVIX HUB</strong><span>Plataforma Interna</span>';
+    const visible=[...emissionItems,...adminItems];
+    function group(title,ids){
+      const items=ids.map(id=>visible.find(item=>item.id===id)).filter(Boolean);
+      if(!items.length)return '';
+      return `<nav class="mop-nav__links" aria-label="${title}">
+        <h2 class="mop-nav__section">${title}</h2>${items.map(menuItem).join('')}</nav>`;
+    }
     host.innerHTML=`
       <div class="mop-nav__backdrop" data-mop-nav-dismiss aria-hidden="true"></div>
       <div class="mop-nav__panel" id="mop-nav-panel">
-        <a class="mop-nav__brand" href="${homeHref}" aria-label="CREDVIX — início"><span>CRED</span><strong>VIX</strong></a>
-        <div class="mop-nav__product">${product}</div>
-        ${emissionItems.length?`<nav class="mop-nav__links" aria-label="Emissões">${emissionItems.map(menuItem).join('')}</nav>`:''}
-        <section class="mop-nav__admin" ${adminItems.length?'':'hidden'} aria-label="${role==='rh'?'RH':'Administração'}">
-          <h2 class="mop-nav__section">${role==='rh'?'RH':'ADMINISTRAÇÃO'}</h2>
-          <nav class="mop-nav__links" aria-label="${role==='rh'?'RH':'Administração'}">${adminItems.map(menuItem).join('')}</nav>
-        </section>
-        <div class="mop-nav__footer"><span class="mop-nav__status" aria-hidden="true"></span><span>~by: fraquinn.<small>${VERSION}</small></span></div>
+        <a class="mop-nav__brand" href="${homeHref}" aria-label="CREDVIX HUB — início"><span>CRED</span><strong>VIX</strong><small>HUB</small></a>
+        ${group('Principal',['overview','app','history'])}
+        ${group('Comercial',['esforco','reconquista'])}
+        ${group('Pessoas',['cadastro','gestao'])}
+        <div class="nav-end">${group('Suporte',['help'])}</div>
+        <button type="button" class="rail-toggle" aria-controls="mop-nav-panel">
+          ${icon('panel-left-close')}
+          <span class="mop-nav__label">Recolher menu</span>
+        </button>
       </div>`;
+    const toggle=host.querySelector('.rail-toggle');
+    function compact(value){
+      document.documentElement.classList.toggle('compact-nav',value);
+      toggle.setAttribute('aria-expanded',String(!value));
+      toggle.title=value?'Expandir menu':'Recolher menu';
+      toggle.setAttribute('aria-label',toggle.title);
+    }
+    let saved=false;
+    try{saved=localStorage.getItem('hub.compact')==='1';}catch{}
+    compact(saved);
+    toggle.onclick=()=>{
+      saved=!saved;
+      compact(saved);
+      try{localStorage.setItem('hub.compact',saved?'1':'0');}catch{}
+    };
     host.querySelector('[data-mop-nav-dismiss]').addEventListener('click',closeDrawer);
     host.querySelectorAll('.mop-nav__item').forEach(link=>{
       link.addEventListener('click',()=>{if(window.matchMedia('(max-width: 639px)').matches)closeDrawer();});
@@ -103,7 +133,7 @@
     if (!el) return;
     el.innerHTML=`
       <div class="mop-topbar__leading">
-        <button class="mop-nav__toggle" type="button" aria-controls="mop-nav-panel" aria-expanded="false" aria-label="Abrir menu" title="Abrir menu"><span aria-hidden="true">☰</span></button>
+        <button class="mop-nav__toggle" type="button" aria-controls="mop-nav-panel" aria-expanded="false" aria-label="Abrir menu" title="Abrir menu">${icon('menu')}</button>
         <p class="breadcrumb" id="${isDna?'dnaBreadcrumb':'mopBreadcrumb'}"></p>
       </div>
       <div class="topbar-actions mop-topbar-actions">
@@ -111,7 +141,7 @@
           <span class="avatar" aria-hidden="true">CV</span>
           <div class="mop-identity"><strong id="userName"></strong><small id="mopUserSubtitle">Identidade em verificação</small></div>
         </div>
-        <button class="button button--ghost button--sm" id="logoutButton" type="button">Sair</button>
+        <button class="button button--ghost button--sm" id="logoutButton" type="button">${icon('log-out')} Sair</button>
       </div>`;
     const toggle=$('.mop-nav__toggle');
     toggle?.addEventListener('click',()=>document.body.classList.contains('mop-nav--open')?closeDrawer():openDrawer());
@@ -133,6 +163,7 @@
 
   function syncRoute() {
     const current=route();
+    document.documentElement.dataset.hubView=current;
     document.querySelectorAll('.mop-nav__item').forEach(el=>{
       const active=el.dataset.mopRoute===current;
       el.classList.toggle('is-active',active);
@@ -192,7 +223,7 @@
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape'&&document.body.classList.contains('mop-nav--open')){event.preventDefault();closeDrawer();}
       if(event.key==='Tab'&&document.body.classList.contains('mop-nav--open')){
-        const focusables=[...document.querySelectorAll('.mop-nav__panel a,.mop-nav__panel button')].filter(x=>!x.closest('[hidden]'));
+        const focusables=[...document.querySelectorAll('.mop-nav__panel a,.mop-nav__panel button')].filter(x=>x.getClientRects().length>0);
         if(!focusables.length)return;
         const first=focusables[0],last=focusables[focusables.length-1];
         if(event.shiftKey&&document.activeElement===first){event.preventDefault();last.focus();}

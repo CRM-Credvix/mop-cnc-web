@@ -4,6 +4,8 @@ window.MOP_EMISSOES.mountApp = async function(user,{signal}={}){
   if(!user)return;
   const routeRoot=document.querySelector('.app-main main.content');
 
+  const hour=new Date().getHours();
+  routeRoot.querySelector('#hub-overview-title').textContent=hour<12?'Bom dia!':hour<18?'Boa tarde!':'Boa noite!';
   const search=document.getElementById('franchiseSearch');
   const code=document.getElementById('franchiseCode');
   const options=document.getElementById('franchiseOptions');
@@ -147,11 +149,17 @@ window.MOP_EMISSOES.mountApp = async function(user,{signal}={}){
     document.getElementById('metricProcessing').textContent=counts.emitindo;
     document.getElementById('metricSent').textContent=counts.enviado;
     document.getElementById('metricError').textContent=counts.erro;
-    const chart=routeRoot.querySelector('#hubChart');const chartText=routeRoot.querySelector('#hubChartText');
-    chart.replaceChildren();
-    const total=Object.values(counts).reduce((a,b)=>a+b,0);
-    chartText.textContent=total?total+' solicitações na amostra. '+counts.enviado+' enviadas; '+counts.erro+' com erro.':'Nenhuma solicitação na amostra.';
-    if(total)for(const status of ['na_fila','emitindo','enviado','erro']){if(!counts[status])continue;const bar=document.createElement('span');bar.className='hub-chart-'+status;bar.style.flexGrow=String(counts[status]);chart.append(bar);}
+    const total=list.length;
+    routeRoot.querySelector('#hubChartText').textContent=total>1
+      ? `Últimos ${total} pedidos disponíveis para você`
+      : total?'1 pedido disponível':'Você ainda não tem pedidos.';
+    const rows=routeRoot.querySelectorAll('#hubChart > span');
+    ['na_fila','emitindo','enviado','erro'].forEach((status,index)=>{
+      const percent=total?100*counts[status]/total:0;
+      rows[index].style.setProperty('--share',percent+'%');
+      rows[index].querySelector('b').textContent=total
+        ? percent.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%' : '';
+    });
     const recent=list.slice(0,6);
     document.getElementById('recentEmpty').hidden=recent.length>0;
     document.getElementById('recentTableBody').innerHTML=recent.map(x=>`
@@ -161,7 +169,7 @@ window.MOP_EMISSOES.mountApp = async function(user,{signal}={}){
         <td><strong>${D.escapeHtml(x.franquia_codigo)}</strong><br><small>${D.escapeHtml(x.franquia_nome)}</small></td>
         <td>${D.escapeHtml(x.whatsapp)}</td>
         <td>${D.statusBadge(x.status)}</td>
-        <td><div class="table-actions"><a class="table-action" href="pedido.html?id=${encodeURIComponent(x.id)}" title="Ver detalhes" aria-label="Ver detalhes do pedido">↗</a></div></td>
+        <td><div class="table-actions"><a class="table-action" href="pedido.html?id=${encodeURIComponent(x.id)}" title="Ver detalhes" aria-label="Ver detalhes do pedido"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#chevron-right"/></svg></a></div></td>
       </tr>`).join('');
   }
   const tbody=routeRoot.querySelector('#recentTableBody');
