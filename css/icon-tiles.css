@@ -15,17 +15,16 @@ html[data-theme="dark"] {
 }
 :is(.cvx-metric,.dna-stat-card):nth-child(1),#rf .stats>div:first-child,
 [data-tab="acompanhamento"],[data-dna-tab="acompanhamento"],
-[data-mop-route="history"],[data-mop-route="esforco"],
 .hub-quick:nth-child(1),.dna-card-icon--muted,.icon-tile--soft,
 .dna-profile-option[data-profile-card^="CONSULTOR"],.dna-banner,.jump,.unit {
   --tone-icon:var(--tile-blue);
 }
 :is(.cvx-metric,.dna-stat-card):nth-child(2),.hub-quick:nth-child(4),
-[data-mop-route="help"],.dna-profile-option[data-profile-card^="SUPERVISOR"],
+.dna-profile-option[data-profile-card^="SUPERVISOR"],
 [data-tab="detalhe"],[data-dna-tab="auditoria"] {--tone-icon:var(--tile-gold)}
 :is(.cvx-metric,.dna-stat-card):nth-child(3),#rf .stats>div:nth-child(2),
 .cvx-rule,.cvx-radio-choice,.dna-profile-check,.hub-quick:nth-child(2),
-[data-mop-route="cadastro"],[data-mop-route="reconquista"],.rf-download,
+.rf-download,
 .dna-check-list,.cvx-acao-icon {--tone-icon:var(--tile-green)}
 :is(.cvx-metric,.dna-stat-card):nth-child(4),#rf .stats>div:last-child,
 .cvx-cancelar-pedido,#comprovanteFechar,.hub-toast {--tone-icon:var(--tile-red)}
@@ -86,8 +85,9 @@ html body .feature-dot{color:#ffbb87!important}
 }
 
 /* V3.1: shared navigation is neutral; semantic tiles belong inside modules. */
-.mop-shell .mop-nav__panel .mop-nav__icon svg {
-  color:inherit; background:transparent; box-shadow:none; border-radius:0;
+.mop-nav__panel .mop-nav__item .mop-nav__icon,
+.mop-nav__panel .mop-nav__item .mop-nav__icon svg {
+ color:inherit!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;
 }
 /* Reconquista: keep the same visible tile at every supported width. */
 #rf .stats i {display:grid;place-items:center;flex:none}
