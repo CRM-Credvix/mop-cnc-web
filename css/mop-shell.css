@@ -301,3 +301,9 @@ body .mop-shell > .mop-nav{border-color:var(--hub-border)}
  #logoutButton .cv-icon{display:none}
  .mop-nav__panel .mop-nav__item{grid-template-columns:22px minmax(0,1fr)}
 }
+
+/* Shared sidebar: never inherit semantic module icon tiles. */
+.mop-nav__panel .mop-nav__item .mop-nav__icon,
+.mop-nav__panel .mop-nav__item .mop-nav__icon svg {
+ color:inherit!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;
+}
