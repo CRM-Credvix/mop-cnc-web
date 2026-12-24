@@ -19,6 +19,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="css/hub-motion.css?v=20261203-motion1">
   <link rel="stylesheet" href="css/command.css?v=2">
+  <link rel="stylesheet" href="css/icon-tiles.css?v=1">
 </head>
 <body>
   <div class="mop-shell">
@@ -93,13 +94,13 @@
 
             <label class="field">
               <span>WhatsApp <b>*</b></span>
-              <div class="search-input"><span><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#message-circle"/></svg></span><input id="whatsapp" aria-describedby="whatsappError" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="(27) 99999-9999" /></div>
+              <div class="search-input"><span><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg?v=3#message-circle-more"/></svg></span><input id="whatsapp" aria-describedby="whatsappError" type="tel" inputmode="tel" maxlength="24" autocomplete="tel" placeholder="(27) 99999-9999" /></div>
               <small>Informe DDD + número. O prefixo do Brasil (+55 ou 55) é opcional.</small>
               <p class="field-error" id="whatsappError" hidden>Informe um WhatsApp válido com DDD e número.</p>
             </label>
 
             <div class="form-action">
-              <button class="button button--primary button--lg" type="submit"><span><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#send"/></svg></span> Solicitar emissão</button>
+              <button class="button button--primary button--lg" type="submit"><span><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg?v=3#send-horizontal"/></svg></span> Solicitar emissão</button>
             </div>
           </form>
           <div id="requestFeedback" class="inline-alert" role="status" aria-live="polite" hidden></div>
@@ -107,7 +108,7 @@
 
         <section class="card history-card">
           <div class="section-heading section-heading--between">
-            <div class="section-heading"><div class="icon-tile icon-tile--soft"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#activity"/></svg></div><div><h2>Atividade recente</h2></div></div>
+            <div class="section-heading"><div class="icon-tile icon-tile--soft"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg?v=3#list-checks"/></svg></div><div><h2>Atividade recente</h2></div></div>
             <a class="text-link" href="historico.html">Ver histórico <svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#arrow-right"/></svg></a>
           </div>
           <div class="table-wrap">
@@ -139,7 +140,7 @@
   <script src="js/detail.js?v=command2"></script>
   <script src="js/emissoes-router.js?v=command2"></script>
 
-  <script src="js/hub-ui.js?v=20261203-ux2" defer></script>
+  <script src="js/hub-ui.js?v=icons3" defer></script>
   <script src="js/hub-motion.js?v=20261203-motion1" defer></script>
 </body>
 </html>

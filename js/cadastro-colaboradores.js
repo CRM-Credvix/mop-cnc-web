@@ -242,7 +242,7 @@
         grupo.append(botao);
         if(!somenteLeitura&&TERMINAIS.has(pedido.status)){
           const repetir=document.createElement('button');
-          repetir.type='button';repetir.textContent='↻';repetir.className='cvx-btn cvx-btn--outline cvx-acao-icon';
+          repetir.type='button';repetir.innerHTML='<svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#rotate-ccw"/></svg>';repetir.className='cvx-btn cvx-btn--outline cvx-acao-icon';
           repetir.title='Repetir cadastro';repetir.setAttribute('aria-label','Repetir cadastro '+numeroPedido(pedido));
           repetir.disabled=repetindoPedidos.has(pedido.id)||!cadastroAtivo;
           repetir.addEventListener('click',()=>repetirPedido(pedido,repetir));grupo.append(repetir);
@@ -255,7 +255,7 @@
         }
         if(!somenteLeitura&&pedido.status==='na_fila'){
           const cancelar=document.createElement('button');
-          cancelar.type='button';cancelar.textContent='×';cancelar.className='cvx-cancelar-pedido';
+          cancelar.type='button';cancelar.innerHTML='<svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#x"/></svg>';cancelar.className='cvx-cancelar-pedido';
           cancelar.title='Cancelar pedido ainda na fila';
           cancelar.setAttribute('aria-label','Cancelar pedido '+numeroPedido(pedido));
           cancelar.disabled=cancelandoPedidos.has(pedido.id);

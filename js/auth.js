@@ -73,7 +73,7 @@
     finally{
       button.disabled=false;
       form.removeAttribute('aria-busy');
-      button.innerHTML='Entrar <span aria-hidden="true">→</span>';
+      button.innerHTML='Entrar <span aria-hidden="true"><svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#arrow-right"/></svg></span>';
     }
   });
 })();

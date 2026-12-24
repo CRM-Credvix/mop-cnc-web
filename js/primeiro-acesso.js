@@ -33,7 +33,7 @@
     }finally{
       button.disabled=false;
       button.removeAttribute('aria-busy');
-      button.innerHTML='Enviar link <span aria-hidden="true">→</span>';
+      button.innerHTML='Enviar link <span aria-hidden="true"><svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#arrow-right"/></svg></span>';
     }
   });
 })();

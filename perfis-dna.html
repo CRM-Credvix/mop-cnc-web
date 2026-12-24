@@ -10,7 +10,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Montserrat:wght@600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
-  <link rel="stylesheet" href="css/perfis-dna.css?v=2026-10-22-01">
+  <link rel="stylesheet" href="css/perfis-dna.css?v=icons3">
   <link rel="stylesheet" href="css/mop-shell.css?v=command2">
   <link rel="stylesheet" href="css/perfis-dna-theme.css?v=20261104-01">
   <link rel="stylesheet" href="css/dna-padronizacao.css?v=20261203-dna-tabs">
@@ -20,6 +20,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="css/hub-motion.css?v=20261203-motion1">
+  <link rel="stylesheet" href="css/icon-tiles.css?v=1">
 </head>
 <body class="dna-body">
   <div class="mop-shell dna-app-shell" id="dnaShell" hidden>
@@ -28,14 +29,14 @@
       <header class="topbar mop-shared-topbar dna-topbar" data-mop-shell-topbar></header>
       <main class="content dna-page-content">
         <div class="dna-banner">
-          <strong>ⓘ PADRONIZAÇÃO DNA</strong>
+          <strong><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#info"/></svg> PADRONIZAÇÃO DNA</strong>
           <span>Um único fluxo para padronizar usuários. O robô compara as 224 permissões antes de gravar e verifica novamente após salvar. A execução web será liberada somente depois da homologação.</span>
         </div>
 
         <nav class="dna-local-tabs" aria-label="Padronização DNA">
-          <button type="button" data-dna-tab="gestao" data-target="gestao" aria-current="page">♧ &nbsp; Nova solicitação</button>
-          <button type="button" data-dna-tab="acompanhamento" data-target="acompanhamento">◷ &nbsp; Acompanhamento</button>
-          <button type="button" data-dna-tab="auditoria" data-target="auditoria">☷ &nbsp; Detalhes do processo</button>
+          <button type="button" data-dna-tab="gestao" data-target="gestao" aria-current="page"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#user-round-plus"/></svg> &nbsp; Nova solicitação</button>
+          <button type="button" data-dna-tab="acompanhamento" data-target="acompanhamento"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#clock-3"/></svg> &nbsp; Acompanhamento</button>
+          <button type="button" data-dna-tab="auditoria" data-target="auditoria"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#list-checks"/></svg> &nbsp; Detalhes do processo</button>
         </nav>
 
         <section class="dna-stage active" data-stage="gestao" aria-label="Nova padronização">
@@ -46,15 +47,15 @@
               <p>Selecione o modelo, informe os colaboradores e acompanhe o resultado. Não é necessário abrir uma conferência separada.</p>
             </div>
             <div class="dna-head-actions">
-              <span class="dna-pill">🔒 Acesso exclusivo</span>
-              <span class="dna-pill dna-pill--soft-orange" id="dnaExecutionBadge">🛡 Execução web em homologação</span>
+              <span class="dna-pill"><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#lock-keyhole"/></svg> Acesso exclusivo</span>
+              <span class="dna-pill dna-pill--soft-orange" id="dnaExecutionBadge"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#shield-check"/></svg> <span id="dnaExecutionLabel">Execução web em homologação</span></span>
             </div>
           </div>
 
           <div class="dna-layout dna-layout--primary">
             <section class="dna-card dna-card--main">
               <div class="dna-card-title-row">
-                <div class="dna-card-icon">⇉</div>
+                <div class="dna-card-icon"><svg width="21" height="21" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#sliders-horizontal"/></svg></div>
                 <div><h2>Nova padronização</h2><p>Informe o colaborador que deseja padronizar. A execução só será possível após a habilitação do modelo selecionado.</p></div>
               </div>
               <div id="dnaUserEntry">
@@ -74,19 +75,19 @@
               <div class="dna-profile-grid" role="radiogroup" aria-labelledby="dnaModelLabel">
                 <label class="dna-profile-option" data-profile-card="CONSULTOR_1">
                   <input type="radio" name="dnaProfile" value="CONSULTOR_1">
-                  <div class="dna-profile-icon">⌘</div><div><strong>Consultor 1</strong><small>Perfil Consultor</small></div><span class="dna-profile-check">✓</span>
+                  <div class="dna-profile-icon"><svg width="21" height="21" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#user-round"/></svg></div><div><strong>Consultor 1</strong><small>Perfil Consultor</small></div><span class="dna-profile-check"><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#check"/></svg></span>
                 </label>
                 <label class="dna-profile-option active" data-profile-card="CONSULTOR_2">
                   <input type="radio" name="dnaProfile" value="CONSULTOR_2" checked>
-                  <div class="dna-profile-icon">⌘</div><div><strong>Consultor 2</strong><small>Perfil Consultor</small></div><span class="dna-profile-check">✓</span>
+                  <div class="dna-profile-icon"><svg width="21" height="21" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#user-round"/></svg></div><div><strong>Consultor 2</strong><small>Perfil Consultor</small></div><span class="dna-profile-check"><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#check"/></svg></span>
                 </label>
                 <label class="dna-profile-option" data-profile-card="SUPERVISOR_1">
                   <input type="radio" name="dnaProfile" value="SUPERVISOR_1">
-                  <div class="dna-profile-icon">🛡</div><div><strong>Supervisor 1</strong><small>Perfil Supervisor</small></div><span class="dna-profile-check">✓</span>
+                  <div class="dna-profile-icon"><svg width="21" height="21" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#shield-check"/></svg></div><div><strong>Supervisor 1</strong><small>Perfil Supervisor</small></div><span class="dna-profile-check"><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#check"/></svg></span>
                 </label>
                 <label class="dna-profile-option" data-profile-card="SUPERVISOR_2">
                   <input type="radio" name="dnaProfile" value="SUPERVISOR_2">
-                  <div class="dna-profile-icon">🛡</div><div><strong>Supervisor 2</strong><small>Perfil Supervisor</small></div><span class="dna-profile-check">✓</span>
+                  <div class="dna-profile-icon"><svg width="21" height="21" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#shield-check"/></svg></div><div><strong>Supervisor 2</strong><small>Perfil Supervisor</small></div><span class="dna-profile-check"><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#check"/></svg></span>
                 </label>
               </div>
 
@@ -97,15 +98,15 @@
               <div class="dna-profile-grid" role="radiogroup" aria-labelledby="dnaModeLabel">
                 <label class="dna-profile-option">
                   <input type="radio" name="dnaMode" value="completa" checked>
-                  <div class="dna-profile-icon">✓</div>
+                  <div class="dna-profile-icon"><svg width="21" height="21" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#list-checks"/></svg></div>
                   <div><strong>Padronização completa</strong><small>Marca as exigidas e desmarca as extras</small></div>
-                  <span class="dna-profile-check">✓</span>
+                  <span class="dna-profile-check"><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#check"/></svg></span>
                 </label>
                 <label class="dna-profile-option">
                   <input type="radio" name="dnaMode" value="somente_adicionar" disabled>
-                  <div class="dna-profile-icon">＋</div>
+                  <div class="dna-profile-icon"><svg width="21" height="21" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#circle-plus"/></svg></div>
                   <div><strong>Somente adicionar</strong><small>Marca as faltantes e preserva as já marcadas</small></div>
-                  <span class="dna-profile-check">✓</span>
+                  <span class="dna-profile-check"><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#check"/></svg></span>
                 </label>
               </div>
               <p id="dnaModeAvailability" class="dna-helper-line" role="status">Somente adicionar aguarda a ativação do agente compatível.</p>
@@ -123,7 +124,7 @@
             <aside class="dna-sidebar-stack">
               <section class="dna-card">
                 <div class="dna-card-title-row">
-                  <div class="dna-card-icon dna-card-icon--muted">▣</div>
+                  <div class="dna-card-icon dna-card-icon--muted"><svg width="21" height="21" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#clipboard-check"/></svg></div>
                   <div><h2>Padrão selecionado</h2><p>Modelo já homologado no robô local.</p></div>
                 </div>
                 <div class="dna-reference-card">
@@ -143,11 +144,11 @@
               <section class="dna-card">
                 <h3>Como funciona a reexecução</h3>
                 <ul class="dna-check-list">
-                  <li>O robô primeiro lê e compara o usuário com o modelo selecionado.</li>
-                  <li>Se já estiver correto, conclui sem gravar.</li>
-                  <li>Se houver diferenças, ajusta, grava uma vez e valida em nova sessão.</li>
-                  <li>Se houver gravação incerta ou revisão pendente, não reexecuta automaticamente.</li>
-                  <li>A troca entre Consultor e Supervisor permanece bloqueada.</li>
+                  <li><svg width="16" height="16" aria-hidden="true"><use href="icons.svg?v=3#check"/></svg>O robô primeiro lê e compara o usuário com o modelo selecionado.</li>
+                  <li><svg width="16" height="16" aria-hidden="true"><use href="icons.svg?v=3#check"/></svg>Se já estiver correto, conclui sem gravar.</li>
+                  <li><svg width="16" height="16" aria-hidden="true"><use href="icons.svg?v=3#check"/></svg>Se houver diferenças, ajusta, grava uma vez e valida em nova sessão.</li>
+                  <li><svg width="16" height="16" aria-hidden="true"><use href="icons.svg?v=3#check"/></svg>Se houver gravação incerta ou revisão pendente, não reexecuta automaticamente.</li>
+                  <li><svg width="16" height="16" aria-hidden="true"><use href="icons.svg?v=3#check"/></svg>A troca entre Consultor e Supervisor permanece bloqueada.</li>
                 </ul>
               </section>
             </aside>
@@ -159,7 +160,7 @@
                 <h2>Últimas padronizações</h2>
                 <p>Solicitações reais registradas na fila de padronização, sem criar uma conferência separada.</p>
               </div>
-              <button class="dna-button dna-button--secondary" type="button" data-target="acompanhamento">Acompanhar todas →</button>
+              <button class="dna-button dna-button--secondary" type="button" data-target="acompanhamento">Acompanhar todas <svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#arrow-right"/></svg></button>
             </div>
             <p class="dna-subcopy" id="dnaRecentStatus">Carregando solicitações...</p>
             <div class="dna-table-shell">
@@ -177,13 +178,13 @@
               <h1>Acompanhamento da <span>padronização</span></h1>
               <p>O resultado só é confirmado após a leitura independente das permissões.</p>
             </div>
-            <div class="dna-head-actions"><button id="dnaRefresh" class="dna-button dna-button--secondary" type="button">⟳ Atualizar</button></div>
+            <div class="dna-head-actions"><button id="dnaRefresh" class="dna-button dna-button--secondary" type="button"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#refresh-cw"/></svg> Atualizar</button></div>
           </div>
           <div class="dna-stat-grid">
-            <div class="dna-stat-card"><div class="dna-stat-icon">◔</div><div><strong id="dnaMetricWaiting">0</strong><span>Aguardando</span><small>Fila de padronização</small></div></div>
-            <div class="dna-stat-card"><div class="dna-stat-icon dna-stat-icon--blue">⌁</div><div><strong id="dnaMetricRunning">0</strong><span>Em execução</span><small>Agente Windows</small></div></div>
-            <div class="dna-stat-card"><div class="dna-stat-icon dna-stat-icon--green">✓</div><div><strong id="dnaMetricComplete">0</strong><span>Concluídos</span><small>Confirmado ou já conforme</small></div></div>
-            <div class="dna-stat-card"><div class="dna-stat-icon dna-stat-icon--purple">△</div><div><strong id="dnaMetricReview">0</strong><span>Revisão</span><small>Não repetir até resolver</small></div></div>
+            <div class="dna-stat-card"><div class="dna-stat-icon"><svg width="22" height="22" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#clock-3"/></svg></div><div><strong id="dnaMetricWaiting">0</strong><span>Aguardando</span><small>Fila de padronização</small></div></div>
+            <div class="dna-stat-card"><div class="dna-stat-icon dna-stat-icon--blue"><svg width="22" height="22" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#loader-circle"/></svg></div><div><strong id="dnaMetricRunning">0</strong><span>Em execução</span><small>Agente Windows</small></div></div>
+            <div class="dna-stat-card"><div class="dna-stat-icon dna-stat-icon--green"><svg width="22" height="22" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#circle-check"/></svg></div><div><strong id="dnaMetricComplete">0</strong><span>Concluídos</span><small>Confirmado ou já conforme</small></div></div>
+            <div class="dna-stat-card"><div class="dna-stat-icon dna-stat-icon--purple"><svg width="22" height="22" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#triangle-alert"/></svg></div><div><strong id="dnaMetricReview">0</strong><span>Revisão</span><small>Não repetir até resolver</small></div></div>
           </div>
           <section class="dna-card">
             <div class="dna-table-head">
@@ -202,7 +203,7 @@
           <section class="dna-card">
             <h3>Reexecutar uma padronização</h3>
             <p>Quando uma padronização estiver concluída, você pode iniciar uma nova solicitação para o mesmo colaborador, caso suspeite de permissões divergentes. O robô fará uma nova leitura inicial: se tudo estiver conforme, não haverá gravação. Solicitações em execução ou com estado incerto não devem ser duplicadas.</p>
-            <div class="dna-padronizacao-secondary-actions"><button class="dna-button dna-button--secondary" type="button" data-target="gestao">Nova padronização →</button></div>
+            <div class="dna-padronizacao-secondary-actions"><button class="dna-button dna-button--secondary" type="button" data-target="gestao">Nova padronização <svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#arrow-right"/></svg></button></div>
           </section>
         </section>
 
@@ -212,7 +213,7 @@
               <h1>Detalhes do <span>processo</span></h1>
               <p>Registro das solicitações e resultados do robô, sem uma fila paralela de conferência.</p>
             </div>
-            <div class="dna-head-actions"><button id="dnaAuditRefresh" class="dna-button dna-button--secondary" type="button">⟳ Atualizar</button></div>
+            <div class="dna-head-actions"><button id="dnaAuditRefresh" class="dna-button dna-button--secondary" type="button"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#refresh-cw"/></svg> Atualizar</button></div>
           </div>
           <section class="dna-card" id="dnaSelectedDetailCard">
             <h2>Resultado individual</h2>
@@ -259,8 +260,8 @@
   <script src="js/config.js"></script>
   <script src="js/mop-shell.js?v=command2"></script>
   <script src="js/perfis-dna.js?v=20261214-operacional"></script>
-  <script src="js/dna-padronizacao.js?v=20261214-operacional"></script>
-  <script src="js/hub-ui.js?v=20261203-ux2" defer></script>
+  <script src="js/dna-padronizacao.js?v=icons3"></script>
+  <script src="js/hub-ui.js?v=icons3" defer></script>
   <script src="js/hub-motion.js?v=20261203-motion1" defer></script>
 </body>
 </html>
