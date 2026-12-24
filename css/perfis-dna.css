@@ -226,3 +226,7 @@ html, body{background:var(--dna-bg)!important;color:var(--dna-text)!important;fo
   body.dna-body::before { display: none !important; }
   body.dna-body .dna-topbar { min-height: 64px; }
 }
+
+/* Keep the shield and its label inside the existing badge on narrow screens. */
+#dnaExecutionBadge{max-width:100%;white-space:normal}
+#dnaExecutionLabel{min-width:0;overflow-wrap:anywhere}
