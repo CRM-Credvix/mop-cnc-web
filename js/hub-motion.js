@@ -13,7 +13,7 @@
 
   // The text remains the actual value from the server, including for AT.
   // Only the visual appearance of that value is animated.
-  function animate(el,keyframes,duration=280){
+  function animate(el,keyframes,duration=240){
     if(reduced.matches||!el.isConnected||typeof el.animate!=='function')return;
     running.get(el)?.cancel();
     const a=el.animate(keyframes,{duration,easing:ease});
@@ -26,15 +26,15 @@
     const text=el.textContent.trim();
     const previous=values.get(el);
     values.set(el,text);
-    if(previous===text||!/^\d+(?:[.,]\d+)*$/.test(text)||!el.getClientRects().length)return;
-    animate(el,[{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],300);
+    if(previous===undefined||previous===text||!/^\d+(?:[.,]\d+)*$/.test(text)||!el.getClientRects().length)return;
+    animate(el,[{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],240);
   }
   if('IntersectionObserver' in window){
     intersection=new IntersectionObserver(entries=>{
       for(const entry of entries){
         if(!entry.isIntersecting)continue;
         intersection.unobserve(entry.target);
-        animate(entry.target,[{opacity:.78,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],320);
+        animate(entry.target,[{opacity:.78,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],300);
       }
     },{threshold:.08});
   }
@@ -74,7 +74,7 @@
   document.addEventListener('click',event=>{
     if(reduced.matches||event.button!==0||event.detail===0)return;
     const target=event.target instanceof Element?event.target.closest(controls):null;
-    if(!target||target.matches(':disabled,[aria-disabled="true"]')||target.closest('dialog'))return;
+    if(!target||target.closest('.mop-nav__item,.cvx-tabs,.dna-local-tabs')||target.matches(':disabled,[aria-disabled="true"]')||target.closest('dialog'))return;
     const rect=target.getBoundingClientRect();
     if(rect.width<=0||rect.height<=0)return;
     const x=Math.max(0,Math.min(rect.width,event.clientX-rect.left));

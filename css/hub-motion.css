@@ -1,14 +1,14 @@
 /* Credvix HUB | motion layer. Visual only; no business rules. */
 :root {
-  --hub-motion-fast:200ms;
-  --hub-motion-normal:280ms;
-  --hub-motion-page:340ms;
+  --hub-motion-fast:150ms;
+  --hub-motion-normal:240ms;
+  --hub-motion-page:300ms;
   --hub-motion-ease:cubic-bezier(.2,.75,.25,1);
   --hub-motion-exit:cubic-bezier(.4,0,1,1);
 }
 @keyframes hub-motion-enter {
-  from {opacity:.76;transform:translateY(6px)}
-  to {opacity:1;transform:translateY(0)}
+  from {opacity:.92;transform:none}
+  to {opacity:1;transform:none}
 }
 @keyframes hub-motion-exit {
   from {opacity:1;transform:translateY(0)}
@@ -40,7 +40,8 @@
    no cross-document snapshot of authenticated content is retained. */
 @media (prefers-reduced-motion:no-preference) {
   .login-card,
-  .mop-shell:not([hidden]) .app-main > main.content {
+  .mop-shell:not([hidden]) .app-main > main.content:not(.cvx-cadastro):not(.dna-page-content),
+  body > main#main:not([hidden]) {
     animation:hub-motion-enter var(--hub-motion-page) var(--hub-motion-ease);
   }
   html.mop-shell-loading .app-main > main.content {animation:none}
@@ -101,7 +102,7 @@
     box-shadow:0 5px 16px rgba(23,20,17,.08);
   }
   :is(.metric-card,.cvx-metric,.dna-stat-card):hover {transform:translateY(-2px)}
-  :is(.mop-nav__item,.combo-option):not(:disabled):hover {transform:translateX(2px)}
+  :is(.combo-option):not(:disabled):hover {transform:translateX(2px)}
 }
 @media (prefers-reduced-motion:no-preference) {
   :is(.button,.cvx-btn,.dna-button,.theme-choice,.table-action):not(:disabled):not([aria-disabled="true"]):active {
@@ -199,3 +200,7 @@ html[data-theme="dark"] .hub-skeleton::after {
     border-inline-end-color:currentColor;
   }
 }
+
+/* Stable navigation: no movement or overlapping entry effects. */
+.mop-nav__panel .mop-nav__item {transform:none!important;transition:background-color var(--hub-motion-fast) var(--hub-motion-ease),color var(--hub-motion-fast) var(--hub-motion-ease)}
+@media(prefers-reduced-motion:reduce){.mop-nav__panel .mop-nav__item{transition:none!important}}
