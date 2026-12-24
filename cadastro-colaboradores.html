@@ -36,9 +36,9 @@
     <span class="cvx-state" id="cadastroEstado">● Configurando integração</span>
   </div>
   <nav class="cvx-tabs" aria-label="Cadastro DNA">
-    <button type="button" data-tab="solicitacao" aria-current="page">♧ &nbsp; Nova solicitação</button>
-    <button type="button" data-tab="acompanhamento">◷ &nbsp; Acompanhamento</button>
-    <button type="button" data-tab="detalhe">☷ &nbsp; Detalhes do processo</button>
+    <button type="button" data-tab="solicitacao" aria-current="page"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#user-round-plus"/></svg> &nbsp; Nova solicitação</button>
+    <button type="button" data-tab="acompanhamento"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#clock-3"/></svg> &nbsp; Acompanhamento</button>
+    <button type="button" data-tab="detalhe"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#list-checks"/></svg> &nbsp; Detalhes do processo</button>
   </nav>
 
   <section data-view="solicitacao" aria-label="Nova solicitação">
@@ -77,7 +77,7 @@
           <label class="cvx-switch-row"><input type="checkbox" id="sso" checked disabled><span class="cvx-switch-visual" aria-hidden="true"></span>
             <span><strong>SSO — acesso único</strong><small>Obrigatório no cadastro; configurado pelo robô.</small></span></label>
           <fieldset class="cvx-fieldset"><legend>Função Consig</legend>
-            <div class="cvx-radio-choice"><span aria-hidden="true">✓</span><span><strong>Sem seleção de permissões</strong><small>O robô não marca nem altera opções em Funções Consig.</small></span></div>
+            <div class="cvx-radio-choice"><span aria-hidden="true"><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#check"/></svg></span><span><strong>Sem seleção de permissões</strong><small>O robô não marca nem altera opções em Funções Consig.</small></span></div>
             <p class="cvx-hint">Nenhuma opção é obrigatória para realizar o cadastro.</p>
           </fieldset>
           <div class="cvx-form-footer">
@@ -89,17 +89,17 @@
       </article>
 
       <div class="cvx-aside">
-        <article class="cvx-card"><h2>▤ &nbsp; Resumo da solicitação</h2><p>Confira as informações principais antes de solicitar.</p>
+        <article class="cvx-card"><h2><svg width="19" height="19" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#clipboard-list"/></svg> &nbsp; Resumo da solicitação</h2><p>Confira as informações principais antes de solicitar.</p>
           <div class="cvx-summary-row"><span>Status</span><strong class="cvx-pill cvx-pill--warn">Rascunho</strong></div>
           <div class="cvx-summary-row"><span>Loja solicitada</span><strong id="resumoLoja">—</strong></div>
           <div class="cvx-summary-row"><span>Perfil</span><strong id="resumoPerfil">—</strong></div>
           <div class="cvx-summary-row"><span>Subperfil oficial</span><strong id="resumoSubperfil">—</strong></div>
           <div class="cvx-summary-row"><span>SSO</span><strong>Obrigatório</strong></div>
         </article>
-        <article class="cvx-card"><h2>♢ &nbsp; Regras de segurança</h2>
-          <div class="cvx-rule"><b>✓</b><div><strong>Prevenção de duplicidade</strong><p>Um CPF não pode gerar dois cadastros automáticos sem conciliação.</p></div></div>
-          <div class="cvx-rule"><b>✓</b><div><strong>Validação após o cadastro</strong><p>O resultado só será confirmado após a resposta do DNA.</p></div></div>
-          <div class="cvx-rule"><b>✓</b><div><strong>Revisão em caso de divergência</strong><p>Resultado incerto exige conferência antes de uma nova tentativa.</p></div></div>
+        <article class="cvx-card"><h2><svg width="19" height="19" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#shield-check"/></svg> &nbsp; Regras de segurança</h2>
+          <div class="cvx-rule"><b><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#check"/></svg></b><div><strong>Prevenção de duplicidade</strong><p>Um CPF não pode gerar dois cadastros automáticos sem conciliação.</p></div></div>
+          <div class="cvx-rule"><b><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#check"/></svg></b><div><strong>Validação após o cadastro</strong><p>O resultado só será confirmado após a resposta do DNA.</p></div></div>
+          <div class="cvx-rule"><b><svg width="15" height="15" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#check"/></svg></b><div><strong>Revisão em caso de divergência</strong><p>Resultado incerto exige conferência antes de uma nova tentativa.</p></div></div>
         </article>
       </div>
     </div>
@@ -108,16 +108,16 @@
   <section data-view="acompanhamento" hidden aria-label="Acompanhamento do Cadastro DNA">
     <div class="cvx-section-title"><div><h2>Acompanhamento do Cadastro DNA</h2><p>Consulte o andamento, os resultados e os comprovantes dos cadastros em um só lugar.</p></div><span class="cvx-live">○ Fila supervisionada</span></div>
     <div class="cvx-metrics">
-      <div class="cvx-metric"><span>◷ Pendentes</span><strong id="metricPendentes">—</strong><small>Aguardando o robô</small></div>
-      <div class="cvx-metric"><span>↻ Em execução</span><strong id="metricExecucao">—</strong><small>Cadastro ou validação</small></div>
-      <div class="cvx-metric"><span>✓ Validados</span><strong id="metricValidados">—</strong><small>CPF válido e usuário ativo</small></div>
-      <div class="cvx-metric"><span>! Revisão</span><strong id="metricRevisao">—</strong><small>Recusas e revisões</small></div>
+      <div class="cvx-metric"><span><svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#clock-3"/></svg> Pendentes</span><strong id="metricPendentes">—</strong><small>Aguardando o robô</small></div>
+      <div class="cvx-metric"><span><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#refresh-cw"/></svg> Em execução</span><strong id="metricExecucao">—</strong><small>Cadastro ou validação</small></div>
+      <div class="cvx-metric"><span><svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#circle-check"/></svg> Validados</span><strong id="metricValidados">—</strong><small>CPF válido e usuário ativo</small></div>
+      <div class="cvx-metric"><span><svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#triangle-alert"/></svg> Revisão</span><strong id="metricRevisao">—</strong><small>Recusas e revisões</small></div>
     </div>
     <article class="cvx-card cvx-panel cvx-pedidos-panel" style="margin-bottom:18px">
-      <div class="cvx-panel-header"><div><h3>Solicitações de cadastro</h3><p>Histórico de pedidos e resultados do DNA.</p></div><button class="cvx-btn cvx-btn--outline" type="button" id="atualizarCadastros">↻ &nbsp; Atualizar</button></div>
+      <div class="cvx-panel-header"><div><h3>Solicitações de cadastro</h3><p>Histórico de pedidos e resultados do DNA.</p></div><button class="cvx-btn cvx-btn--outline" type="button" id="atualizarCadastros"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#refresh-cw"/></svg> &nbsp; Atualizar</button></div>
       <p class="cvx-info" id="filaCadastroInfo" role="status">Verificando disponibilidade da fila…</p>
       <p class="cvx-info" id="cancelamentoFeedback" role="status" aria-live="polite"></p>
-      <p class="cvx-hint">↻ Repetir pedido · × Cancelar pedido pendente</p>
+      <p class="cvx-hint"><svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#rotate-ccw"/></svg> Repetir pedido · <svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#x"/></svg> Cancelar pedido pendente</p>
       <div class="cvx-table-scroll cvx-pedidos-scroll"><table class="cvx-pedidos-table"><thead><tr><th scope="col">Pedido</th><th scope="col">Colaborador</th><th scope="col">Loja</th><th scope="col">Perfil</th><th scope="col">Status e andamento</th><th scope="col">Atualizado</th><th scope="col">Ações</th></tr></thead><tbody id="filaCadastroRows"></tbody></table></div>
       <div class="cvx-actions" aria-label="Paginação dos pedidos"><button class="cvx-btn cvx-btn--outline" type="button" id="pedidosAnterior" disabled>Anterior</button><span id="pedidosPagina" aria-live="polite">Página 1</span><button class="cvx-btn cvx-btn--outline" type="button" id="pedidosProximo" disabled>Próxima</button></div>
     </article>
@@ -132,7 +132,7 @@
   <section data-view="detalhe" hidden aria-label="Detalhe da solicitação">
     <div class="cvx-section-title"><div><h2>Detalhes da automação</h2><p>Etapas previstas para cada solicitação quando o serviço Windows estiver habilitado.</p></div><span class="cvx-pill cvx-pill--warn" id="detalheSituacao">Fluxo ilustrativo</span></div>
     <div class="cvx-detail-grid">
-      <article class="cvx-card"><h2>↳ &nbsp; Andamento da automação</h2><p>Visualização do processo planejado — não representa uma execução real no DNA.</p>
+      <article class="cvx-card"><h2><svg width="19" height="19" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#workflow"/></svg> &nbsp; Andamento da automação</h2><p>Visualização do processo planejado — não representa uma execução real no DNA.</p>
         <ol class="cvx-timeline">
           <li><b>Solicitação recebida</b><span>O site registra a solicitação autorizada.</span></li>
           <li><b>Fila Supabase</b><span>Pedido reservado com controle de duplicidade.</span></li>
@@ -146,7 +146,7 @@
       </article>
       <div class="cvx-aside">
         <article class="cvx-card" id="dadosColaboradorCard" hidden>
-          <h2>♧ &nbsp; Dados do colaborador</h2>
+          <h2><svg width="19" height="19" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#user-round"/></svg> &nbsp; Dados do colaborador</h2>
           <p class="cvx-info" id="dadosColaboradorInfo" role="status" aria-live="polite"></p>
           <div class="cvx-summary-row"><span>Nome completo</span><strong id="colaboradorNome">—</strong></div>
           <div class="cvx-summary-row"><span>CPF</span><strong id="colaboradorCpf">—</strong></div>
@@ -158,15 +158,15 @@
           <div class="cvx-summary-row"><span>Subperfil</span><strong id="colaboradorSubperfil">—</strong></div>
           <p class="cvx-hint">Dados pessoais exibidos somente para o solicitante autenticado. A visualização é registrada por segurança.</p>
         </article>
-        <article class="cvx-card"><h2>◷ &nbsp; Status da solicitação</h2>
+        <article class="cvx-card"><h2><svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#clock-3"/></svg> &nbsp; Status da solicitação</h2>
           <div class="cvx-big-state" id="detalheStatus">Aguardando homologação</div><p id="detalheTexto">Selecione um teste de conectividade no acompanhamento para visualizar seu registro.</p></article>
-        <article class="cvx-card"><h2>▤ &nbsp; Resumo</h2>
+        <article class="cvx-card"><h2><svg width="19" height="19" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#clipboard-list"/></svg> &nbsp; Resumo</h2>
           <div class="cvx-summary-row"><span>Referência</span><strong id="detalheId">—</strong></div>
           <div class="cvx-summary-row"><span>Etapa</span><strong id="detalheEtapa">—</strong></div>
           <div class="cvx-summary-row"><span>Última atualização</span><strong id="detalheAtualizado">—</strong></div>
           <details id="detalheTecnico" class="cvx-tecnico" hidden><summary>Informações técnicas</summary><div><span>Identificador interno</span><code id="detalheUuid">—</code></div><div><span>Código da etapa</span><code id="detalheCodigoEtapa">—</code></div></details>
         </article>
-        <article class="cvx-card"><h2>⌘ &nbsp; Histórico da solicitação</h2><p id="eventosInfo" role="status">Selecione uma solicitação para consultar o histórico.</p><ol class="cvx-timeline" id="eventosLista"></ol><p class="cvx-hint">Eventos técnicos autorizados. Comprovantes validados podem ser visualizados no acompanhamento.</p></article>
+        <article class="cvx-card"><h2><svg width="19" height="19" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#history"/></svg> &nbsp; Histórico da solicitação</h2><p id="eventosInfo" role="status">Selecione uma solicitação para consultar o histórico.</p><ol class="cvx-timeline" id="eventosLista"></ol><p class="cvx-hint">Eventos técnicos autorizados. Comprovantes validados podem ser visualizados no acompanhamento.</p></article>
       </div>
     </div>
     <div class="cvx-detail-actions"><button type="button" class="cvx-btn cvx-btn--outline" id="voltarFila">Voltar ao acompanhamento</button></div>
@@ -176,7 +176,7 @@
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 <script src="js/config.js"></script><script src="js/mop-shell.js?v=command2"></script>
 <dialog id="comprovanteModal" aria-labelledby="comprovanteTitulo" class="cvx-comprovante-modal">
-  <div class="cvx-panel-header"><h2 id="comprovanteTitulo">Comprovante DNA</h2><button type="button" class="cvx-btn cvx-btn--outline" id="comprovanteFechar" aria-label="Fechar comprovante">×</button></div>
+  <div class="cvx-panel-header"><h2 id="comprovanteTitulo">Comprovante DNA</h2><button type="button" class="cvx-btn cvx-btn--outline" id="comprovanteFechar" aria-label="Fechar comprovante"><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#x"/></svg></button></div>
   <p id="comprovanteInfo" class="cvx-info" role="status" aria-live="polite"></p>
   <img id="comprovanteImagem" alt="Captura protegida da manutenção ou da resposta de impedimento no DNA" hidden>
   <div class="cvx-actions"><a id="comprovanteDownload" class="cvx-btn cvx-btn--primary" hidden>Salvar PNG</a></div>
@@ -188,7 +188,7 @@
 .cvx-comprovante-modal img{max-width:100%;height:auto;border:1px solid #77513a;margin-block:12px}
 .cvx-comprovante-modal [hidden]{display:none!important}
 </style>
-<script src="js/cadastro-colaboradores.js?v=20261221-rc35-c206b911"></script>
-  <script src="js/hub-ui.js?v=20261203-ux2" defer></script>
+<script src="js/cadastro-colaboradores.js?v=icons3"></script>
+  <script src="js/hub-ui.js?v=icons3" defer></script>
   <script src="js/hub-motion.js?v=20261203-motion1" defer></script>
 </body></html>

@@ -84,7 +84,7 @@
     try{valid=parseRows().length===1;}catch(_){valid=false;}
     $('dnaSubmit').disabled=sending||!authorized||!valid||(selectedMode()==='somente_adicionar'&&!modeAddEnabled);
     safeText($('summaryWebStatus'),authorized?'Modelo habilitado':'Aguardando liberação');
-    safeText($('dnaExecutionBadge'),authorized?'🛡 Padronização autorizada':'🛡 Execução web em homologação');
+    safeText($('dnaExecutionLabel'),authorized?'Padronização autorizada':'Execução web em homologação');
     const explanation='Modalidade: '+(modeLabels[selectedMode()]||'não identificada')+'. Informe CPF e nome completo do colaborador que deseja padronizar. '+
       'O robô verificará a identidade, comparará as 224 permissões e só gravará se encontrar divergências. '+
       'A seleção de um colaborador não substitui a autorização de execução do modelo.';

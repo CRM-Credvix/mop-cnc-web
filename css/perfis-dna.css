@@ -100,7 +100,7 @@ html, body{background:var(--dna-bg)!important;color:var(--dna-text)!important;fo
 .dna-inline-link{margin-top:12px;border:0;background:transparent;color:var(--dna-orange);font-weight:700;font-size:14px;padding:0;cursor:pointer;}
 .dna-check-list{list-style:none;padding:0;margin:8px 0 0;display:grid;gap:12px;}
 .dna-check-list li{position:relative;padding-left:22px;color:#5f544d;font-size:14px;line-height:1.45;}
-.dna-check-list li::before{content:'✓';position:absolute;left:0;top:0;color:var(--dna-green);font-weight:900;}
+.dna-check-list li>svg{position:absolute;left:0;top:1px;color:var(--dna-green);pointer-events:none;}
 .dna-check-list--compact{gap:10px;}
 
 .dna-stat-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin:18px 0;}
