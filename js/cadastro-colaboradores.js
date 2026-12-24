@@ -733,6 +733,8 @@
     $('atualizar').disabled = true;
     aba(location.hash.slice(1),false);
     if (!client) {
+      $('cadastroShell').hidden=true;
+      $('cadastroMain').hidden=true;
       $('cadastroDenied').hidden=false;
       html.classList.remove('mop-shell-loading');
       return;
@@ -741,7 +743,9 @@
       const {data,error}=await client.auth.getUser();
       if (error || !data?.user) {location.replace('index.html');return;}
       if (!ALLOWED_EMAILS.has((data.user.email||'').trim().toLowerCase())) {
-        $('cadastroDenied').hidden=false;
+        $('cadastroShell').hidden=true;
+      $('cadastroMain').hidden=true;
+      $('cadastroDenied').hidden=false;
         html.classList.remove('mop-shell-loading');
         return;
       }
@@ -759,6 +763,7 @@
         if(dicaCancelamento?.classList.contains('cvx-hint'))dicaCancelamento.hidden=true;
         aba('acompanhamento',false);
       }
+      $('cadastroMain').hidden=false;
       const lojas = await client.from('franquias_mop')
         .select('codigo,nome').eq('ativo',true).order('nome').limit(2000);
       if (!lojas.error && Array.isArray(lojas.data)) {
@@ -776,6 +781,8 @@
         if (user && !document.hidden) {atualizarConexao();carregarPedidos();if(!enviando)carregarConfig();}
       },15000);
     } catch (_) {
+      $('cadastroShell').hidden=true;
+      $('cadastroMain').hidden=true;
       $('cadastroDenied').hidden=false;
       html.classList.remove('mop-shell-loading');
     }

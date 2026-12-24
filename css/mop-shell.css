@@ -337,3 +337,10 @@ html.compact-nav {--fluid-rail:76px}
  }
  .mop-nav__panel .mop-nav__icon {transition:color 150ms ease}
 }
+
+/* V7: private content stays hidden until the existing authorization gate succeeds. */
+[data-fluid-gate] main.content[hidden]{display:none!important}
+[data-fluid-gate]:not([hidden]) .app-main:has(>main.content[hidden])::after{
+ content:"Verificando acesso…";display:block;margin:32px;color:var(--hub-muted);font-size:14px;
+}
+[data-fluid-gate] .cvx-cadastro section[data-view], [data-fluid-gate] .dna-stage{animation:none!important}

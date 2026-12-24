@@ -231,7 +231,24 @@
 
   function bootstrap() {
     renderSidebar();renderTopbar();syncRoute();
-    if(cachedEmail)document.documentElement.classList.remove('mop-shell-loading');
+    if(cachedEmail){
+      document.documentElement.classList.remove('mop-shell-loading');
+      const gated=$('[data-fluid-gate]');
+      if(gated && gated.querySelector('main.content[hidden]'))gated.hidden=false;
+    }
+    // Warm only static HTML on explicit navigation intent; never fetch private data.
+    const warmed=new Set();
+    function warm(event){
+      const link=event.target.closest?.('a[data-mop-route]');
+      if(!link||!['cadastro','gestao','reconquista','esforco'].includes(link.dataset.mopRoute))return;
+      if(navigator.connection?.saveData)return;
+      const url=new URL(link.href,location.href);url.hash='';
+      if(url.origin!==location.origin||url.pathname===location.pathname||warmed.has(url.href))return;
+      warmed.add(url.href);
+      const hint=document.createElement('link');hint.rel='prefetch';hint.href=url.href;hint.as='document';document.head.append(hint);
+    }
+    document.addEventListener('pointerover',warm,{passive:true});
+    document.addEventListener('focusin',warm);
     const logout=$('#logoutButton');
     if(logout){
       logout.addEventListener('click',clearUser,{capture:true});
