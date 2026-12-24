@@ -308,14 +308,24 @@ body .mop-shell > .mop-nav{border-color:var(--hub-border)}
  color:inherit!important;background:transparent!important;box-shadow:none!important;border:0!important;border-radius:0!important;
 }
 
-/* V4: neutral loading chrome, never reveal gated content or cached identity. */
-body:has(> .mop-shell):not(:has(> main:not([hidden]))):is(html.mop-shell-loading body, :has(> .mop-shell[hidden]))::before {
- content:"";position:fixed;inset:0;z-index:100;pointer-events:none;
- background:var(--hub-bg,#f7f5f2);
- background-image:linear-gradient(var(--hub-raised,#fff),var(--hub-raised,#fff)),linear-gradient(var(--hub-raised,#fff),var(--hub-raised,#fff)),linear-gradient(var(--hub-raised,#fff),var(--hub-raised,#fff));
- background-size:var(--mop-sidebar-w) 100%,calc(100% - var(--mop-sidebar-w)) 70px,min(45%,440px) 24px;
- background-position:left top,right top,calc(var(--mop-sidebar-w) + 24px) 100px;background-repeat:no-repeat;
+
+/* V5: reserve the shell geometry while gated pages validate access.
+   Never override hidden on private content. */
+html.mop-shell-loading body:has(> .mop-shell):not(:has(#dnaDenied:not([hidden]),#cadastroDenied:not([hidden])))::before,
+body:has(> .mop-shell[hidden]):not(:has(#dnaDenied:not([hidden]),#cadastroDenied:not([hidden])))::before {
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:linear-gradient(180deg,#1d1815,#15110f) left top / var(--mop-sidebar-w) 100% no-repeat;
 }
-html[data-theme="dark"] body:has(> .mop-shell):not(:has(> main:not([hidden]))):is(html.mop-shell-loading body,:has(> .mop-shell[hidden]))::before {background-color:var(--hub-bg,#171512)}
-@media(max-width:1023px){body:has(> .mop-shell):not(:has(> main:not([hidden]))):is(html.mop-shell-loading body,:has(> .mop-shell[hidden]))::before{background-size:var(--mop-sidebar-tablet-w) 100%,calc(100% - var(--mop-sidebar-tablet-w)) 70px,45% 24px;background-position:left top,right top,100px 100px}}
-@media(max-width:639px){body:has(> .mop-shell):not(:has(> main:not([hidden]))):is(html.mop-shell-loading body,:has(> .mop-shell[hidden]))::before{background-size:0 0,100% 70px,60% 24px;background-position:left top,right top,20px 100px}}
+html.compact-nav {--fluid-rail:76px}
+@media(min-width:1024px){
+ html.compact-nav.mop-shell-loading body::before,
+ html.compact-nav body:has(> .mop-shell[hidden])::before {background-size:var(--fluid-rail) 100%}
+}
+@media(min-width:640px) and (max-width:1023px){
+ html.mop-shell-loading body:has(> .mop-shell)::before,
+ body:has(> .mop-shell[hidden])::before {background-size:var(--mop-sidebar-tablet-w) 100%}
+}
+@media(max-width:639px){
+ html.mop-shell-loading body:has(> .mop-shell)::before,
+ body:has(> .mop-shell[hidden])::before {content:none}
+}
