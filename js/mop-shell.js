@@ -8,6 +8,9 @@
   const VERSION = 'v2026-12-14-operacional';
   const isRF=location.pathname.endsWith('/reconquista.html');
   let canRF=false;
+  const RF_CACHE_KEY='mop-ui-rf-menu-v1';
+  let rfGeneration=0;
+  let sidebarSignature=null;
   const isDna = /(?:^|\/)perfis-dna\.html$/i.test(location.pathname);
   const isCadastro = /(?:^|\/)cadastro-colaboradores\.html$/i.test(location.pathname);
   const routes = ['gestao', 'acompanhamento', 'auditoria'];
@@ -37,6 +40,10 @@
   }
   let cachedEmail = readCache();
   let displayEmail = cachedEmail;
+  function readRFMenu(email){
+    try{const s=JSON.parse(sessionStorage.getItem(RF_CACHE_KEY)||'null');return !!(email&&s&&normalize(s.email)===normalize(email)&&s.allowed===true&&Date.now()-s.when>=0&&Date.now()-s.when<MAX_AGE);}catch{return false;}
+  }
+  canRF=readRFMenu(cachedEmail);
   let verifiedEmail = null;
   const $ = selector => document.querySelector(selector);
 
@@ -94,6 +101,9 @@
       return `<nav class="mop-nav__links" aria-label="${title}">
         <h2 class="mop-nav__section">${title}</h2>${items.map(menuItem).join('')}</nav>`;
     }
+    const signature=JSON.stringify([normalize(displayEmail),visible.map(item=>item.id)]);
+    if(sidebarSignature===signature&&host.querySelector('.mop-nav__panel')){syncRoute();return;}
+    sidebarSignature=signature;
     host.innerHTML=`
       <div class="mop-nav__backdrop" data-mop-nav-dismiss aria-hidden="true"></div>
       <div class="mop-nav__panel" id="mop-nav-panel">
@@ -192,10 +202,15 @@
   function setUser(user) {
     const email=typeof user==='string'?user:user?.email;
     if(!email)return;
-    canRF=false;
+    const generation=++rfGeneration;
+    if(normalize(displayEmail)!==normalize(email))canRF=readRFMenu(email);
     if(window.MOP_SUPABASE?.from) {
       window.MOP_SUPABASE.from('rf_acessos').select('usuario').maybeSingle().then(({data,error})=>{
-        if(!error && data && verifiedEmail===email){canRF=true;renderSidebar();}
+        if(generation!==rfGeneration||verifiedEmail!==email)return;
+        if(error)return;
+        canRF=!!data;
+        try{sessionStorage.setItem(RF_CACHE_KEY,JSON.stringify({email,allowed:canRF,when:Date.now()}));}catch{}
+        renderSidebar();
       }).catch(()=>{});
     }
     verifiedEmail=email;displayEmail=email;cachedEmail=email;
@@ -207,6 +222,8 @@
     if(document.body.classList.contains('mop-nav--open'))closeDrawer();
   }
   function clearUser() {
+    ++rfGeneration;
+    try{sessionStorage.removeItem(RF_CACHE_KEY);}catch{}
     canRF=false;verifiedEmail=null;cachedEmail=null;displayEmail=null;
     try{sessionStorage.removeItem(CACHE_KEY);}catch(_){}
     closeDrawer();setDisplayedUser(null);renderSidebar();syncRoute();
