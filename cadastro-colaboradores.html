@@ -23,6 +23,7 @@
 #cadastroMain:has(#senha35:not([hidden])) #avisoBloqueio {display:none!important}
 #senha35[hidden]{display:none!important}
 </style>
+  <link rel="stylesheet" href="css/icon-tiles.css?v=1">
 </head>
 <body>
 <div class="mop-shell" id="cadastroShell" hidden>
@@ -109,7 +110,7 @@
     <div class="cvx-section-title"><div><h2>Acompanhamento do Cadastro DNA</h2><p>Consulte o andamento, os resultados e os comprovantes dos cadastros em um só lugar.</p></div><span class="cvx-live">○ Fila supervisionada</span></div>
     <div class="cvx-metrics">
       <div class="cvx-metric"><span><svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#clock-3"/></svg> Pendentes</span><strong id="metricPendentes">—</strong><small>Aguardando o robô</small></div>
-      <div class="cvx-metric"><span><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#refresh-cw"/></svg> Em execução</span><strong id="metricExecucao">—</strong><small>Cadastro ou validação</small></div>
+      <div class="cvx-metric"><span><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg#loader-circle"/></svg> Em execução</span><strong id="metricExecucao">—</strong><small>Cadastro ou validação</small></div>
       <div class="cvx-metric"><span><svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#circle-check"/></svg> Validados</span><strong id="metricValidados">—</strong><small>CPF válido e usuário ativo</small></div>
       <div class="cvx-metric"><span><svg width="17" height="17" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#triangle-alert"/></svg> Revisão</span><strong id="metricRevisao">—</strong><small>Recusas e revisões</small></div>
     </div>

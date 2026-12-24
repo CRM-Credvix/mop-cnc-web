@@ -1,0 +1,86 @@
+/* Same proportions as the four emission indicators. */
+:root {
+  --tile-blue:var(--hub-info,#265f82);
+  --tile-gold:var(--hub-warning,#8f5107);
+  --tile-green:var(--hub-success,#1f7050);
+  --tile-red:var(--hub-error,#a83125);
+  --tile-orange:var(--hub-accent,#a43d06);
+}
+html[data-theme="dark"] {
+  --tile-blue:var(--hub-info,#9ad8f5);
+  --tile-gold:var(--hub-warning,#ffd08b);
+  --tile-green:var(--hub-success,#91e4b9);
+  --tile-red:var(--hub-error,#ffa89c);
+  --tile-orange:var(--hub-accent,#ff9c55);
+}
+:is(.cvx-metric,.dna-stat-card):nth-child(1),#rf .stats>div:first-child,
+[data-tab="acompanhamento"],[data-dna-tab="acompanhamento"],
+[data-mop-route="history"],[data-mop-route="esforco"],
+.hub-quick:nth-child(1),.dna-card-icon--muted,.icon-tile--soft,
+.dna-profile-option[data-profile-card^="CONSULTOR"],.dna-banner,.jump,.unit {
+  --tone-icon:var(--tile-blue);
+}
+:is(.cvx-metric,.dna-stat-card):nth-child(2),.hub-quick:nth-child(4),
+[data-mop-route="help"],.dna-profile-option[data-profile-card^="SUPERVISOR"],
+[data-tab="detalhe"],[data-dna-tab="auditoria"] {--tone-icon:var(--tile-gold)}
+:is(.cvx-metric,.dna-stat-card):nth-child(3),#rf .stats>div:nth-child(2),
+.cvx-rule,.cvx-radio-choice,.dna-profile-check,.hub-quick:nth-child(2),
+[data-mop-route="cadastro"],[data-mop-route="reconquista"],.rf-download,
+.dna-check-list,.cvx-acao-icon {--tone-icon:var(--tile-green)}
+:is(.cvx-metric,.dna-stat-card):nth-child(4),#rf .stats>div:last-child,
+.cvx-cancelar-pedido,#comprovanteFechar,.hub-toast {--tone-icon:var(--tile-red)}
+
+/* Preserve each module's existing grid footprint. */
+#rf .stats i,html body :is(.dna-card-icon,.dna-stat-icon,.icon-tile,.cvx-rule>b,.feature-dot) {
+  color:var(--tone-icon,var(--tile-orange))!important;
+  background:color-mix(in srgb,currentColor 12%,transparent)!important;
+  border:0!important;
+  border-radius:12px;
+  display:inline-grid;
+  place-items:center;
+  width:38px;height:38px;flex:none;
+}
+#rf .stats i{margin:5px}
+html body .dna-stat-icon{margin:3px}
+html body :is(.cvx-rule>b,.feature-dot){width:26px;height:26px;border-radius:8px}
+html body .feature-dot{color:#ffbb87!important}
+:is(.dna-stat-icon,.dna-card-icon,.icon-tile) svg,#rf .stats i svg{width:22px;height:22px}
+@media(max-width:800px){
+ #rf .stats i{width:30px;height:30px;margin:0;border-radius:10px}
+ #rf .stats i svg{width:18px;height:18px}
+}
+
+/* Inline variants use a spread without taking space from adjacent labels. */
+:is(.cvx-metric>span,.cvx-tabs,.dna-local-tabs,.dna-profile-icon,.cvx-card h2,
+    .dna-pill,.dna-banner,.dna-profile-check,.dna-check-list,.cvx-radio-choice,
+    .cvx-hint,.cvx-btn,.dna-button,.cvx-cancelar-pedido,.rf-download,.unit,.jump,
+    .table-action,.text-link,.rail-toggle,.mop-nav__icon,.search-input,.hub-toast,
+    #logoutButton,.login-card .eyebrow) svg,
+.shortcuts .hub-quick>svg {
+  --halo:4px;
+  color:var(--tone-icon,var(--tile-orange));
+  background:color-mix(in srgb,currentColor 12%,transparent);
+  border-radius:5px;
+  box-shadow:0 0 0 var(--halo) color-mix(in srgb,currentColor 12%,transparent);
+  pointer-events:none;
+}
+:is(.cvx-metric>span,.dna-profile-icon,.cvx-card h2,.mop-nav__icon) svg,
+.shortcuts .hub-quick>svg:first-child{--halo:6px;border-radius:6px}
+:is(.cvx-metric>span,.cvx-hint,.dna-banner strong,.login-card .eyebrow) svg{margin-inline:5px}
+:is(.cvx-metric>span) svg{margin-right:8px}
+:is(.unit,.dna-check-list,.dna-profile-check,.search-input,.jump) svg,
+.shortcuts .hub-quick>svg:last-child{--halo:2px}
+.shortcuts .hub-quick>svg:first-child{width:22px;height:22px}
+:is(.button--primary,.welcome .button,.dna-button--primary,.cvx-btn--primary) svg{
+ color:inherit;background:color-mix(in srgb,currentColor 12%,transparent);
+ box-shadow:0 0 0 3px color-mix(in srgb,currentColor 12%,transparent);border-radius:5px;
+}
+:is(.theme-choice-icon,.mop-nav__toggle,.detail-top .button,.timeline-dot) svg{
+ background:color-mix(in srgb,currentColor 12%,transparent);
+ box-shadow:0 0 0 3px color-mix(in srgb,currentColor 12%,transparent);
+ border-radius:4px;vertical-align:middle;pointer-events:none;
+}
+#rf #empty svg{
+ background:color-mix(in srgb,var(--tile-orange) 12%,transparent);
+ color:var(--tile-orange);padding:8px;border-radius:16px;
+}

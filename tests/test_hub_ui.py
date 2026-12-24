@@ -355,7 +355,8 @@ def run():
                         expect(icons).to_have_count(3)
                         assert icons.evaluate_all('''els=>els.every(el=>{
                             const box=el.getBoundingClientRect(), tile=el.parentElement.getBoundingClientRect();
-                            return el.getBBox().width>0 && box.width===24 && box.height===24
+                            return el.getBBox().width>0 && box.width===22 && box.height===22
+                              && tile.width===38 && tile.height===38
                               && Math.abs(box.x-tile.x-(tile.width-box.width)/2)<1
                               && Math.abs(box.y-tile.y-(tile.height-box.height)/2)<1;
                         })''')

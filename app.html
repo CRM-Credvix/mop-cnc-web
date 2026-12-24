@@ -19,6 +19,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="css/hub-motion.css?v=20261203-motion1">
   <link rel="stylesheet" href="css/command.css?v=2">
+  <link rel="stylesheet" href="css/icon-tiles.css?v=1">
 </head>
 <body>
   <div class="mop-shell">
@@ -49,15 +50,15 @@
             </header>
             <div id="hubChart">
               <span style="--series:var(--hub-info)">
-                <span class="state-label"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg?v=3#clock-3"/></svg>Na fila</span>
+                <span class="state-label"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#inbox"/></svg>Na fila</span>
                 <strong id="metricQueue">—</strong><b></b><i></i>
               </span>
               <span style="--series:var(--hub-warning)">
-                <span class="state-label"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg?v=3#refresh-cw"/></svg>Em processamento</span>
+                <span class="state-label"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#loader-circle"/></svg>Em processamento</span>
                 <strong id="metricProcessing">—</strong><b></b><i></i>
               </span>
               <span style="--series:var(--hub-success)">
-                <span class="state-label"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg?v=3#send-horizontal"/></svg>Enviados</span>
+                <span class="state-label"><svg width="22" height="22" aria-hidden="true" class="cv-icon"><use href="icons.svg#send"/></svg>Enviados</span>
                 <strong id="metricSent">—</strong><b></b><i></i>
               </span>
               <span style="--series:var(--hub-error)">
