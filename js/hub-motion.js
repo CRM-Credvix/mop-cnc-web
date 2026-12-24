@@ -27,14 +27,14 @@
     const previous=values.get(el);
     values.set(el,text);
     if(previous===undefined||previous===text||!/^\d+(?:[.,]\d+)*$/.test(text)||!el.getClientRects().length)return;
-    animate(el,[{opacity:.55,transform:'translateY(4px)'},{opacity:1,transform:'translateY(0)'}],240);
+    animate(el,[{opacity:.9},{opacity:1}],240);
   }
   if('IntersectionObserver' in window){
     intersection=new IntersectionObserver(entries=>{
       for(const entry of entries){
         if(!entry.isIntersecting)continue;
         intersection.unobserve(entry.target);
-        animate(entry.target,[{opacity:.78,transform:'translateY(6px)'},{opacity:1,transform:'translateY(0)'}],300);
+        animate(entry.target,[{opacity:.95},{opacity:1}],300);
       }
     },{threshold:.08});
   }

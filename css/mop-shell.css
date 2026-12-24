@@ -314,7 +314,7 @@ body .mop-shell > .mop-nav{border-color:var(--hub-border)}
 html.mop-shell-loading body:has(> .mop-shell):not(:has(#dnaDenied:not([hidden]),#cadastroDenied:not([hidden])))::before,
 body:has(> .mop-shell[hidden]):not(:has(#dnaDenied:not([hidden]),#cadastroDenied:not([hidden])))::before {
   content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
-  background:linear-gradient(180deg,#1d1815,#15110f) left top / var(--mop-sidebar-w) 100% no-repeat;
+  background:linear-gradient(var(--hub-card),var(--hub-card)) left top / var(--mop-sidebar-w) 100% no-repeat;
 }
 html.compact-nav {--fluid-rail:76px}
 @media(min-width:1024px){
@@ -328,4 +328,12 @@ html.compact-nav {--fluid-rail:76px}
 @media(max-width:639px){
  html.mop-shell-loading body:has(> .mop-shell)::before,
  body:has(> .mop-shell[hidden])::before {content:none}
+}
+
+/* V6: keep the neutral loading rail consistent with the actual theme. */
+@media (prefers-reduced-motion:no-preference){
+ .mop-shell .mop-nav__panel .mop-nav__item {
+  transition:background-color 240ms cubic-bezier(.2,.75,.25,1),color 150ms ease;
+ }
+ .mop-nav__panel .mop-nav__icon {transition:color 150ms ease}
 }
