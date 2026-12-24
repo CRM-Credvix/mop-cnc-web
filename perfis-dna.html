@@ -11,7 +11,7 @@
   <link rel="stylesheet" href="css/tokens.css">
   <link rel="stylesheet" href="css/app.css">
   <link rel="stylesheet" href="css/perfis-dna.css?v=icons3">
-  <link rel="stylesheet" href="css/mop-shell.css?v=fluid6">
+  <link rel="stylesheet" href="css/mop-shell.css?v=fluid7">
   <link rel="stylesheet" href="css/perfis-dna-theme.css?v=20261104-01">
   <link rel="stylesheet" href="css/dna-padronizacao.css?v=20261203-dna-tabs">
   <link rel="stylesheet" href="css/hub-ui.css?v=20261203-ux2">
@@ -23,11 +23,11 @@
   <link rel="stylesheet" href="css/icon-tiles.css?v=32">
 </head>
 <body class="dna-body">
-  <div class="mop-shell dna-app-shell" id="dnaShell" hidden>
+  <div class="mop-shell dna-app-shell" id="dnaShell" hidden data-fluid-gate>
     <aside class="mop-nav" data-mop-shell-sidebar aria-label="Menu de navegação"></aside>
     <div class="app-main dna-main">
       <header class="topbar mop-shared-topbar dna-topbar" data-mop-shell-topbar></header>
-      <main class="content dna-page-content">
+      <main class="content dna-page-content" hidden>
         <div class="dna-banner">
           <strong><svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#info"/></svg> PADRONIZAÇÃO DNA</strong>
           <span>Um único fluxo para padronizar usuários. O robô compara as 224 permissões antes de gravar e verifica novamente após salvar. A execução web será liberada somente depois da homologação.</span>
@@ -258,8 +258,8 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
-  <script src="js/mop-shell.js?v=fluid5"></script>
-  <script src="js/perfis-dna.js?v=20261214-operacional"></script>
+  <script src="js/mop-shell.js?v=fluid7"></script>
+  <script src="js/perfis-dna.js?v=fluid7"></script>
   <script src="js/dna-padronizacao.js?v=icons3"></script>
   <script src="js/hub-ui.js?v=icons3" defer></script>
   <script src="js/hub-motion.js?v=fluid6" defer></script>
