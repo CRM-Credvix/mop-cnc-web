@@ -22,7 +22,7 @@
     toast=document.createElement('div');toast.className='hub-toast';toast.dataset.error=String(error);
     // The original inline alert is the single live region.
     const text=document.createElement('span');text.textContent=message;
-    const close=document.createElement('button');close.type='button';close.textContent='×';close.setAttribute('aria-label','Fechar notificação');
+    const close=document.createElement('button');close.type='button';close.innerHTML='<svg width="16" height="16" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#x"/></svg>';close.setAttribute('aria-label','Fechar notificação');
     close.addEventListener('click',()=>{clearTimeout(timer);toast.remove();});
     toast.append(text,close);document.body.append(toast);
     if(!error)timer=setTimeout(()=>{if(!toast.contains(document.activeElement))toast.remove();},6500);
