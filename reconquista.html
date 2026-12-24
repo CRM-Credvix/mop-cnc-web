@@ -18,7 +18,7 @@
   <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
   <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
   <link rel="stylesheet" href="css/hub-motion.css?v=20261203-motion1">
-  <link rel="stylesheet" href="css/reconquista.css?v=rf5">
+  <link rel="stylesheet" href="css/reconquista.css?v=icons3">
 </head>
 <body>
   <div class="mop-shell">
@@ -34,9 +34,9 @@
           <p role="status" id="notice">Verificando seu acesso…</p>
           <div id="private" hidden>
             <div class="stats">
-              <div><i></i><span>Lotes disponíveis</span><strong id="lots">0</strong></div>
-              <div><i></i><span>ZIPs disponíveis</span><strong id="zips">0</strong></div>
-              <div><i></i><span>Avisos de ADE</span><strong id="alerts">0</strong></div>
+              <div><i><svg width="24" height="24" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#layers"/></svg></i><span>Lotes disponíveis</span><strong id="lots">0</strong></div>
+              <div><i><svg width="24" height="24" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#file-archive"/></svg></i><span>ZIPs disponíveis</span><strong id="zips">0</strong></div>
+              <div><i><svg width="24" height="24" aria-hidden="true" focusable="false" style="vertical-align:middle;pointer-events:none;flex:none"><use href="icons.svg?v=3#triangle-alert"/></svg></i><span>Avisos de ADE</span><strong id="alerts">0</strong></div>
             </div>
             <details class="rf-ade-explanation">
               <summary>Entenda os avisos de ADE</summary>
@@ -56,7 +56,7 @@
               <p id="count" aria-live="polite"></p>
               <div class="scroll"><table><thead><tr><th scope="col">Linha</th><th scope="col">Nome do cliente</th><th scope="col">CPF</th><th scope="col">ADE</th><th scope="col">Data da promessa</th><th scope="col">Conferência</th><th scope="col">Arquivo</th></tr></thead><tbody id="rows"></tbody></table></div>
             <div id="empty" hidden>
-              <svg width="68" height="52" viewBox="0 0 68 52" fill="none" aria-hidden="true"><path d="M5 44V10Q5 6 10 6H26L32 13H57Q62 13 62 18V44Z" fill="#FFD8BA" stroke="#B64D13" stroke-width="2"/><path d="M5 44L11 23H66L60 44Q59 47 55 47H8Z" fill="#FFF1E6" stroke="#B64D13" stroke-width="2"/><path d="M31 33H43" stroke="#B64D13" stroke-width="3" stroke-linecap="round"/></svg>
+              <svg width="68" color="#B64D13" height="52" aria-hidden="true"><use href="icons.svg?v=3#folder-open"/></svg>
               <h3 id="emptyTitle"></h3><p id="emptyText"></p></div>
             <div id="pages" hidden><button class="secondary" id="prev">Anterior</button><span id="page"></span><button class="secondary" id="next">Próxima</button></div>
             </section><details hidden id="publisher"><summary>Publicação manual de ZIPs</summary>
@@ -72,5 +72,5 @@
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/config.js"></script>
   <script src="js/mop-shell.js?v=command2"></script>
-  <script src="js/reconquista.js?v=rf5"></script>
+  <script src="js/reconquista.js?v=icons3"></script>
 </body></html>
