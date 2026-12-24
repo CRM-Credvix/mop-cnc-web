@@ -350,6 +350,15 @@ def run():
                 if path=='reconquista.html':
                     expect(page.locator('#private')).to_be_visible(visible=rf)
                     expect(page.locator('#publisher')).to_be_visible(visible=name=='crm')
+                    if rf:
+                        icons=page.locator('#rf .stats i svg')
+                        expect(icons).to_have_count(3)
+                        assert icons.evaluate_all('''els=>els.every(el=>{
+                            const box=el.getBoundingClientRect(), tile=el.parentElement.getBoundingClientRect();
+                            return el.getBBox().width>0 && box.width===24 && box.height===24
+                              && Math.abs(box.x-tile.x-(tile.width-box.width)/2)<1
+                              && Math.abs(box.y-tile.y-(tile.height-box.height)/2)<1;
+                        })''')
                 if path=='senha.html': expect(page.locator('#passwordForm')).to_be_visible()
                 for w in [320,390,768,1024,1366,1440,1920]:
                     page.set_viewport_size({'width':w,'height':844})
