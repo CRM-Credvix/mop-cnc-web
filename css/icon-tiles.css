@@ -54,7 +54,7 @@ html body .feature-dot{color:#ffbb87!important}
 :is(.cvx-metric>span,.cvx-tabs,.dna-local-tabs,.dna-profile-icon,.cvx-card h2,
     .dna-pill,.dna-banner,.dna-profile-check,.dna-check-list,.cvx-radio-choice,
     .cvx-hint,.cvx-btn,.dna-button,.cvx-cancelar-pedido,.rf-download,.unit,.jump,
-    .table-action,.text-link,.rail-toggle,.mop-nav__icon,.search-input,.hub-toast,
+    .table-action,.text-link,.rail-toggle,.search-input,.hub-toast,
     #logoutButton,.login-card .eyebrow) svg,
 .shortcuts .hub-quick>svg {
   --halo:4px;
@@ -64,7 +64,7 @@ html body .feature-dot{color:#ffbb87!important}
   box-shadow:0 0 0 var(--halo) color-mix(in srgb,currentColor 12%,transparent);
   pointer-events:none;
 }
-:is(.cvx-metric>span,.dna-profile-icon,.cvx-card h2,.mop-nav__icon) svg,
+:is(.cvx-metric>span,.dna-profile-icon,.cvx-card h2) svg,
 .shortcuts .hub-quick>svg:first-child{--halo:6px;border-radius:6px}
 :is(.cvx-metric>span,.cvx-hint,.dna-banner strong,.login-card .eyebrow) svg{margin-inline:5px}
 :is(.cvx-metric>span) svg{margin-right:8px}
@@ -83,4 +83,16 @@ html body .feature-dot{color:#ffbb87!important}
 #rf #empty svg{
  background:color-mix(in srgb,var(--tile-orange) 12%,transparent);
  color:var(--tile-orange);padding:8px;border-radius:16px;
+}
+
+/* V3.1: shared navigation is neutral; semantic tiles belong inside modules. */
+.mop-shell .mop-nav__panel .mop-nav__icon svg {
+  color:inherit; background:transparent; box-shadow:none; border-radius:0;
+}
+/* Reconquista: keep the same visible tile at every supported width. */
+#rf .stats i {display:grid;place-items:center;flex:none}
+#rf .stats i svg {display:block;flex:none;fill:none;stroke:currentColor}
+@media(max-width:800px){
+  #rf .stats i {display:grid;width:30px;height:30px;margin:0;border-radius:10px}
+  #rf .stats i svg {width:18px;height:18px}
 }
