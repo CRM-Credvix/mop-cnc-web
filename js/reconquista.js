@@ -29,7 +29,122 @@
     if(new DataView(buf).getUint32(0)!==0x504b0304)throw Error('zip');
     const bytes=new Uint8Array(await crypto.subtle.digest('SHA-256',buf));
     if(Array.from(bytes,b=>b.toString(16).padStart(2,'0')).join('')!==item.sha)throw Error('hash');
+    return new Uint8Array(buf);
   }
+  function filename(item){
+    return 'Reconquista_L'+item.line+'_ADE'+item.ade+'_'+item.date+'_'+item.batch.slice(0,6)+'.zip';
+  }
+  async function verified(item,onCheck){
+    let {data,error}=await bucket.download(item.name);
+    if(error||!data){
+      const signed=await bucket.createSignedUrl(item.name,60);
+      if(signed.error||!signed.data?.signedUrl)throw Error('storage');
+      const response=await fetch(signed.data.signedUrl,{cache:'no-store',referrerPolicy:'no-referrer'});
+      if(!response.ok)throw Error('storage');
+      data=await response.blob();
+    }
+    onCheck?.();
+    return {data,bytes:await check(data,item)};
+  }
+  function saveZip(blob,name){
+    const a=document.createElement('a');
+    const url=URL.createObjectURL(blob);
+    a.href=url;
+    a.download=name;
+    document.body.append(a);
+    try{a.click();}
+    finally{setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},60000);}
+  }
+  // ZIP clássico, sem recomprimir os ZIPs originais. Os nomes são ASCII.
+  const crcTable=Uint32Array.from({length:256},(_,n)=>{
+    for(let k=0;k<8;k++)n=(n>>>1)^((n&1)?0xedb88320:0);
+    return n;
+  });
+  function archive(){
+    const parts=[],directory=[];
+    let offset=0,length=0;
+    const now=new Date();
+    const date=((now.getFullYear()-1980)<<9)|((now.getMonth()+1)<<5)|now.getDate();
+    const time=(now.getHours()<<11)|(now.getMinutes()<<5)|(now.getSeconds()>>1);
+    return {
+      add(path,blob,bytes){
+        const name=new TextEncoder().encode(path);
+        if(offset+length+76+2*name.length+blob.size+22>=0xffffffff)throw Error('limit');
+        let crc=-1;
+        for(let i=0;i<bytes.length;i++)crc=(crc>>>8)^crcTable[(crc^bytes[i])&255];
+        const local=new DataView(new ArrayBuffer(30+name.length));
+        local.setUint32(0,0x04034b50,true);
+        local.setUint16(4,20,true);
+        local.setUint16(10,time,true);
+        local.setUint16(12,date,true);
+        local.setUint32(14,~crc,true);
+        local.setUint32(18,blob.size,true);
+        local.setUint32(22,blob.size,true);
+        local.setUint16(26,name.length,true);
+        new Uint8Array(local.buffer,30).set(name);
+        const entry=new DataView(new ArrayBuffer(46+name.length));
+        entry.setUint32(0,0x02014b50,true);
+        entry.setUint16(4,20,true);
+        new Uint8Array(entry.buffer,6,26).set(new Uint8Array(local.buffer,4,26));
+        entry.setUint32(42,offset,true);
+        new Uint8Array(entry.buffer,46).set(name);
+        parts.push(local,blob);
+        directory.push(entry);
+        offset+=local.byteLength+blob.size;
+        length+=entry.byteLength;
+      },
+      finish(){
+        const end=new DataView(new ArrayBuffer(22));
+        end.setUint32(0,0x06054b50,true);
+        end.setUint16(8,directory.length,true);
+        end.setUint16(10,directory.length,true);
+        end.setUint32(12,length,true);
+        end.setUint32(16,offset,true);
+        return new Blob([...parts,...directory,end],{type:'application/zip'});
+      }
+    };
+  }
+  const bulk=document.createElement('button');
+  bulk.type='button';
+  bulk.disabled=true;
+  bulk.style.cssText='display:inline-flex;align-items:center;justify-content:center;gap:8px;white-space:normal';
+  bulk.innerHTML='<svg width="18" height="18" aria-hidden="true"><use href="icons.svg?v=3#download"/></svg><span>Baixar todos</span>';
+  const status=document.createElement('p');
+  status.setAttribute('role','status');
+  status.hidden=true;
+  $('refresh').after(bulk);
+  $('count').before(status);
+  let filtered=[],busy=false;
+  function updateBulk(){
+    bulk.disabled=busy||!authorized||!filtered.length;
+    bulk.lastElementChild.textContent=busy?'Preparando ZIP…':
+      (filtered.length===items.length?'Baixar todos':'Baixar filtrados')+' ('+filtered.length+')';
+  }
+  bulk.onclick=async()=>{
+    if(busy||!authorized||!filtered.length)return;
+    const selected=filtered.slice(),ticket=generation;
+    busy=true;
+    updateBulk();
+    status.hidden=false;
+    let item;
+    try{
+      if(selected.length>=65535)throw Error('limit');
+      const zip=archive();
+      for(const [index,current] of selected.entries()){
+        item=current;
+        if(!authorized||ticket!==generation)return;
+        status.textContent='Validando arquivo '+(index+1)+' de '+selected.length+'…';
+        const {data,bytes}=await verified(item);
+        if(!authorized||ticket!==generation)return;
+        zip.add('Lote_'+item.batch+'/'+(index+1)+'_'+filename(item),data,bytes);
+      }
+      saveZip(zip.finish(),'Reconquista_'+selected.length+'_arquivos.zip');
+      status.textContent='Download solicitado com '+selected.length+' arquivo(s). Confira os downloads do navegador.';
+    }catch(e){
+      status.textContent=e.message==='limit'?'O pacote excede o limite do ZIP. Filtre por lote ou data e tente novamente.':
+        'Não foi possível gerar o ZIP'+(item?' (lote '+item.batch.slice(0,8)+', linha '+item.line+')':'')+'. Nenhum pacote parcial foi baixado. Confira a conexão e tente novamente.';
+    }finally{busy=false;updateBulk();}
+  };
   async function download(item,btn){
     btn.disabled=true;
     btn.setAttribute('aria-busy','true');
@@ -37,24 +152,9 @@
     label.textContent='Validando…';
     let stage='storage';
     try {
-      let {data,error}=await bucket.download(item.name);
-      if(error||!data){
-        const signed=await bucket.createSignedUrl(item.name,60);
-        if(signed.error||!signed.data?.signedUrl)throw Error('storage');
-        const response=await fetch(signed.data.signedUrl,{cache:'no-store',referrerPolicy:'no-referrer'});
-        if(!response.ok)throw Error('storage');
-        data=await response.blob();
-      }
-      stage='integrity';
-      await check(data,item);
+      const {data}=await verified(item,()=>{stage='integrity';});
       stage='browser';
-      const a=document.createElement('a');
-      const url=URL.createObjectURL(new Blob([data],{type:'application/zip'}));
-      a.href=url;
-      a.download='Reconquista_L'+item.line+'_ADE'+item.ade+'_'+item.date+'_'+item.batch.slice(0,6)+'.zip';
-      document.body.append(a);
-      a.click();
-      setTimeout(()=>{a.remove();URL.revokeObjectURL(url);},60000);
+      saveZip(new Blob([data],{type:'application/zip'}),filename(item));
       say('Download solicitado para a linha '+item.line+'. Confira os downloads do navegador.');
     } catch(e){
       const reason=stage==='storage'?'Falha ao obter o arquivo. Confira a sessão e a conexão.':stage==='integrity'?({size:'Tamanho inválido.',zip:'Formato ZIP inválido.',hash:'Assinatura SHA-256 divergente.'}[e.message]||'Não foi possível verificar a integridade.'):'O navegador não iniciou o download.';
@@ -72,6 +172,8 @@
     const chosen=$('batch').value;
     const rows=items.filter(i=>(!chosen||i.batch===chosen)&&(!day||day===i.date)&&
       (!$('warning').checked||i.warn)&&matches(i,q));
+    filtered=rows;
+    updateBulk();
     $('rows').replaceChildren();
     const current=items.filter(i=>!chosen||i.batch===chosen);
     $('lots').textContent=new Set(items.map(i=>i.batch)).size;
@@ -231,7 +333,7 @@
     for(const id of ['batch','day','query','warning'])$(id).oninput=()=>{page=1;render();};
     $('prev').onclick=()=>{page--;render();};
     $('next').onclick=()=>{page++;render();};
-    $('clear').onclick=()=>{page=1;$('query').value=$('day').value='';$('warning').checked=false;render();};
+    $('clear').onclick=()=>{page=1;$('batch').value='';$('query').value=$('day').value='';$('warning').checked=false;render();};
     setInterval(()=>{if(!document.hidden&&!$('private').hidden)refresh(true);},30000);
     $('refresh').onclick=refresh;
     if(result.data.publicar){
