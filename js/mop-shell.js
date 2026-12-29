@@ -7,7 +7,7 @@
   const RH_EMAIL = 'rh@credvix.com';
   const VERSION = 'v2026-12-14-operacional';
   const isRF=location.pathname.endsWith('/reconquista.html');
-  let canRF=false;
+  let canRF=false,commercial=false;
   const RF_CACHE_KEY='mop-ui-rf-menu-v1';
   let rfGeneration=0;
   let sidebarSignature=null;
@@ -27,6 +27,7 @@
   const normalize = value => String(value||'').trim().toLowerCase();
   function accessRole(email) {
     const value=normalize(email);
+    if(commercial)return 'commercial';
     if(value===ADMIN_EMAIL)return 'admin';
     if(value===RH_EMAIL)return 'rh';
     return 'user';
@@ -84,16 +85,16 @@
     const host=$('[data-mop-shell-sidebar]');
     if (!host) return;
     const role=accessRole(displayEmail);
-    const emissionItems=role==='rh'?[]:menu.filter(item=>!item.admin);
+    const emissionItems=role==='rh'||commercial?[]:menu.filter(item=>!item.admin);
     if(canRF) emissionItems.push({id:'reconquista',label:'Reconquista Fácil',href:'reconquista.html'});
-    const adminItems=(role==='admin'||normalize(displayEmail)==='operacional@credvix.com')
+    const adminItems=commercial?menu.filter(item=>item.id==='esforco'):(role==='admin'||normalize(displayEmail)==='operacional@credvix.com')
       ? menu.filter(item=>item.admin)
       : role==='rh'
       ? menu.filter(item=>item.id==='cadastro')
       : ['gerencia@credvix.com','marielen@credvix.com','daiellysilva@credvix.com','mfernanda@credvix.com'].includes(normalize(displayEmail))
       ? menu.filter(item=>item.id==='esforco')
       : [];
-    const homeHref=role==='rh'?'cadastro-colaboradores.html':'app.html#visao-geral';
+    const homeHref=commercial?'esforco-live.html':role==='rh'?'cadastro-colaboradores.html':'app.html#visao-geral';
     const visible=[...emissionItems,...adminItems];
     function group(title,ids){
       const items=ids.map(id=>visible.find(item=>item.id===id)).filter(Boolean);
@@ -202,6 +203,7 @@
   function setUser(user) {
     const email=typeof user==='string'?user:user?.email;
     if(!email)return;
+    commercial=user?.app_metadata?.hub_scope==='commercial_read';
     const generation=++rfGeneration;
     if(normalize(displayEmail)!==normalize(email))canRF=readRFMenu(email);
     if(window.MOP_SUPABASE?.from) {
@@ -224,7 +226,7 @@
   function clearUser() {
     ++rfGeneration;
     try{sessionStorage.removeItem(RF_CACHE_KEY);}catch{}
-    canRF=false;verifiedEmail=null;cachedEmail=null;displayEmail=null;
+    commercial=false;canRF=false;verifiedEmail=null;cachedEmail=null;displayEmail=null;
     try{sessionStorage.removeItem(CACHE_KEY);}catch(_){}
     closeDrawer();setDisplayedUser(null);renderSidebar();syncRoute();
   }
