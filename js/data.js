@@ -53,6 +53,7 @@ window.MOP_DATA = (() => {
     try{
       const {data,error}=await window.MOP_SUPABASE.auth.getUser();
       if(error||!data.user){location.replace('index.html');return null;}
+      if(data.user?.app_metadata?.hub_scope==='commercial_read'){location.replace('esforco-live.html');return null;}
       if(String(data.user.email||'').trim().toLowerCase()===RH_EMAIL){
         location.replace('cadastro-colaboradores.html');
         return null;

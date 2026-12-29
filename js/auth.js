@@ -23,6 +23,10 @@
   async function enter(){
     const {data:userData,error:userError}=await window.MOP_SUPABASE.auth.getUser();
     if(userError||!userData?.user){showError(messages.erro);return false;}
+    if(userData.user?.app_metadata?.hub_scope==='commercial_read'){
+      location.replace(voltarRF?'reconquista.html':'esforco-live.html');
+      return true;
+    }
     if(String(userData.user.email||'').trim().toLowerCase()===RH_EMAIL){
       location.replace('cadastro-colaboradores.html');
       return true;

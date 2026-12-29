@@ -75,7 +75,20 @@ async function refresh(){
  try{
   const u=await client.auth.getUser();if(id!==revision)return;
   const email=String(u.data?.user?.email||'').trim().toLowerCase(),coordinator=COORD_EMAILS.has(email);
-  if(u.error||!u.data?.user||(!coordinator&&!['crm@credvix.com','gerencia@credvix.com','operacional@credvix.com'].includes(email))){deny('Acesso restrito às contas autorizadas.');return;}
+  const commercial=u.data?.user?.app_metadata?.hub_scope==='commercial_read';
+  if(u.error||!u.data?.user||(!commercial&&!coordinator&&!['crm@credvix.com','gerencia@credvix.com','operacional@credvix.com'].includes(email))){deny('Acesso restrito às contas autorizadas.');return;}
+  if(commercial&&!document.getElementById('commercialExit')){
+    const home=document.querySelector('.top .brand');
+    home.href='reconquista.html';
+    home.setAttribute('aria-label','Reconquista Fácil');
+    const link=document.createElement('a');
+    link.href='reconquista.html';link.textContent='Reconquista Fácil';link.style.color='inherit';
+    document.querySelector('.top nav span').replaceWith(link);
+    const exit=document.createElement('button');
+    exit.id='commercialExit';exit.textContent='Sair';
+    exit.onclick=async()=>{await client.auth.signOut({scope:'local'});location.replace('index.html');};
+    document.querySelector('.head-actions').append(exit);
+  }
   if(coordinator){
    const requested=temporal;
    const panel=await query(client.rpc('pulse_coordinator_panel',{p_kind:requested?.kind??null,p_start:requested?.start??null,p_end:requested?.end??null}));if(id!==revision)return;
