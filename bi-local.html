@@ -157,14 +157,14 @@ const league=[
  ['Proteção financeira',[[20,3],[46,5],[66,10]],'Requer ao menos seis vendas Med + Familiar.']
 ];
 fill('lp',league.map(([l],i)=>[i,l]));
-function leagueCalc(i,value,extra,fresh){
+function leagueCalc(i,value,extra,fresh,thresholdOnly=false){
  const tiers=league[i][1].slice();
  if(i===0&&fresh)tiers.unshift([1500000,30]);
  const score=value+(i===0?extra/2:0);
  const at=tiers.findLastIndex(([floor])=>score>=floor);
  const rate=tiers[at]?.[1]||0,next=tiers[at+1];
- const bonus=i===2?extra*50/1e6:0;
- const reward=i>=5?value*rate:value*rate/1e6+bonus;
+ const bonus=!thresholdOnly&&i===2?extra*50/1e6:0;
+ const reward=thresholdOnly?null:i>=5?value*rate:value*rate/1e6+bonus;
  return {at,rate,next,score,bonus,reward,gap:next?Math.ceil(next[0]-score):null,
  label:j=>j<0?'Abaixo do mínimo':tiers.length===1?'Faixa única':i===0&&fresh?(j===0?'Novo':'Faixa '+j):'Faixa '+(j+1)};
 }
@@ -282,17 +282,85 @@ function draw(){
  (comp[0]?.d>0?line('Maior alta',change(comp[0])):'')+(comp.at(-1)?.d<0?line('Maior queda',change(comp.at(-1))):'')+'<p>Δ do BI em modo projetado. '+comp.length+' de '+n+' lojas comparáveis. Uma base pequena pode ampliar o percentual. O BI não trouxe o valor anterior em reais para verificar a base ou a variação absoluta.</p><small>Subidas no ranking dependem do histórico. Ritmo diário e esperado dependem da data de corte e do calendário útil.</small></section></div>'+
  '<section><h2>Ranking de lojas</h2><p>Selecione o cabeçalho para ordenar ou a loja para ver produtos e consultores. Comparações usam a média do recorte.</p><div class=scroll tabindex=0 role=region aria-label="Ranking"><table><thead><tr>'+cols.map((l,i)=>'<th aria-sort="'+(i!==order?'none':dir>0?'ascending':'descending')+'"><button data-sort="'+i+'">'+l+(i===order?dir>0?' ↑':' ↓':' ↕')+'</button></th>').join('')+'</tr></thead><tbody>'+data.map(tableRow).join('')+'</tbody></table></div></section>'
 }
+// Inputs are scoped to one store/consultant row. Never compute an individual payout here.
+function consultantScenarios(s,x){
+ const host=document.createElement('section');
+ host.id='scenarios';
+ $('body').querySelector('h3').before(host);
+ host.innerHTML='<h3>Simuladores do consultor</h3><small>Vlr Liberado · '+period+' · '+short(s[0])+'</small><p>Valores do BI antes de exclusões. Ajustes abaixo são locais e não alteram o XLSX. Comparação com as faixas de novembro de 2026, sem apurar comissão.</p><div class=row><div><button id=cfTab>Favo de Mel</button> <button id=clTab>LIGA</button></div><button id=restoreBI>Restaurar BI</button></div><div id=cf></div><div id=cl hidden></div>';
+ const cents=i=>Math.round(x[1][i][0]*100);
+ const cards=cents(2)+cents(3),credit=cents(8);
+ function pane(favo){
+  const id=favo?'cf':'cl',box=$(id),rates=favo?favoRates:league;
+  const groups=favo?[[1],[8],[8],[7,4],[2,3]]:[[1],[8],[7],[2,3],[4],[],[]];
+  const inputs=favo?[cents(1),null,null,cents(7)+cents(4),cards]:[cents(1),credit,cents(7),cards,cents(4),null,null];
+  const saved=inputs.map(v=>v==null?'':(v/100).toFixed(2).replace('.',','));
+  const selectIndex=groups.findIndex(a=>a.includes(k));if(k&&selectIndex<0)box.insertAdjacentHTML('afterbegin','<p class="tag neutral">'+esc(names[k])+' não tem faixa direta nesta tabela. Exibindo CNC. Selecione outro produto abaixo.</p>');
+  box.innerHTML='<div class=filters><label>Produto da campanha<br><select id="'+id+'Product"></select></label><label><span id="'+id+'Unit"></span><br><input autocomplete=off inputmode=decimal id="'+id+'Value" style="width:100%" placeholder="Informar se disponível"></label></div><div id="'+id+'Source"></div><div id="'+id+'Extras"></div><div id="'+id+'Result" role=status></div>';
+  fill(id+'Product',rates.map(([l],i)=>[i,l]));
+  const sel=$(id+'Product'),field=$(id+'Value'),res=$(id+'Result');
+  sel.selectedIndex=selectIndex<0?0:selectIndex;
+  const extras={};
+  function evaluate(){
+   const i=+sel.value,count=!favo&&i>=5,raw=field.value.trim(),v=lread(raw,count);
+   saved[i]=raw;
+   if(v==null){res.textContent=raw?'Confira o valor informado.':'Sem detalhamento no BI. Informe somente a parcela confirmada.';return}
+   if(favo&&(i===1||i===2)){
+    const other=saved[3-i];
+    if(other&&lread(other,false)==null){res.textContent='Confira a outra parcela do consignado.';return}
+    if(v+(other?lread(other,false):0)>credit){res.textContent='Novo e portabilidade juntos superam o consignado do BI.';return}
+   }
+   if(!count&&inputs[i]!=null&&v>inputs[i]){res.textContent='A produção elegível supera o valor liberado no BI.';return}
+   const fmt=n=>count?n+' seguros':money(n/100);
+   const title=raw===(''+(inputs[i]/100).toFixed(2)).replace('.',',')&&inputs[i]!=null?'Cenário do BI':'Cenário ajustado';
+   let now,next,gap;
+   if(favo){
+    const floor=favoRates[i][1]*100;
+    now=v>=floor?'Mínimo atingido':'Abaixo do mínimo';
+    next=v>=floor?'Sem faixa superior':fmt(floor);gap=Math.max(0,floor-v);
+   }else{
+    const ex=$('clExtra'),fresh=$('clNew');
+    if(ex||fresh)extras[i]=[ex?.value||'',!!fresh?.checked];
+    const extra=lread(ex?.value.trim()||'0',count);
+    if(extra==null||(!count&&extra>v)){res.textContent='Confira o adicional informado.';return}
+    if(i===6&&extra<6){res.textContent='Requer ao menos 6 vendas Med + Familiar.';return}
+    if(i===2&&v>3999900&&v<4000000){res.textContent='Intervalo não definido na cartilha.';return}
+    const r=leagueCalc(i,v,extra,!!fresh?.checked,true);
+    now=r.label(r.at);next=r.next?r.label(r.at+1)+' · '+fmt(r.next[0]):'Sem faixa superior';gap=r.gap;
+   }
+   res.innerHTML='<h3>'+title+' · referência nov/26</h3>'+line('Faixa atual',now)+line('Próxima faixa',next)+line('Falta para subir',gap?fmt(gap):'—')+'<small>Premiação individual bloqueada. A referência de faixa não confirma elegibilidade ou pagamento.</small>';
+  }
+  function select(){
+   const i=+sel.value,g=groups[i],count=!favo&&i>=5;
+   field.value=saved[i];$(id+'Unit').textContent=count?'Quantidade':'Produção em R$';
+   $(id+'Source').innerHTML=g.map(h=>line(esc(names[h])+' · BI',money(cents(h)/100))).join('')+
+    (g.includes(8)?'<p>O BI agrega o consignado. '+(favo?'Separe novo e portabilidade manualmente.':'Exclua portabilidade e operações não elegíveis antes de comparar.')+'</p>':'')+
+    (favo?g.map(h=>{const a=metrics(s,h);return line('Loja · '+esc(names[h]),money(a.v)+' / '+money(a.m)+' · '+pct(a.a))}).join('')+(i===0?'<small>Meta CNC da loja: '+(!s[1][1][3]?'sem meta':s[1][1][0]>=s[1][1][3]?'atingida':'não atingida')+'</small>':'<small>Meta do grupo não presumida. Confira os produtos acima.</small>'):'<p>'+esc(league[i][2])+'</p>');
+   $(id+'Extras').innerHTML=!favo&&[0,2,6].includes(i)?'<label>'+(i===0?'Super Conta em R$':i===2?'Com seguro em R$':'Vendas Med + Familiar')+' <input id=clExtra inputmode=decimal></label>'+(i===0?'<br><label><input type=checkbox id=clNew style="min-height:16px"> Consultor novo</label>':''):'';
+   if(!favo&&$('clExtra')){$('clExtra').value=extras[i]?.[0]||'';$('clExtra').oninput=evaluate;if($('clNew')){$('clNew').checked=!!extras[i]?.[1];$('clNew').onchange=evaluate}}
+   evaluate()
+  }
+  sel.onchange=select;field.oninput=evaluate;select()
+ }
+ function tab(f){$('cf').hidden=!f;$('cl').hidden=f;$('cfTab').setAttribute('aria-pressed',f);$('clTab').setAttribute('aria-pressed',!f)}
+ $('cfTab').onclick=()=>tab(true);$('clTab').onclick=()=>tab(false);
+ $('restoreBI').onclick=()=>{pane(true);pane(false)};
+ $('restoreBI').onclick();tab(true)
+}
+
 function openShop(i,j=null){
  current=i;person=j;
  const s=stores[i],x=j==null?s:s[2][j],r=metrics(x,k),shop=j==null;
  $('body').innerHTML='<small>'+esc(names[k])+' • '+period+'</small><h2>'+short(x[0])+'</h2>'+
  (shop?badge(r.b)+' '+(r.m&&r.v>=r.m?'Já bateu':r.b===0?'Deve bater':''):'<p>'+short(s[0])+'</p>')+
  line('Realizado',money(r.v))+(shop?line('Meta da loja',money(r.m))+line('Falta hoje',money(r.h))+line('Falta projetada',money(r.g)):
- line('Participação na loja',pct(s[1][k][0]?r.v/s[1][k][0]:null))+line('Meta individual e falta hoje','Meta individual não informada')+line('Favo de Mel · faixa e próxima',period==='nov/26'?'Elegibilidade pendente':'Sem regra vigente')+line('LIGA · faixa e próxima',period==='nov/26'?'Elegibilidade pendente':'Sem regra vigente')+line('Falta para a próxima','Base elegível indisponível')+line('Comissão estimada','Bloqueada • validação no servidor pendente'))+
+ line('Participação na loja',pct(s[1][k][0]?r.v/s[1][k][0]:null))+line('Meta individual e falta hoje','Meta individual não informada')+line('Comissão estimada','Bloqueada • validação no servidor pendente'))+
  '<h3>Produtos</h3><div class=scroll tabindex=0><table><tr><th>Produto</th><th>Realizado</th><th>Projetado</th>'+(shop?'<th>Meta</th><th>Falta hoje</th><th>Falta projetada</th>':'')+'<th>Δ mês ant.</th></tr>'+names.map((l,h)=>{const a=metrics(x,h);return '<tr><td>'+esc(l)+'</td><td>'+money(a.v)+'</td><td>'+money(a.p)+'</td>'+(shop?'<td>'+money(a.m)+'</td><td>'+money(a.h)+'</td><td>'+money(a.g)+'</td>':'')+'<td>'+pct(a.d)+'</td></tr>'}).join('')+'</table></div>'+
  (shop?'<h3>Consultores • '+esc(names[k])+'</h3><p>Realizado · participação · comparação com a média da equipe</p>'+s[2].map((y,h)=>[y,h]).sort(([a],[b])=>b[1][k][0]-a[1][k][0]).map(([y,h])=>{const v=y[1][k][0],avg=r.v/s[2].length;return line('<button class=link data-person="'+h+'">'+esc(y[0])+'</button>',money(v)+' · '+pct(r.v?v/r.v:null)+' · '+money(v-avg)+' / '+pct(avg?(v-avg)/avg:null))}).join(''):'');
+ if(!shop)consultantScenarios(s,x);
  if(!$('drawer').open)$('drawer').showModal();$('drawer').scrollTop=0;$('back').focus()
 }
+$('drawer').addEventListener('close',()=>{if(!$('drawer').open)$('body').replaceChildren()});
 $('close').onclick=()=>$('drawer').close();
 $('back').onclick=()=>person==null?$('drawer').close():openShop(current);
 $('clear').onclick=reset;$('overview').onclick=()=>mode(false);$('tiers').onclick=()=>mode(true);
