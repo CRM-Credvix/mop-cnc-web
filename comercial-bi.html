@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="pt-BR" class="mop-shell-loading">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Desempenho comercial | CREDVIX HUB</title>
+  <script src="js/theme.js?v=hub2"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Montserrat:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/tokens.css" />
+  <link rel="stylesheet" href="css/app.css" />
+
+  <link rel="stylesheet" href="css/mop-shell.css?v=fluid7">
+  <link rel="stylesheet" href="css/hub-ui.css?v=20261203-ux2">
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="icon" type="image/png" sizes="32x32" href="./favicon-32x32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="./favicon-16x16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="./apple-touch-icon.png">
+  <link rel="stylesheet" href="css/hub-motion.css?v=fluid6">
+  <link rel="stylesheet" href="css/icon-tiles.css?v=32">
+<style>#rf{animation:none!important}</style>
+</head>
+<body>
+  <div class="mop-shell">
+    <aside class="mop-nav" data-mop-shell-sidebar aria-label="Menu de navegação"></aside>
+
+    <div class="app-main">
+      <header class="topbar mop-shared-topbar" data-mop-shell-topbar></header>
+
+<main class="content"><p id="status">Verificando acesso…</p><div id="panel"></div></main></div></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script src="js/config.js"></script>
+<script src="js/mop-shell.js?v=bi2"></script>
+<script>
+(async()=>{
+ const db=window.MOP_SUPABASE, status=document.querySelector('#status');
+ try{
+ const {data:{user}}=await db.auth.getUser();
+ if(!user||user.email?.toLowerCase()!=='crm@credvix.com'){location.replace('index.html');return}
+ window.MOP_SHELL.setUser(user);
+ db.auth.onAuthStateChange((event,session)=>{if(!session||session.user.id!==user.id)location.replace('index.html')});
+ status.hidden=true;
+ const f=document.createElement('iframe');
+ f.title='Desempenho comercial';f.style='border:0;width:100%;height:calc(100dvh - 110px);min-height:520px';
+ f.sandbox='allow-scripts';f.src='bi-local.html';document.querySelector('#panel').append(f);
+ }catch{status.textContent='Não foi possível validar o acesso. Entre novamente.'}
+})();
+</script></body></html>

@@ -6,6 +6,7 @@
   const ADMIN_EMAIL = 'crm@credvix.com';
   const RH_EMAIL = 'rh@credvix.com';
   const VERSION = 'v2026-12-14-operacional';
+  const isBI=location.pathname.endsWith('/comercial-bi.html');
   const isRF=location.pathname.endsWith('/reconquista.html');
   let canRF=false,commercial=false;
   const RF_CACHE_KEY='mop-ui-rf-menu-v1';
@@ -49,6 +50,7 @@
   const $ = selector => document.querySelector(selector);
 
   function route() {
+    if(isBI)return 'bi';
     if (isRF) return 'reconquista';
     if (isCadastro) return 'cadastro';
     if (isDna) {
@@ -62,7 +64,7 @@
 
   const icons={
     overview:'layout-dashboard',app:'file-plus-2',history:'history',
-    esforco:'chart-no-axes-combined',reconquista:'folder-search-2',
+    bi:'chart-no-axes-combined',esforco:'chart-no-axes-combined',reconquista:'folder-search-2',
     cadastro:'users-round',gestao:'sliders-horizontal',help:'circle-help'
   };
   function icon(name){
@@ -95,6 +97,7 @@
       ? menu.filter(item=>item.id==='esforco')
       : [];
     const homeHref=commercial?'esforco-live.html':role==='rh'?'cadastro-colaboradores.html':'app.html#visao-geral';
+    if(role==='admin'&&!commercial)adminItems.push({id:'bi',label:'Desempenho comercial',href:'comercial-bi.html'});
     const visible=[...emissionItems,...adminItems];
     function group(title,ids){
       const items=ids.map(id=>visible.find(item=>item.id===id)).filter(Boolean);
@@ -110,7 +113,7 @@
       <div class="mop-nav__panel" id="mop-nav-panel">
         <a class="mop-nav__brand" href="${homeHref}" aria-label="CREDVIX HUB — início"><span>CRED</span><strong>VIX</strong><small>HUB</small></a>
         ${group('Principal',['overview','app','history'])}
-        ${group('Comercial',['esforco','reconquista'])}
+        ${group('Comercial',['esforco','bi','reconquista'])}
         ${group('Pessoas',['cadastro','gestao'])}
         <div class="nav-end">${group('Suporte',['help'])}</div>
         <button type="button" class="rail-toggle" aria-controls="mop-nav-panel">
@@ -254,7 +257,7 @@
     const logout=$('#logoutButton');
     if(logout){
       logout.addEventListener('click',clearUser,{capture:true});
-      if(isDna||isCadastro||isRF)logout.addEventListener('click',async()=>{await window.MOP_SUPABASE.auth.signOut({scope:'local'});location.replace('index.html');});
+      if(isDna||isCadastro||isRF||isBI)logout.addEventListener('click',async()=>{await window.MOP_SUPABASE.auth.signOut({scope:'local'});location.replace('index.html');});
     }
     document.addEventListener('keydown',event=>{
       if(event.key==='Escape'&&document.body.classList.contains('mop-nav--open')){event.preventDefault();closeDrawer();}

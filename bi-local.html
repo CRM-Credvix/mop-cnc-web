@@ -1,0 +1,103 @@
+<!doctype html><html lang="pt-BR"><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Credvix HUB • Desempenho</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#142b46;font:14px Montserrat,Arial,sans-serif}header{background:#0b223e;color:white;padding:21px 5%;letter-spacing:1px}header b{font-size:19px}header span{float:right;color:#8df1d4}main{width:92%;max-width:1340px;margin:32px auto}section,article{background:white;border:1px solid #dfe6ef;border-radius:16px;padding:20px}h1{font-size:30px;margin:7px 0}small,p{color:#54677e;line-height:1.55}small{font-size:12px}select,button{border:1px solid #ccd7e4;background:white;border-radius:9px;color:#173858;padding:10px;min-height:44px;font:inherit;cursor:pointer;max-width:100%}button{border:none;color:#165ac3;text-align:left;font-weight:bold;padding:5px}button:hover{background:#eef5ff}.flex{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(221px,1fr));gap:12px;margin:18px 0}strong{display:block;font-size:clamp(20px,1.8vw,28px);margin:12px 0;letter-spacing:-.7px}article:first-child{background:#103c67;color:white}article:first-child small{color:#bde5ff}aside{padding:14px;background:#fff3dc;color:#814500;border-radius:10px;margin:16px 0;line-height:1.55}section{overflow:auto;margin:16px 0}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}td,th{text-align:right;padding:12px 9px;border-bottom:1px solid #edf1f6}th{font-size:12px;background:#f5f8fc;color:#4d647d}td:nth-child(2),th:nth-child(2){text-align:left}i{display:inline-block;width:85px;height:7px;background:#e3eaf4;border-radius:8px;margin-right:9px;overflow:hidden}em{display:block;height:100%}h2{font-size:18px;margin:6px 0}.green{color:#007458}.blue{color:#185bbe}footer{line-height:1.7;color:#51637a;margin-bottom:40px}
+</style>
+<main><small>COMERCIAL　 /　 BI BMG　 /　 PROJETADO</small><h1>Desempenho comercial</h1>
+<section><label>Importar XLSX original do BI　<input type=file id=file accept=".xlsx"></label>
+<p>Leitura local. Reimporte ao reabrir a aba. O arquivo não é enviado ao servidor.</p>
+<b role=alert id=err></b><p id=stamp></p></section><div id=data hidden><div class=flex><select id=loja aria-label=Loja></select><select id=prod aria-label=Produto></select></div><div id=out></div>
+<footer><b>Como interpretar</b> · O realizado é o valor liberado. O BI usa o projetado para calcular o percentual da meta. A variação mensal vem do BI em modo projetado. Traço indica ausência de comparação. A média considera apenas as linhas exibidas, pois a exportação filtra produção total positiva.<br><b>Em validação</b> · Metas individuais, dias úteis restantes, premiações de dezembro, receita da franquia e custos. A participação usa o total da loja no produto selecionado.</footer></div></main>
+<script>
+// Restricted to the inline-cell Power BI export. No remote processing.
+async function readBI(file){
+ const check=(v,msg='Estrutura incompatível com o XLSX original do BI.')=>{if(!v)throw Error(msg)};
+ check(file.size<8000000);
+ const bytes=new Uint8Array(await file.arrayBuffer()), view=new DataView(bytes.buffer);
+ const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true),decode=b=>new TextDecoder('utf8',{fatal:true}).decode(b);
+ const end=bytes.length-22;
+ check(end>=0&&u32(end)===0x06054b50&&u16(end+10)<100);
+ let xml;
+ for(let i=0,p=u32(end+16);i<u16(end+10);i++){
+  check(u32(p)===0x02014b50);
+  const name=decode(bytes.slice(p+46,p+46+u16(p+28)));
+  if(name==='xl/worksheets/sheet1.xml'){
+   const q=u32(p+42),start=q+30+u16(q+26)+u16(q+28);
+   check(u32(q)===0x04034b50&&u16(p+10)===8&&u32(p+24)<16000000);
+   const stream=bytes.slice(start,start+u32(p+20));
+   const reader=new Blob([stream]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+   const raw=new Uint8Array(u32(p+24));let pos=0;
+   for(;;){const {done,value}=await reader.read();if(done)break;raw.set(value,pos);pos+=value.length}
+   check(pos===raw.length);
+   let crc=-1;for(const n of raw){crc^=n;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+   check((~crc>>>0)===u32(p+16));xml=decode(raw);
+  }
+  p+=46+u16(p+28)+u16(p+30)+u16(p+32);
+ }
+ check(xml&&!xml.includes('<x:f>'));
+ const rows=Array.from(xml.matchAll(/<x:row>([\s\S]*?)<\/x:row>/g),m=>
+  Array.from(m[1].matchAll(/<x:c\b[^>]*?(?:\/>|>([\s\S]*?)<\/x:c>)/g),c=>{
+   if(!c[1])return null;
+   const str=c[1].match(/<x:t>([\s\S]*?)<\/x:t>/);
+   if(str)return str[1].replaceAll('&amp;','&').replaceAll('&apos;',"'");
+   const n=c[1].match(/^<x:v>([^<]+)<\/x:v>$/);check(n&&n[1].trim()&&Number.isFinite(+n[1]));return +n[1];
+  }));
+ const filters=rows.pop()[0],period=filters.match(/Mês\/Ano é ([a-z]{3}\/\d{2})/i)?.[1];
+ check(period&&filters.includes('desc é Projetado'),'Exporte no modo Projetado com mês e ano.');
+ const names=['Produção Mix','CNC','Cartao Beneficio','Bmg Card','FGTS','CP pra Todos','Antecipação','Consig. Privado','Empréstimo Consignado'];
+ const a=rows.shift(),h=rows.shift(),cols=[42,2,7,12,17,22,27,32,37];
+ check(h[0]==='Franquia'&&h[1]==='Consultor');
+ cols.forEach((i,k)=>['Vlr Liberado','Vlr Projetado','∆ Mês Anterior','Meta','% Meta'].forEach((label,j)=>check(h[i+j]===label&&a[i+j]===names[k])));
+ const pack=r=>{
+  check(r.length===47);
+  return cols.map(i=>{
+   const [v,p,d,m,f]=r.slice(i,i+5);
+   check([v,p,m].every(Number.isFinite)&&m>=0&&(d===null||Number.isFinite(d)));
+   check(!m||Number.isFinite(f)&&Math.abs(p-f*m)<.01,'Percentual projetado inconsistente.');
+   return [v,p,d,m];
+  });
+ };
+ const last=rows.pop();check(last[0]==='Total');
+ const total=['Rede',pack(last)],stores=[],seen=new Set();
+ for(const r of rows){
+  check(typeof r[0]==='string'&&typeof r[1]==='string'&&r[1].trim());
+  const key=JSON.stringify(r.slice(0,2));check(!seen.has(key),'Linha repetida no BI.');seen.add(key);
+  if(r[1]==='Total')stores.push([r[0],pack(r),[]]);
+  else {const s=stores.at(-1);check(s&&s[0]===r[0]);s[2].push([r[1],pack(r)])}
+ }
+ function reconcile(parent,children,indices){
+  check(children.length);
+  parent[1].forEach((vals,k)=>indices.forEach(j=>check(Math.abs(vals[j]-children.reduce((n,x)=>n+x[1][k][j],0))<.005,'Totais divergentes. Confira a exportação.')));
+ }
+ stores.forEach(s=>reconcile(s,s[2],[0,1]));reconcile(total,stores,[0,1,3]);
+ return [names,total,stores,period];
+}
+
+const esc=x=>x.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;');
+const input=document.querySelector('#file');
+input.onchange=async()=>{
+ const f=input.files[0];if(!f)return;
+ input.disabled=true;
+ const err=document.querySelector('#err');err.textContent='Validando…';
+ try{
+  const result=await readBI(f);
+  display(result);
+  document.querySelector('#stamp').textContent='Competência '+result[3]+' · Importação local '+new Date().toLocaleString('pt-BR')+' · Horário de atualização do BI não informado';
+  document.querySelector('#data').hidden=false;err.textContent='';
+ }catch(e){err.textContent='Importação recusada. '+e.message+' A base anterior foi preservada, se disponível.'}
+ finally{input.disabled=false;input.value=''}
+};
+function display([names,total,stores]){
+const  money=x=>x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),pct=x=>x==null?'—':(100*x).toFixed(2).replace('.',',')+'%',card=(l,v,h)=>'<article>'+l+'<strong>'+v+'</strong><small>'+h+'</small></article>',L=document.querySelector('#loja'),P=document.querySelector('#prod');
+L.replaceChildren();P.replaceChildren();L.add(new Option('Toda a rede · '+stores.length+' lojas',-1));stores.forEach((x,i)=>L.add(new Option(x[0],i)));names.forEach((n,i)=>P.add(new Option(n,i)));
+function draw(){
+let s=stores[L.value],k=+P.value,[v,p,delta,m]=(s||total)[1][k],rows=[...(s?s[2]:stores)].sort((a,b)=>b[1][k][0]-a[1][k][0]),avg=v/rows.length,bad=!m,valid=rows.filter(x=>x[1][k][3]>0),gap=x=>money(Math.max(0,m-x));
+document.querySelector('#out').innerHTML='<div class=grid>'+card('Realizado',money(v),bad?'Valor liberado':pct(v/m)+' da meta já alcançada')+card('Meta do mês',money(m),s?'Objetivo da loja':'Soma das metas das lojas')+card('Falta para a meta',bad?'Em revisão':gap(v),'Diferença sobre o realizado')+card('Projeção do BI',money(p),bad?'Percentual em revisão':pct(p/m)+' da meta no fechamento')+'</div>'+
+'<aside>'+(bad?'Sem meta positiva para calcular o percentual.':(s?'As metas do BI são da loja. Cada consultor aparece com sua participação no realizado.':'Todas as metas do BI foram mantidas. Valores baixos em lojas novas podem elevar os percentuais.'))+'</aside>'+
+'<section><div class=flex><div><h2>'+(s?'Equipe da loja':'Ranking de lojas')+' · '+names[k]+'</h2><p>Ordem por realizado · Média '+money(avg)+' · '+(s?'Clique no nome para abrir os produtos.':'Clique na loja para ver a equipe.')+'</p></div><b class=green>Δ mês anterior　'+pct(delta)+'</b></div>'+
+(!s&&valid.length?'<p>'+valid.filter(x=>x[1][k][0]>=x[1][k][3]).length+' de '+valid.length+' lojas atingiram a meta · '+valid.filter(x=>x[1][k][1]>=x[1][k][3]).length+' atingiriam na projeção · Soma das faltas individuais '+money(valid.reduce((a,x)=>a+Math.max(0,x[1][k][3]-x[1][k][0]),0))+'</p>':'')+
+'<table><tr><th>#</th><th>'+(s?'Consultor':'Loja')+'</th><th>Realizado</th>'+(s?'':'<th>Meta</th>')+'<th>vs. média</th><th>'+(s?'Participação':'Meta atingida')+'</th><th>'+(s?'Δ mês ant.':'Falta')+'</th><th>Projetado</th></tr>'+rows.map((x,i)=>{
+let [a,b,c,d]=x[1][k],z=s?(v?a/v:null):d>0?a/d:null;
+return '<tr><td>'+(i+1)+'</td><td><button onclick="'+(s?'detail('+s[2].indexOf(x)+')':'L.value='+stores.indexOf(x)+';draw();scrollTo(0,0)')+'">'+esc(x[0])+' ›</button></td><td>'+money(a)+'</td>'+(s?'':'<td>'+money(d)+'</td>')+'<td class=blue>'+(a>avg?'Acima':a<avg?'Abaixo':'Igual')+'</td><td>'+(z==null?'—':'<i><em style="width:'+Math.min(100,z*100)+'%;background:'+(z>=1?'#059574':'#4381e8')+'"></em></i>'+pct(z))+'</td><td>'+(s?pct(c):d>0?money(Math.max(0,d-a)):'Em revisão')+'</td><td>'+money(b)+'</td></tr>'}).join('')+'</table></section><div id=det></div>'}
+function detail(i){let [n,r]=stores[L.value][2][i],el=document.querySelector('#det');el.innerHTML='<section><h2>'+esc(n)+' · Todos os produtos</h2><table><tr><th></th><th>Produto</th><th>Realizado</th><th>Projetado</th><th>Δ mês ant.</th></tr>'+r.map(([a,b,c],j)=>'<tr><td></td><td>'+names[j]+'</td><td>'+money(a)+'</td><td>'+money(b)+'</td><td>'+pct(c)+'</td></tr>').join('')+'</table></section>';el.scrollIntoView()}
+window.detail=detail;window.draw=draw;window.L=L;L.onchange=P.onchange=draw;draw()}
+</script></html>
