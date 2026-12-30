@@ -27,7 +27,17 @@
 <p>Favo, pp. 2–4 e 8 • Bônus de 0,40% em lojas próprias indicadas para CNC e novo, condicionado às metas. Portabilidade só ajuda no atingimento desse bônus. Parceiros só destravam. Validar seguros, exceções autorizadas, tabelas especiais, restrições de contratos, estornos e descontos por reclamação procedente. Um ponto equivale a R$ 1.</p>
 <p>Favo, pp. 2–4 • Consultor com 8 adesões independentes. Med individual, Plus, Familiar e Vida Familiar rendem respectivamente 10, 12, 20 e 12 pontos por venda para consultor e 6, 8, 10 e 8 para supervisor. Supervisão mensal recebe 60% da soma dos prêmios da equipe sob sua gestão. PEX até 3º lugar paga R$ 500 para a equipe.</p>
 <p>Favo semanal, p. 7 • De sexta a quinta, sem acumular. Consultor precisa de R$ 15 mil CNC, 2 promessas e 2 seguros Vida/Med para R$ 120. Supervisor precisa de R$ 20 mil CNC, 3 promessas e 3 seguros para R$ 150.</p>
-</div><div id=liga hidden><h2>LIGA · novembro de 2026</h2>
+</div><div id=liga hidden><h2>LIGA · novembro de 2026</h2><section style="background:#f6f4f1" id=lab>
+<div class=row><h3>Simulador LIGA · consultor</h3><button id=lreset>Limpar cenário</button></div>
+<p>Simulação manual por produto, sem vínculo com pessoas ou valores do BI. Use somente produção líquida elegível de novembro de 2026, já descontadas as exclusões e liquidações aplicáveis.</p>
+<div class=filters><label>Produto<br><select id=lp></select></label>
+<label><span id=unit>Produção elegível em R$</span><br><input id=lv inputmode=decimal placeholder="Sem ponto de milhar" autocomplete=off></label>
+<label id=extraWrap><span id=extraLabel></span><br><input id=lx inputmode=decimal placeholder="Opcional" autocomplete=off></label></div>
+<label id=newWrap><input id=newC type=checkbox style="min-height:16px"> Consultor novo conforme p. 4 (menos de 90 dias da primeira digitação ou mais de 360 desde a última)</label>
+<p id=lhelp></p><div id=lout role=status aria-live=polite></div>
+<small>Fonte • LIGA, pp. 4–7. Um ponto equivale a R$ 1. Estimativa bruta do produto antes de deflatores, campanhas extras e teto mensal agregado de 12.000 pontos. Sem soma com a Favo.</small>
+</section>
+
 <p>Apuração de novembro, pp. 3–7. CNC em milhares de reais → taxa. Consultor novo 15 → 0,30%. Geral 30 → 0,60% · 35 → 0,90% · 40 → 1,20% · 45 → 1,50% · 50 → 1,80% · 55 → 2,10% · 60 → 2,40% · 65 → 2,70% · 75 → 3% · 85 → 4% · 100 → 5%. Super Conta elegível aumenta em 50% a base de atingimento.</p>
 <p>Consignado INSS e público em milhares de reais → 5 / 20 / 30 / 40 com 0,10% / 0,50% / 0,75% / 1%. Cartões elegíveis e FGTS a partir de R$ 0,01 → 1%. Privado até R$ 39.999 → 1%, desde R$ 40 mil → 1,5%, desde R$ 60 mil → 2%. Adicional de 0,50% sobre contratos com seguro no privado.</p>
 <p>PP. 3–7 e 11–15 • Verificar cadastro, cursos, vendas pagas, exclusões de portabilidade, tipo de saque, seguros, aceleradores e recuperações. Liquidações em até 90 dias reduzem CNC e cartões. Risco de descontos por produção mínima, reclamações e perda de relacionamento. Teto de 12 mil pontos por consultor, 15 mil por supervisor e 20 mil por coordenador. Não somar campanhas sem aprovação.</p>
@@ -135,7 +145,68 @@ function simulate(){
 }
 fill('category',favoRates.map(([n],i)=>[i,n]));
 for(const id of ['category','amount','met'])$(id).oninput=simulate;
-function campaign(favo){
+// LIGA Nov/26 p. 5. Monetary thresholds in cents, rates in basis points.
+// Insurance schedules use units and points per policy.
+const league=[
+ ['Crédito na Conta · CNC',[30000,35000,40000,45000,50000,55000,60000,65000,75000,85000,100000].map((n,i)=>[n*100,[60,90,120,150,180,210,240,270,300,400,500][i]]),'Super Conta sem TED residual soma 50% apenas para atingir a faixa. O prêmio usa a produção efetiva.'],
+ ['Consignado INSS e público',[[500000,10],[2000000,50],[3000000,75],[4000000,100]],'Não inclua portabilidade.'],
+ ['Consignado privado',[[1,100],[4000000,150],[6000000,200]],'Adicional de 0,50% apenas sobre a parcela segurada.'],
+ ['Cartões',[[1,100]],'Bmg Card e Cartão Benefício. INSS apenas saque autorizado. Convênios públicos também admitem saque complementar.'],
+ ['FGTS',[[1,100]],'Taxa única sobre o valor elegível.'],
+ ['Seguros independentes',[[6,3],[11,5],[16,10]],'Pontos por seguro. Campanha extra da página 6 não incluída.'],
+ ['Proteção financeira',[[20,3],[46,5],[66,10]],'Requer ao menos seis vendas Med + Familiar.']
+];
+fill('lp',league.map(([l],i)=>[i,l]));
+function leagueCalc(i,value,extra,fresh){
+ const tiers=league[i][1].slice();
+ if(i===0&&fresh)tiers.unshift([1500000,30]);
+ const score=value+(i===0?extra/2:0);
+ const at=tiers.findLastIndex(([floor])=>score>=floor);
+ const rate=tiers[at]?.[1]||0,next=tiers[at+1];
+ const bonus=i===2?extra*50/1e6:0;
+ const reward=i>=5?value*rate:value*rate/1e6+bonus;
+ return {at,rate,next,score,bonus,reward,gap:next?Math.ceil(next[0]-score):null,
+ label:j=>j<0?'Abaixo do mínimo':tiers.length===1?'Faixa única':i===0&&fresh?(j===0?'Novo':'Faixa '+j):'Faixa '+(j+1)};
+}
+function lread(v,count){
+ if(count)return /^\d{1,7}$/.test(v)?Number(v):null;
+ if(!/^\d{1,10}([,.]\d{1,2})?$/.test(v))return null;
+ const [whole,dec='']=v.split(/[,.]/);
+ return Number(whole)*100+Number(dec.padEnd(2,'0'));
+}
+function renderLeague(){
+ const i=+$('lp').value,count=i>=5,out=$('lout'),raw=$('lv').value.trim();
+ const val=lread(raw,count),extra=lread($('lx').value.trim()||'0',count);
+ if(!raw){out.textContent='Informe a produção para ver as faixas e a estimativa.';return}
+ if(val===null||extra===null){out.textContent=count?'Informe quantidades inteiras, sem sinal.':'Use valor positivo ou zero, sem milhar e com até duas casas decimais.';return}
+ if(!count&&extra>val){out.textContent='A parcela adicional deve estar incluída na produção informada.';return}
+ if(i===6&&extra<6){out.textContent='Prêmio indisponível. Faltam '+(6-extra)+' vendas Med + Familiar para a condição mínima.';return}
+ if(i===2&&val>3999900&&val<4000000){out.textContent='A p. 5 não define a faixa entre R$ 39.999,01 e R$ 39.999,99. Confirme a regra.';return}
+ const r=leagueCalc(i,val,extra,$('newC').checked);
+ const fmt=n=>count?n+' seguros':money(n/100),rate=n=>count?n+' pts por seguro':pct(n/10000);
+ const pts=r.reward.toLocaleString('pt-BR',{maximumFractionDigits:2});
+ out.innerHTML='<div class=grid>'+card('Faixa atual',r.label(r.at),rate(r.rate))+
+ card('Próxima faixa',r.next?r.label(r.at+1):'Última atingida',r.next?fmt(r.next[0])+' · '+rate(r.next[1]):'Não há nível superior')+
+ card('Falta para subir',r.next?fmt(r.gap):'—',r.next?(i===0?'Em produção sem novo bônus':'Distância ao próximo mínimo'):'Faixa máxima')+
+ card('Premiação estimada',money(r.reward),pts+' pts brutos')+'</div>'+
+ (i===0&&extra?'<p>Base para faixa '+fmt(r.score)+' · Base para prêmio '+fmt(val)+'</p>':'')+
+ (r.bonus?'<p>Adicional de seguro incluído: '+money(r.bonus)+'</p>':'')+
+ (r.reward>12000?'<p>Acima do teto mensal do consultor. Não representa o valor a receber.</p>':'');
+}
+function clearLeague(){
+ const i=+$('lp').value;
+ $('lv').value=$('lx').value='';$('newC').checked=false;
+ $('newWrap').hidden=i!==0;$('extraWrap').hidden=![0,2,6].includes(i);
+ $('extraLabel').textContent=i===0?'Parcela Super Conta em R$':i===2?'Parcela com seguro em R$':'Vendas Med + Familiar';
+ $('lx').placeholder=i===6?'Quantidade':'Opcional';
+ $('unit').textContent=i>=5?'Seguros elegíveis':'Produção elegível em R$';
+ $('lv').placeholder=i>=5?'Quantidade':'Sem ponto de milhar';
+ $('lhelp').textContent=league[i][2];renderLeague()
+}
+$('lreset').onclick=$('lp').onchange=clearLeague;
+for(const key of ['lv','lx','newC'])$(key).oninput=renderLeague;
+
+function campaign(favo){clearLeague();
  $('favo').hidden=!favo;$('liga').hidden=favo;
  $('showFavo').setAttribute('aria-pressed',favo);$('showLiga').setAttribute('aria-pressed',!favo);
  $('amount').value='';$('met').value='';simulate()
