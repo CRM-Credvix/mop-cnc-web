@@ -13,20 +13,28 @@
 <form hidden id=cfg><section>Limites da projeção em %　<label>Amarelo ≥ <input id=low type=number min=0 step=.01 value=90 required></label> <label>Verde ≥ <input id=high type=number min=.01 step=.01 value=100 required></label> <button>Aplicar</button> <small>Já bateu considera sempre o realizado de 100% ou mais.</small></section></form>
 <div id=view></div></div>
 <details id=rules><summary>Faixas e condições • Referência de novembro de 2026</summary>
-<h2>Favo de Mel · consultor</h2>
-<p>Valores mínimos da produção líquida elegível, de 01 a 30/11. Loja precisa entregar a meta do produto e o consultor atingir o mínimo. A meta Credvix pode diferir da meta help! (pp. 2–6).</p>
+<div class=filters><button id=showFavo aria-controls=favo>Favo de Mel</button><button id=showLiga aria-controls=liga>LIGA</button></div>
+<div id=favo><h2>Favo de Mel · novembro de 2026</h2>
+<p><b>Meta oficial da loja conforme o BI.</b> Ao atingir o mínimo e liberar a meta do produto, o percentual incide sobre toda a produção líquida elegível. Não há soma com a LIGA.</p>
+<article style="background:#f6f4f1"><h3>Teste da regra • sem vínculo com o XLSX</h3>
+<p>Use apenas valores de teste. O cenário pressupõe que as demais condições já foram atendidas. Não inclui bônus ou descontos.</p>
+<label>Produto da Favo　<select id=category></select></label><p id=rate></p>
+<div class=filters><label>Produção elegível em R$<br><input style="width:100%" id=amount inputmode=decimal autocomplete=off placeholder="Sem ponto de milhar"></label>
+<label>Loja atingiu a meta do produto no BI?<br><select id=met><option value="">Selecione</option><option value=yes>Sim</option><option value=no>Não</option></select></label></div>
+<b role=status id=example></b></article>
+<p>Valores mínimos da produção líquida elegível, de 01 a 30/11. Loja precisa entregar a meta do produto e o consultor atingir o mínimo. As metas impressas são apenas referência (pp. 2–6).</p>
 <div class=scroll><table><tr><th>Produto</th><th>Mínimo</th><th>Prêmio</th></tr><tr><td>CNC</td><td>R$ 35.000</td><td>0,40%</td></tr><tr><td>Consignado novo</td><td>R$ 35.000</td><td>0,40%</td></tr><tr><td>Port + refin</td><td>R$ 50.000</td><td>0,20%</td></tr><tr><td>CLT + FGTS</td><td>R$ 12.000</td><td>0,25%</td></tr><tr><td>Cartões</td><td>R$ 12.000</td><td>0,25%</td></tr></table></div>
 <p>Favo, pp. 2–4 e 8 • Bônus de 0,40% em lojas próprias indicadas para CNC e novo, condicionado às metas. Portabilidade só ajuda no atingimento desse bônus. Parceiros só destravam. Validar seguros, exceções autorizadas, tabelas especiais, restrições de contratos, estornos e descontos por reclamação procedente. Um ponto equivale a R$ 1.</p>
 <p>Favo, pp. 2–4 • Consultor com 8 adesões independentes. Med individual, Plus, Familiar e Vida Familiar rendem respectivamente 10, 12, 20 e 12 pontos por venda para consultor e 6, 8, 10 e 8 para supervisor. Supervisão mensal recebe 60% da soma dos prêmios da equipe sob sua gestão. PEX até 3º lugar paga R$ 500 para a equipe.</p>
 <p>Favo semanal, p. 7 • De sexta a quinta, sem acumular. Consultor precisa de R$ 15 mil CNC, 2 promessas e 2 seguros Vida/Med para R$ 120. Supervisor precisa de R$ 20 mil CNC, 3 promessas e 3 seguros para R$ 150.</p>
-<h2>LIGA · referência separada</h2>
+</div><div id=liga hidden><h2>LIGA · novembro de 2026</h2>
 <p>Apuração de novembro, pp. 3–7. CNC em milhares de reais → taxa. Consultor novo 15 → 0,30%. Geral 30 → 0,60% · 35 → 0,90% · 40 → 1,20% · 45 → 1,50% · 50 → 1,80% · 55 → 2,10% · 60 → 2,40% · 65 → 2,70% · 75 → 3% · 85 → 4% · 100 → 5%. Super Conta elegível aumenta em 50% a base de atingimento.</p>
 <p>Consignado INSS e público em milhares de reais → 5 / 20 / 30 / 40 com 0,10% / 0,50% / 0,75% / 1%. Cartões elegíveis e FGTS a partir de R$ 0,01 → 1%. Privado até R$ 39.999 → 1%, desde R$ 40 mil → 1,5%, desde R$ 60 mil → 2%. Adicional de 0,50% sobre contratos com seguro no privado.</p>
 <p>PP. 3–7 e 11–15 • Verificar cadastro, cursos, vendas pagas, exclusões de portabilidade, tipo de saque, seguros, aceleradores e recuperações. Liquidações em até 90 dias reduzem CNC e cartões. Risco de descontos por produção mínima, reclamações e perda de relacionamento. Teto de 12 mil pontos por consultor, 15 mil por supervisor e 20 mil por coordenador. Não somar campanhas sem aprovação.</p>
 <p>LIGA, p. 5 • Descontos sobre prêmio final. Até 2 seguros independentes ou até 2 contratos consignados BMG com benefícios distintos, 20% por critério. Privado com até 1 CPF, 10%. Super Conta com 2 contratos, 10%, ou até 1, 20%. Uma reclamação elegível, 10%, duas ou mais, 20%. Fim de relacionamento CNC em até 3 meses, menos 50 pontos por contrato, sujeito a exceções. Combinação a confirmar.</p>
 <p>LIGA, pp. 5–6 e 11 • Reconquista até 3 contratos, 50 pontos por contrato, faixa seguinte 100. Recuperação CNC, 10% do recuperado. Acordos até o 30º dia, 20% das parcelas pagas, depois 10%. Cartões novos (3–6 / 7–9 / 10+) valem 30 / 40 / 50 pontos por contrato. Antecipação recorrente (4–8 / 9+) vale 10 / 20. Seguros independentes (6–10 / 11–15 / 16+) e proteção financeira (20–45 / 46–65 / 66+, exigindo 6 Med + Familiar) valem 3 / 5 / 10 pontos por seguro. Extra de novembro para consultores com 10–19 ou 20+ Med e Vida Familiar, 150 ou 300 pontos.</p>
 <p>LIGA, pp. 14–15 • Supervisão 50% do prêmio dos consultores mais bônus de 0,15% entre 90 e 99,99% do MIX ou 0,25% a partir de 100%. Coordenação 35% para 3 a 8 lojas e 30% acima de 9, mais 0,05% ou 0,10% nas mesmas faixas. Confirmar o caso de 9 lojas.</p>
-</details></main>
+</div></details></main>
 <dialog id=drawer aria-label="Detalhamento"><nav class=row><button id=back>← Voltar</button><button id=close>Fechar ×</button></nav><div id=body></div></dialog>
 <script>
 // Restricted to the inline-cell Power BI export. No remote processing.
@@ -103,11 +111,43 @@ short=x=>esc(x.replace(' - HELP! - ',' · ')),uf=x=>x[0].split(' - ')[2],
 line=(a,b)=>'<div class=item><span>'+a+'</span><span>'+b+'</span></div>';
 let names,stores,total,period,lo=90,hi=100,order=1,dir=-1,tiers=false,current,person,k;
 function fill(id,opts){$(id).replaceChildren(...opts.map(([v,l])=>new Option(l,v)))}
+const favoRates=[
+ ['CNC',35000,40],['Consignado novo',35000,40],['Portabilidade + refinanciamento',50000,20],
+ ['CLT + FGTS',12000,25],['Cartões',12000,25]
+];
+// Generic rule check in cents. Never pass employee records or the imported amounts.
+function favoCheck(index,cents,met){
+ const [,minimum,bps]=favoRates[index];
+ if(!Number.isSafeInteger(cents)||cents<0||typeof met!=='boolean')return null;
+ const gap=Math.max(0,minimum*100-cents);
+ return {gap,amount:met&&!gap?cents*bps/1000000:0};
+}
+function simulate(){
+ const index=+$('category').value;
+ const [,min,bps]=favoRates[index];
+ $('rate').textContent='Mínimo '+money(min)+' · '+pct(bps/10000)+' sobre a produção elegível integral.';
+ const raw=$('amount').value.trim(),m=$('met').value;
+ const result=$('example');
+ if(!raw||!m){result.textContent='Preencha os dois campos para testar.';return}
+ if(!/^\d{1,10}([,.]\d{1,2})?$/.test(raw)){result.textContent='Digite reais sem separador de milhar e com até duas casas decimais.';return}
+ const {gap,amount}=favoCheck(index,Math.round(Number(raw.replace(',','.'))*100),m==='yes');
+ result.textContent=(gap?'Falta para a faixa: '+money(gap/100):'Mínimo atingido')+' · '+(m==='yes'?'Meta atingida':'Meta não atingida')+' · Prêmio base simulado: '+money(amount);
+}
+fill('category',favoRates.map(([n],i)=>[i,n]));
+for(const id of ['category','amount','met'])$(id).oninput=simulate;
+function campaign(favo){
+ $('favo').hidden=!favo;$('liga').hidden=favo;
+ $('showFavo').setAttribute('aria-pressed',favo);$('showLiga').setAttribute('aria-pressed',!favo);
+ $('amount').value='';$('met').value='';simulate()
+}
+$('showFavo').onclick=()=>campaign(true);$('showLiga').onclick=()=>campaign(false);
+campaign(true);
+
 function shops(){
  const state=$('uf').value;
  fill('store',[['','Todas as lojas'],...stores.flatMap((x,i)=>!state||state===uf(x)?[[i,x[0]]]:[])])
 }
-function reset(){
+function reset(){campaign(true);
  fill('uf',[['','Todos os estados'],...[...new Set(stores.map(uf))].sort().map(v=>[v,v])]);shops();
  fill('product',names.map((v,i)=>[i,v]));fill('color',[['','Todas as cores'],...labels.map((v,i)=>[i,v])]);
  $('query').value='';order=1;dir=-1;mode(false)
@@ -128,7 +168,7 @@ function metrics(x,i){
  return {x,v,p,d,m,b:band(p,m),a:m?v/m:null,z:m?p/m:null,h:m?Math.max(0,m-v):null,g:m?Math.max(0,m-p):null}
 }
 const link=r=>'<button class=link data-shop="'+stores.indexOf(r.x)+'">'+short(r.x[0])+'</button>';
-function mode(v){tiers=v;$('overview').setAttribute('aria-pressed',!v);$('tiers').setAttribute('aria-pressed',v);$('rules').open=v;draw()}
+function mode(v){if(!v)campaign(true);tiers=v;$('overview').setAttribute('aria-pressed',!v);$('tiers').setAttribute('aria-pressed',v);$('rules').open=v;draw()}
 function draw(){
  k=+$('product').value;
  const state=$('uf').value,id=$('store').value,search=fold($('query').value.trim()),color=$('color').value;
@@ -139,11 +179,12 @@ function draw(){
  const a=all.filter(r=>r.b===i);
  return '<button data-band="'+i+'" class="'+styles[i]+'" aria-pressed="'+(color===String(i))+'">'+l+' · '+a.length+'<br><small>'+(i===3?'Sem meta positiva':'Falta hoje')+'</small><strong>'+(i===3?'Sem referência':money(sum(a,r=>r.h)))+'</strong><small>'+(i===3?'Meta ausente ou zero':'Falta projetada '+money(sum(a,r=>r.g)))+'</small></button>'
  }).join('');
- $('view').after($('rules'));const blocks='<div class=grid>'+groups+'</div><small>Selecione uma cor para filtrar. Os cartões de cor mantêm o recorte anterior à seleção. Verde ≥ '+hi+'% · Amarelo ≥ '+lo+'% e abaixo de '+hi+'% · Vermelho abaixo de '+lo+'%.</small>';
+ $('view').after($('rules'));$('rules').querySelector('summary').textContent='Faixas e condições • Referência de novembro de 2026';const blocks='<div class=grid>'+groups+'</div><small>Selecione uma cor para filtrar. Os cartões de cor mantêm o recorte anterior à seleção. Verde ≥ '+hi+'% · Amarelo ≥ '+lo+'% e abaixo de '+hi+'% · Vermelho abaixo de '+lo+'%.</small>';
  const view=$('view');
  if(!n){view.innerHTML='<h2>Nenhuma loja no recorte</h2>'+blocks;return}
  if(tiers){
- view.innerHTML='<h2>Faixas • aguardando validação</h2><p>Atingiram a faixa e perto da próxima: classificação indisponível. As tabelas abaixo são de novembro de 2026. A produção liberada não comprova elegibilidade. Consulte a equipe sem estimar ganhos.</p><section>'+rows.map(r=>line(link(r),r.x[2].length+' registros de equipe')).join('')+'</section>';view.before($('rules'));return}
+ $('rules').querySelector('summary').textContent='Faixas • referência nov/26 | BI '+period;
+ view.innerHTML='<h2>Metas do BI · '+esc(names[k])+'</h2><p>'+(period==='nov/26'?'A produção liberada não identifica os contratos elegíveis.':'As regras de nov/26 não se aplicam ao arquivo de '+period+'.')+' Nenhum prêmio individual foi calculado. Atingimento da loja pelo realizado, sem usar a projeção.</p><section>'+rows.map(r=>line(link(r),money(r.v)+' realizado · '+money(r.m)+' meta BI · '+pct(r.a))).join('')+'</section>';view.before($('rules'));return}
  function action(i,title){
  const a=rows.filter(r=>r.b===i).sort((x,y)=>i===1?x.g-y.g:y.g-x.g);
  const entry=r=>line(link(r),pct(r.z)+' · '+money(r.g));
@@ -176,7 +217,7 @@ function openShop(i,j=null){
  $('body').innerHTML='<small>'+esc(names[k])+' • '+period+'</small><h2>'+short(x[0])+'</h2>'+
  (shop?badge(r.b)+' '+(r.m&&r.v>=r.m?'Já bateu':r.b===0?'Deve bater':''):'<p>'+short(s[0])+'</p>')+
  line('Realizado',money(r.v))+(shop?line('Meta da loja',money(r.m))+line('Falta hoje',money(r.h))+line('Falta projetada',money(r.g)):
- line('Participação na loja',pct(s[1][k][0]?r.v/s[1][k][0]:null))+line('Meta individual e falta hoje','Meta individual não informada')+line('Faixa atual e próxima faixa','Aguardando regra vigente')+line('Falta para a próxima','Base elegível indisponível')+line('Comissão estimada','Bloqueada • validação no servidor pendente'))+
+ line('Participação na loja',pct(s[1][k][0]?r.v/s[1][k][0]:null))+line('Meta individual e falta hoje','Meta individual não informada')+line('Favo de Mel · faixa e próxima',period==='nov/26'?'Elegibilidade pendente':'Sem regra vigente')+line('LIGA · faixa e próxima',period==='nov/26'?'Elegibilidade pendente':'Sem regra vigente')+line('Falta para a próxima','Base elegível indisponível')+line('Comissão estimada','Bloqueada • validação no servidor pendente'))+
  '<h3>Produtos</h3><div class=scroll tabindex=0><table><tr><th>Produto</th><th>Realizado</th><th>Projetado</th>'+(shop?'<th>Meta</th><th>Falta hoje</th><th>Falta projetada</th>':'')+'<th>Δ mês ant.</th></tr>'+names.map((l,h)=>{const a=metrics(x,h);return '<tr><td>'+esc(l)+'</td><td>'+money(a.v)+'</td><td>'+money(a.p)+'</td>'+(shop?'<td>'+money(a.m)+'</td><td>'+money(a.h)+'</td><td>'+money(a.g)+'</td>':'')+'<td>'+pct(a.d)+'</td></tr>'}).join('')+'</table></div>'+
  (shop?'<h3>Consultores • '+esc(names[k])+'</h3><p>Realizado · participação · comparação com a média da equipe</p>'+s[2].map((y,h)=>[y,h]).sort(([a],[b])=>b[1][k][0]-a[1][k][0]).map(([y,h])=>{const v=y[1][k][0],avg=r.v/s[2].length;return line('<button class=link data-person="'+h+'">'+esc(y[0])+'</button>',money(v)+' · '+pct(r.v?v/r.v:null)+' · '+money(v-avg)+' / '+pct(avg?(v-avg)/avg:null))}).join(''):'');
  if(!$('drawer').open)$('drawer').showModal();$('drawer').scrollTop=0;$('back').focus()
