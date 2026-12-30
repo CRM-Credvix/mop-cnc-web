@@ -1,0 +1,381 @@
+<!doctype html><html lang=pt-BR><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1"><title>Desempenho comercial • Credvix HUB</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Montserrat:wght@700&display=swap');
+*{box-sizing:border-box}body{margin:0;background:#f6f4f1;color:#171411;font:15px/1.5 Inter,Arial,sans-serif;font-variant-numeric:tabular-nums}main{max-width:1600px;margin:auto;padding:2.6%}header,.row{display:flex;align-items:center;gap:12px;flex-wrap:wrap;justify-content:space-between}header{background:#171411;color:white;padding:14px 3%}h1,h2,h3,b.brand{font-family:Montserrat,Arial,sans-serif;line-height:1.24;margin:12px 0}h1{font-size:clamp(24px,2.3vw,36px)}h2{font-size:21px}h3{font-size:17px}p{margin:8px 0 16px;color:#5b514b}small{font-size:13px}button,select,input,.pick{font:inherit;min-height:44px;background:white;border:1px solid #857a73;border-radius:10px;padding:8px 12px;color:inherit;max-width:100%;cursor:pointer}button:hover,summary:hover{box-shadow:inset 0 0 0 2px #c94f08}button[aria-pressed=true],.pick{background:#c94f08;color:white;border-color:#c94f08;font-weight:bold}button:focus-visible,:focus-visible,.pick:focus-within{outline:3px solid #b04307;outline-offset:3px}.pick input{position:absolute;width:1px;height:1px;min-height:0;opacity:0;padding:0}header button{background:#2a221e}.filters{display:flex;gap:10px;flex-wrap:wrap;margin:20px 0}.filters>*{min-width:0;flex:1 1 140px}.filters button{flex:0 0 auto}section,article,details{padding:20px;background:white;border-radius:16px;margin:16px 0;min-width:0}summary{cursor:pointer;font-weight:bold;padding:10px}details{padding:10px 16px}.grid,.pair{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.pair{grid-template-columns:1fr 1fr}.grid article,.pair section{margin:0}.grid strong{display:block;font-size:clamp(18px,1.65vw,26px);margin:6px 0;overflow-wrap:anywhere}.grid button{text-align:left;padding:16px;border:2px solid transparent}.grid button[aria-pressed=true]{border-color:currentColor;text-decoration:underline}.success,.warning,.danger,.neutral{background:var(--bg)!important;color:var(--fg)!important}.success{--bg:#e9f6ef;--fg:#1f7050}.warning{--bg:#fff4df;--fg:#8f5107}.danger{--bg:#fcece8;--fg:#b63b27}.neutral{--bg:#eee8e3;--fg:#403832}.tag{display:inline-block;padding:5px 9px;border-radius:8px;font-size:14px;font-weight:700}.link,th button{border:0;padding:6px;text-align:left;font-weight:700}.link{color:#b04307;text-decoration:underline;text-underline-offset:3px}.scroll{overflow:auto}table{border-collapse:collapse;min-width:100%;white-space:nowrap;text-align:right;font-size:14px}td,th{padding:9px;border-bottom:1px solid #eee8e3}th:first-child,td:first-child{text-align:left;white-space:normal;min-width:170px}th:first-child,td:first-child{position:sticky;left:0;background:white}th button{font-size:14px}.item{display:flex;align-items:center;justify-content:space-between;gap:8px;border-top:1px solid #eee8e3;padding:9px 0}.item span:last-child{text-align:right}dialog{margin:0 0 0 auto;width:min(800px,100%);max-width:100%;height:100dvh;max-height:100dvh;border:0;padding:0 20px 24px;background:#faf9f8;color:inherit}dialog::backdrop{background:#17141180}dialog nav{position:sticky;top:0;z-index:2;background:#faf9f8;padding:12px 0}progress{accent-color:#403832;width:30%}input[type=number]{width:92px}#error{background:#fff4df;color:#8f5107}#error:empty{display:none}
+@media(max-width:1040px){.grid{grid-template-columns:1fr 1fr}.pair{grid-template-columns:1fr}}@media(max-width:600px){main{padding:14px}.grid{gap:8px}section,article,.grid button{padding:12px}.grid strong{font-size:16px}.grid{font-size:14px}.filters>*{flex-basis:42%}.item{flex-wrap:wrap}td:first-child,th:first-child{position:static}dialog{padding:0 10px}header{padding:12px}.item span:last-child{text-align:left}}@media(max-width:380px){.grid{grid-template-columns:1fr}}
+</style>
+<header><b class=brand>credvix　 /　 Comercial</b><label class=pick>Importar XLSX do BI<input id=file type=file accept=.xlsx></label></header>
+<main><div class=row><b>DESEMPENHO COMERCIAL</b><small id=stamp>Homologação • Apenas nesta sessão</small></div><p id=error role=alert></p>
+<div id=intro><h1>Vamos bater a meta?</h1><p>Importe o XLSX original em modo Projetado para consultar a rede, as lojas e a equipe. Os dados ficam neste navegador até fechar ou recarregar a página.</p></div>
+<div id=app hidden>
+<div class=filters><select id=uf aria-label=Estado></select><select id=store aria-label=Loja></select><select id=product aria-label=Produto></select><select id=color aria-label=Semáforo></select><input type=search id=query placeholder="Loja ou consultor" aria-label="Buscar loja ou consultor"><button id=clear>Limpar</button></div>
+<div class=row><div><button id=overview aria-pressed=true>Visão geral</button> <button id=tiers aria-pressed=false>Faixas</button></div><button id=settings>Configurar semáforo</button></div>
+<form hidden id=cfg><section>Limites da projeção em %　<label>Amarelo ≥ <input id=low type=number min=0 step=.01 value=90 required></label> <label>Verde ≥ <input id=high type=number min=.01 step=.01 value=100 required></label> <button>Aplicar</button> <small>Já bateu considera sempre o realizado de 100% ou mais.</small></section></form>
+<div id=view></div></div>
+<details id=rules><summary>Faixas e condições • Referência de novembro de 2026</summary>
+<div class=filters><button id=showFavo aria-controls=favo>Favo de Mel</button><button id=showLiga aria-controls=liga>LIGA</button></div>
+<div id=favo><h2>Favo de Mel · novembro de 2026</h2>
+<p><b>Meta oficial da loja conforme o BI.</b> Ao atingir o mínimo e liberar a meta do produto, o percentual incide sobre toda a produção líquida elegível. Não há soma com a LIGA.</p>
+<article style="background:#f6f4f1"><h3>Teste da regra • sem vínculo com o XLSX</h3>
+<p>Use apenas valores de teste. O cenário pressupõe que as demais condições já foram atendidas. Não inclui bônus ou descontos.</p>
+<label>Produto da Favo　<select id=category></select></label><p id=rate></p>
+<div class=filters><label>Produção elegível em R$<br><input style="width:100%" id=amount inputmode=decimal autocomplete=off placeholder="Sem ponto de milhar"></label>
+<label>Loja atingiu a meta do produto no BI?<br><select id=met><option value="">Selecione</option><option value=yes>Sim</option><option value=no>Não</option></select></label></div>
+<b role=status id=example></b></article>
+<p>Valores mínimos da produção líquida elegível, de 01 a 30/11. Loja precisa entregar a meta do produto e o consultor atingir o mínimo. As metas impressas são apenas referência (pp. 2–6).</p>
+<div class=scroll><table><tr><th>Produto</th><th>Mínimo</th><th>Prêmio</th></tr><tr><td>CNC</td><td>R$ 35.000</td><td>0,40%</td></tr><tr><td>Consignado novo</td><td>R$ 35.000</td><td>0,40%</td></tr><tr><td>Port + refin</td><td>R$ 50.000</td><td>0,20%</td></tr><tr><td>CLT + FGTS</td><td>R$ 12.000</td><td>0,25%</td></tr><tr><td>Cartões</td><td>R$ 12.000</td><td>0,25%</td></tr></table></div>
+<p>Favo, pp. 2–4 e 8 • Bônus de 0,40% em lojas próprias indicadas para CNC e novo, condicionado às metas. Portabilidade só ajuda no atingimento desse bônus. Parceiros só destravam. Validar seguros, exceções autorizadas, tabelas especiais, restrições de contratos, estornos e descontos por reclamação procedente. Um ponto equivale a R$ 1.</p>
+<p>Favo, pp. 2–4 • Consultor com 8 adesões independentes. Med individual, Plus, Familiar e Vida Familiar rendem respectivamente 10, 12, 20 e 12 pontos por venda para consultor e 6, 8, 10 e 8 para supervisor. Supervisão mensal recebe 60% da soma dos prêmios da equipe sob sua gestão. PEX até 3º lugar paga R$ 500 para a equipe.</p>
+<p>Favo semanal, p. 7 • De sexta a quinta, sem acumular. Consultor precisa de R$ 15 mil CNC, 2 promessas e 2 seguros Vida/Med para R$ 120. Supervisor precisa de R$ 20 mil CNC, 3 promessas e 3 seguros para R$ 150.</p>
+</div><div id=liga hidden><h2>LIGA · novembro de 2026</h2><section style="background:#f6f4f1" id=lab>
+<div class=row><h3>Simulador LIGA · consultor</h3><button id=lreset>Limpar cenário</button></div>
+<p>Simulação manual por produto, sem vínculo com pessoas ou valores do BI. Use somente produção líquida elegível de novembro de 2026, já descontadas as exclusões e liquidações aplicáveis.</p>
+<div class=filters><label>Produto<br><select id=lp></select></label>
+<label><span id=unit>Produção elegível em R$</span><br><input id=lv inputmode=decimal placeholder="Sem ponto de milhar" autocomplete=off></label>
+<label id=extraWrap><span id=extraLabel></span><br><input id=lx inputmode=decimal placeholder="Opcional" autocomplete=off></label></div>
+<label id=newWrap><input id=newC type=checkbox style="min-height:16px"> Consultor novo conforme p. 4 (menos de 90 dias da primeira digitação ou mais de 360 desde a última)</label>
+<p id=lhelp></p><div id=lout role=status aria-live=polite></div>
+<small>Fonte • LIGA, pp. 4–7. Um ponto equivale a R$ 1. Estimativa bruta do produto antes de deflatores, campanhas extras e teto mensal agregado de 12.000 pontos. Sem soma com a Favo.</small>
+</section>
+
+<p>Apuração de novembro, pp. 3–7. CNC em milhares de reais → taxa. Consultor novo 15 → 0,30%. Geral 30 → 0,60% · 35 → 0,90% · 40 → 1,20% · 45 → 1,50% · 50 → 1,80% · 55 → 2,10% · 60 → 2,40% · 65 → 2,70% · 75 → 3% · 85 → 4% · 100 → 5%. Super Conta elegível aumenta em 50% a base de atingimento.</p>
+<p>Consignado INSS e público em milhares de reais → 5 / 20 / 30 / 40 com 0,10% / 0,50% / 0,75% / 1%. Cartões elegíveis e FGTS a partir de R$ 0,01 → 1%. Privado até R$ 39.999 → 1%, desde R$ 40 mil → 1,5%, desde R$ 60 mil → 2%. Adicional de 0,50% sobre contratos com seguro no privado.</p>
+<p>PP. 3–7 e 11–15 • Verificar cadastro, cursos, vendas pagas, exclusões de portabilidade, tipo de saque, seguros, aceleradores e recuperações. Liquidações em até 90 dias reduzem CNC e cartões. Risco de descontos por produção mínima, reclamações e perda de relacionamento. Teto de 12 mil pontos por consultor, 15 mil por supervisor e 20 mil por coordenador. Não somar campanhas sem aprovação.</p>
+<p>LIGA, p. 5 • Descontos sobre prêmio final. Até 2 seguros independentes ou até 2 contratos consignados BMG com benefícios distintos, 20% por critério. Privado com até 1 CPF, 10%. Super Conta com 2 contratos, 10%, ou até 1, 20%. Uma reclamação elegível, 10%, duas ou mais, 20%. Fim de relacionamento CNC em até 3 meses, menos 50 pontos por contrato, sujeito a exceções. Combinação a confirmar.</p>
+<p>LIGA, pp. 5–6 e 11 • Reconquista até 3 contratos, 50 pontos por contrato, faixa seguinte 100. Recuperação CNC, 10% do recuperado. Acordos até o 30º dia, 20% das parcelas pagas, depois 10%. Cartões novos (3–6 / 7–9 / 10+) valem 30 / 40 / 50 pontos por contrato. Antecipação recorrente (4–8 / 9+) vale 10 / 20. Seguros independentes (6–10 / 11–15 / 16+) e proteção financeira (20–45 / 46–65 / 66+, exigindo 6 Med + Familiar) valem 3 / 5 / 10 pontos por seguro. Extra de novembro para consultores com 10–19 ou 20+ Med e Vida Familiar, 150 ou 300 pontos.</p>
+<p>LIGA, pp. 14–15 • Supervisão 50% do prêmio dos consultores mais bônus de 0,15% entre 90 e 99,99% do MIX ou 0,25% a partir de 100%. Coordenação 35% para 3 a 8 lojas e 30% acima de 9, mais 0,05% ou 0,10% nas mesmas faixas. Confirmar o caso de 9 lojas.</p>
+</div></details></main>
+<dialog id=drawer aria-label="Detalhamento"><nav class=row><button id=back>← Voltar</button><button id=close>Fechar ×</button></nav><div id=body></div></dialog>
+<script>
+// Restricted to the inline-cell Power BI export. No remote processing.
+async function readBI(file){
+ const check=(v,msg='Estrutura incompatível com o XLSX original do BI.')=>{if(!v)throw Error(msg)};
+ check(file.size<8000000);
+ const bytes=new Uint8Array(await file.arrayBuffer()), view=new DataView(bytes.buffer);
+ const u16=i=>view.getUint16(i,true),u32=i=>view.getUint32(i,true),decode=b=>new TextDecoder('utf8',{fatal:true}).decode(b);
+ const end=bytes.length-22;
+ check(end>=0&&u32(end)===0x06054b50&&u16(end+10)<100);
+ let xml;
+ for(let i=0,p=u32(end+16);i<u16(end+10);i++){
+  check(u32(p)===0x02014b50);
+  const name=decode(bytes.slice(p+46,p+46+u16(p+28)));
+  if(name==='xl/worksheets/sheet1.xml'){
+   const q=u32(p+42),start=q+30+u16(q+26)+u16(q+28);
+   check(u32(q)===0x04034b50&&u16(p+10)===8&&u32(p+24)<16000000);
+   const stream=bytes.slice(start,start+u32(p+20));
+   const reader=new Blob([stream]).stream().pipeThrough(new DecompressionStream('deflate-raw')).getReader();
+   const raw=new Uint8Array(u32(p+24));let pos=0;
+   for(;;){const {done,value}=await reader.read();if(done)break;raw.set(value,pos);pos+=value.length}
+   check(pos===raw.length);
+   let crc=-1;for(const n of raw){crc^=n;for(let k=0;k<8;k++)crc=(crc>>>1)^((crc&1)?0xedb88320:0)}
+   check((~crc>>>0)===u32(p+16));xml=decode(raw);
+  }
+  p+=46+u16(p+28)+u16(p+30)+u16(p+32);
+ }
+ check(xml&&!xml.includes('<x:f>'));
+ const rows=Array.from(xml.matchAll(/<x:row>([\s\S]*?)<\/x:row>/g),m=>
+  Array.from(m[1].matchAll(/<x:c\b[^>]*?(?:\/>|>([\s\S]*?)<\/x:c>)/g),c=>{
+   if(!c[1])return null;
+   const str=c[1].match(/<x:t>([\s\S]*?)<\/x:t>/);
+   if(str)return str[1].replaceAll('&amp;','&').replaceAll('&apos;',"'");
+   const n=c[1].match(/^<x:v>([^<]+)<\/x:v>$/);check(n&&n[1].trim()&&Number.isFinite(+n[1]));return +n[1];
+  }));
+ const filters=rows.pop()[0],period=filters.match(/Mês\/Ano é ([a-z]{3}\/\d{2})/i)?.[1];
+ check(period&&filters.includes('desc é Projetado'),'Exporte no modo Projetado com mês e ano.');
+ const names=['Produção Mix','CNC','Cartao Beneficio','Bmg Card','FGTS','CP pra Todos','Antecipação','Consig. Privado','Empréstimo Consignado'];
+ const a=rows.shift(),h=rows.shift(),cols=[42,2,7,12,17,22,27,32,37];
+ check(h[0]==='Franquia'&&h[1]==='Consultor');
+ cols.forEach((i,k)=>['Vlr Liberado','Vlr Projetado','∆ Mês Anterior','Meta','% Meta'].forEach((label,j)=>check(h[i+j]===label&&a[i+j]===names[k])));
+ const pack=r=>{
+  check(r.length===47);
+  return cols.map(i=>{
+   const [v,p,d,m,f]=r.slice(i,i+5);
+   check([v,p,m].every(Number.isFinite)&&m>=0&&(d===null||Number.isFinite(d)));
+   check(!m||Number.isFinite(f)&&Math.abs(p-f*m)<.01,'Percentual projetado inconsistente.');
+   return [v,p,d,m];
+  });
+ };
+ const last=rows.pop();check(last[0]==='Total');
+ const total=['Rede',pack(last)],stores=[],seen=new Set();
+ for(const r of rows){
+  check(typeof r[0]==='string'&&typeof r[1]==='string'&&r[1].trim());
+  const key=JSON.stringify(r.slice(0,2));check(!seen.has(key),'Linha repetida no BI.');seen.add(key);
+  if(r[1]==='Total')stores.push([r[0],pack(r),[]]);
+  else {const s=stores.at(-1);check(s&&s[0]===r[0]);s[2].push([r[1],pack(r)])}
+ }
+ function reconcile(parent,children,indices){
+  check(children.length);
+  parent[1].forEach((vals,k)=>indices.forEach(j=>check(Math.abs(vals[j]-children.reduce((n,x)=>n+x[1][k][j],0))<.005,'Totais divergentes. Confira a exportação.')));
+ }
+ stores.forEach(s=>reconcile(s,s[2],[0,1]));reconcile(total,stores,[0,1,3]);
+ return [names,total,stores,period];
+}
+const $=s=>document.getElementById(s), esc=x=>String(x).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;'),
+money=x=>x==null?'—':x.toLocaleString('pt-BR',{style:'currency',currency:'BRL'}),pct=x=>x==null?'—':x.toLocaleString('pt-BR',{style:'percent',minimumFractionDigits:2,maximumFractionDigits:2}),
+fold=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase(),sum=(a,f)=>a.reduce((n,x)=>n+f(x),0),
+labels=['✓ Verde','! Atenção','× Em risco','– Sem meta'],styles=['success','warning','danger','neutral'],
+band=(p,m)=>!m?3:p*100>=m*hi?0:p*100>=m*lo?1:2,
+badge=i=>'<span class="tag '+styles[i]+'">'+labels[i]+'</span>',
+card=(l,v,h)=>'<article>'+l+'<strong>'+v+'</strong><small>'+h+'</small></article>',
+short=x=>esc(x.replace(' - HELP! - ',' · ')),uf=x=>x[0].split(' - ')[2],
+line=(a,b)=>'<div class=item><span>'+a+'</span><span>'+b+'</span></div>';
+let names,stores,total,period,lo=90,hi=100,order=1,dir=-1,tiers=false,current,person,k;
+function fill(id,opts){$(id).replaceChildren(...opts.map(([v,l])=>new Option(l,v)))}
+const favoRates=[
+ ['CNC',35000,40],['Consignado novo',35000,40],['Portabilidade + refinanciamento',50000,20],
+ ['CLT + FGTS',12000,25],['Cartões',12000,25]
+];
+// Generic rule check in cents. Never pass employee records or the imported amounts.
+function favoCheck(index,cents,met){
+ const [,minimum,bps]=favoRates[index];
+ if(!Number.isSafeInteger(cents)||cents<0||typeof met!=='boolean')return null;
+ const gap=Math.max(0,minimum*100-cents);
+ return {gap,amount:met&&!gap?cents*bps/1000000:0};
+}
+function simulate(){
+ const index=+$('category').value;
+ const [,min,bps]=favoRates[index];
+ $('rate').textContent='Mínimo '+money(min)+' · '+pct(bps/10000)+' sobre a produção elegível integral.';
+ const raw=$('amount').value.trim(),m=$('met').value;
+ const result=$('example');
+ if(!raw||!m){result.textContent='Preencha os dois campos para testar.';return}
+ if(!/^\d{1,10}([,.]\d{1,2})?$/.test(raw)){result.textContent='Digite reais sem separador de milhar e com até duas casas decimais.';return}
+ const {gap,amount}=favoCheck(index,Math.round(Number(raw.replace(',','.'))*100),m==='yes');
+ result.textContent=(gap?'Falta para a faixa: '+money(gap/100):'Mínimo atingido')+' · '+(m==='yes'?'Meta atingida':'Meta não atingida')+' · Prêmio base simulado: '+money(amount);
+}
+fill('category',favoRates.map(([n],i)=>[i,n]));
+for(const id of ['category','amount','met'])$(id).oninput=simulate;
+// LIGA Nov/26 p. 5. Monetary thresholds in cents, rates in basis points.
+// Insurance schedules use units and points per policy.
+const league=[
+ ['Crédito na Conta · CNC',[30000,35000,40000,45000,50000,55000,60000,65000,75000,85000,100000].map((n,i)=>[n*100,[60,90,120,150,180,210,240,270,300,400,500][i]]),'Super Conta sem TED residual soma 50% apenas para atingir a faixa. O prêmio usa a produção efetiva.'],
+ ['Consignado INSS e público',[[500000,10],[2000000,50],[3000000,75],[4000000,100]],'Não inclua portabilidade.'],
+ ['Consignado privado',[[1,100],[4000000,150],[6000000,200]],'Adicional de 0,50% apenas sobre a parcela segurada.'],
+ ['Cartões',[[1,100]],'Bmg Card e Cartão Benefício. INSS apenas saque autorizado. Convênios públicos também admitem saque complementar.'],
+ ['FGTS',[[1,100]],'Taxa única sobre o valor elegível.'],
+ ['Seguros independentes',[[6,3],[11,5],[16,10]],'Pontos por seguro. Campanha extra da página 6 não incluída.'],
+ ['Proteção financeira',[[20,3],[46,5],[66,10]],'Requer ao menos seis vendas Med + Familiar.']
+];
+fill('lp',league.map(([l],i)=>[i,l]));
+function leagueCalc(i,value,extra,fresh,thresholdOnly=false){
+ const tiers=league[i][1].slice();
+ if(i===0&&fresh)tiers.unshift([1500000,30]);
+ const score=value+(i===0?extra/2:0);
+ const at=tiers.findLastIndex(([floor])=>score>=floor);
+ const rate=tiers[at]?.[1]||0,next=tiers[at+1];
+ const bonus=!thresholdOnly&&i===2?extra*50/1e6:0;
+ const reward=thresholdOnly?null:i>=5?value*rate:value*rate/1e6+bonus;
+ return {at,rate,next,score,bonus,reward,gap:next?Math.ceil(next[0]-score):null,
+ label:j=>j<0?'Abaixo do mínimo':tiers.length===1?'Faixa única':i===0&&fresh?(j===0?'Novo':'Faixa '+j):'Faixa '+(j+1)};
+}
+function lread(v,count){
+ if(count)return /^\d{1,7}$/.test(v)?Number(v):null;
+ if(!/^\d{1,10}([,.]\d{1,2})?$/.test(v))return null;
+ const [whole,dec='']=v.split(/[,.]/);
+ return Number(whole)*100+Number(dec.padEnd(2,'0'));
+}
+function renderLeague(){
+ const i=+$('lp').value,count=i>=5,out=$('lout'),raw=$('lv').value.trim();
+ const val=lread(raw,count),extra=lread($('lx').value.trim()||'0',count);
+ if(!raw){out.textContent='Informe a produção para ver as faixas e a estimativa.';return}
+ if(val===null||extra===null){out.textContent=count?'Informe quantidades inteiras, sem sinal.':'Use valor positivo ou zero, sem milhar e com até duas casas decimais.';return}
+ if(!count&&extra>val){out.textContent='A parcela adicional deve estar incluída na produção informada.';return}
+ if(i===6&&extra<6){out.textContent='Prêmio indisponível. Faltam '+(6-extra)+' vendas Med + Familiar para a condição mínima.';return}
+ if(i===2&&val>3999900&&val<4000000){out.textContent='A p. 5 não define a faixa entre R$ 39.999,01 e R$ 39.999,99. Confirme a regra.';return}
+ const r=leagueCalc(i,val,extra,$('newC').checked);
+ const fmt=n=>count?n+' seguros':money(n/100),rate=n=>count?n+' pts por seguro':pct(n/10000);
+ const pts=r.reward.toLocaleString('pt-BR',{maximumFractionDigits:2});
+ out.innerHTML='<div class=grid>'+card('Faixa atual',r.label(r.at),rate(r.rate))+
+ card('Próxima faixa',r.next?r.label(r.at+1):'Última atingida',r.next?fmt(r.next[0])+' · '+rate(r.next[1]):'Não há nível superior')+
+ card('Falta para subir',r.next?fmt(r.gap):'—',r.next?(i===0?'Em produção sem novo bônus':'Distância ao próximo mínimo'):'Faixa máxima')+
+ card('Premiação estimada',money(r.reward),pts+' pts brutos')+'</div>'+
+ (i===0&&extra?'<p>Base para faixa '+fmt(r.score)+' · Base para prêmio '+fmt(val)+'</p>':'')+
+ (r.bonus?'<p>Adicional de seguro incluído: '+money(r.bonus)+'</p>':'')+
+ (r.reward>12000?'<p>Acima do teto mensal do consultor. Não representa o valor a receber.</p>':'');
+}
+function clearLeague(){
+ const i=+$('lp').value;
+ $('lv').value=$('lx').value='';$('newC').checked=false;
+ $('newWrap').hidden=i!==0;$('extraWrap').hidden=![0,2,6].includes(i);
+ $('extraLabel').textContent=i===0?'Parcela Super Conta em R$':i===2?'Parcela com seguro em R$':'Vendas Med + Familiar';
+ $('lx').placeholder=i===6?'Quantidade':'Opcional';
+ $('unit').textContent=i>=5?'Seguros elegíveis':'Produção elegível em R$';
+ $('lv').placeholder=i>=5?'Quantidade':'Sem ponto de milhar';
+ $('lhelp').textContent=league[i][2];renderLeague()
+}
+$('lreset').onclick=$('lp').onchange=clearLeague;
+for(const key of ['lv','lx','newC'])$(key).oninput=renderLeague;
+
+function campaign(favo){clearLeague();
+ $('favo').hidden=!favo;$('liga').hidden=favo;
+ $('showFavo').setAttribute('aria-pressed',favo);$('showLiga').setAttribute('aria-pressed',!favo);
+ $('amount').value='';$('met').value='';simulate()
+}
+$('showFavo').onclick=()=>campaign(true);$('showLiga').onclick=()=>campaign(false);
+campaign(true);
+
+function shops(){
+ const state=$('uf').value;
+ fill('store',[['','Todas as lojas'],...stores.flatMap((x,i)=>!state||state===uf(x)?[[i,x[0]]]:[])])
+}
+function reset(){campaign(true);
+ fill('uf',[['','Todos os estados'],...[...new Set(stores.map(uf))].sort().map(v=>[v,v])]);shops();
+ fill('product',names.map((v,i)=>[i,v]));fill('color',[['','Todas as cores'],...labels.map((v,i)=>[i,v])]);
+ $('query').value='';order=1;dir=-1;mode(false)
+}
+$('file').onchange=async e=>{
+ const el=e.target,f=el.files[0];if(!f)return;el.disabled=true;
+ try{
+ const next=await readBI(f);
+ if(next[2].some(x=>!uf(x)))throw Error('Formato de franquia não reconhecido.');
+ [names,total,stores,period]=next;
+ $('stamp').textContent=period+' • Importação local '+new Date().toLocaleString('pt-BR')+' • Atualização do BI não informada';
+ $('error').textContent='';$('intro').hidden=true;$('app').hidden=false;reset()
+ }catch(ex){$('error').textContent='Importação recusada. '+ex.message+(stores?' A leitura anterior permanece disponível.':'')}
+ finally{el.disabled=false;el.value=''}
+};
+function metrics(x,i){
+ const [v,p,d,m]=x[1][i];
+ return {x,v,p,d,m,b:band(p,m),a:m?v/m:null,z:m?p/m:null,h:m?Math.max(0,m-v):null,g:m?Math.max(0,m-p):null}
+}
+const link=r=>'<button class=link data-shop="'+stores.indexOf(r.x)+'">'+short(r.x[0])+'</button>';
+function mode(v){if(!v)campaign(true);tiers=v;$('overview').setAttribute('aria-pressed',!v);$('tiers').setAttribute('aria-pressed',v);$('rules').open=v;draw()}
+function draw(){
+ k=+$('product').value;
+ const state=$('uf').value,id=$('store').value,search=fold($('query').value.trim()),color=$('color').value;
+ const all=stores.filter((x,i)=>(!state||uf(x)===state)&&(!id||+id===i)&&(!search||[x,...x[2]].some(y=>fold(y[0]).includes(search)))).map(x=>metrics(x,k));
+ const rows=all.filter(r=>!color||r.b===+color),n=rows.length;
+ const v=sum(rows,r=>r.v),p=sum(rows,r=>r.p),m=sum(rows,r=>r.m),avg=n?v/n:null;
+ const groups=labels.map((l,i)=>{
+ const a=all.filter(r=>r.b===i);
+ return '<button data-band="'+i+'" class="'+styles[i]+'" aria-pressed="'+(color===String(i))+'">'+l+' · '+a.length+'<br><small>'+(i===3?'Sem meta positiva':'Falta hoje')+'</small><strong>'+(i===3?'Sem referência':money(sum(a,r=>r.h)))+'</strong><small>'+(i===3?'Meta ausente ou zero':'Falta projetada '+money(sum(a,r=>r.g)))+'</small></button>'
+ }).join('');
+ $('view').after($('rules'));$('rules').querySelector('summary').textContent='Faixas e condições • Referência de novembro de 2026';const blocks='<div class=grid>'+groups+'</div><small>Selecione uma cor para filtrar. Os cartões de cor mantêm o recorte anterior à seleção. Verde ≥ '+hi+'% · Amarelo ≥ '+lo+'% e abaixo de '+hi+'% · Vermelho abaixo de '+lo+'%.</small>';
+ const view=$('view');
+ if(!n){view.innerHTML='<h2>Nenhuma loja no recorte</h2>'+blocks;return}
+ if(tiers){
+ $('rules').querySelector('summary').textContent='Faixas • referência nov/26 | BI '+period;
+ view.innerHTML='<h2>Metas do BI · '+esc(names[k])+'</h2><p>'+(period==='nov/26'?'A produção liberada não identifica os contratos elegíveis.':'As regras de nov/26 não se aplicam ao arquivo de '+period+'.')+' Nenhum prêmio individual foi calculado. Atingimento da loja pelo realizado, sem usar a projeção.</p><section>'+rows.map(r=>line(link(r),money(r.v)+' realizado · '+money(r.m)+' meta BI · '+pct(r.a))).join('')+'</section>';view.before($('rules'));return}
+ function action(i,title){
+ const a=rows.filter(r=>r.b===i).sort((x,y)=>i===1?x.g-y.g:y.g-x.g);
+ const entry=r=>line(link(r),pct(r.z)+' · '+money(r.g));
+ return '<section><h2>'+title+'</h2>'+badge(i)+'　<b>'+money(sum(a,r=>r.g))+'</b><p>Falta projetada do grupo se cada loja for avaliada isoladamente. '+(i===1?'Menor distância primeiro.':'Maior déficit primeiro.')+'</p>'+a.slice(0,3).map(entry).join('')+(a.length>3?'<details><summary>Ver outras '+(a.length-3)+'</summary>'+a.slice(3).map(entry).join('')+'</details>':'')+'</section>'
+ }
+ const ranked=[...rows].sort((a,b)=>b.v-a.v),comp=rows.filter(r=>r.d!=null).sort((a,b)=>b.d-a.d);
+ const booked=rows.filter(r=>r.m&&r.v>=r.m).length,likely=rows.filter(r=>r.m&&r.v<r.m&&r.b===0).length;
+ const gap=m?Math.max(0,m-v):null,forecast=m?Math.max(0,m-p):null;
+ const mix=sum(rows,r=>r.x[1][0][0]);
+ const data=rows.map(r=>[r.x[0],r.v,r.m,r.a,r.h,r.p,r.z,r.g,r.d,r.v-avg,avg>0?(r.v-avg)/avg:null,r]);
+ data.sort((a,b)=>a[order]==null?b[order]==null?0:1:b[order]==null?-1:dir*(order? a[order]-b[order]:a[0].localeCompare(b[0])));
+ const cols=['Loja','Realizado','Meta','Realizado %','Falta hoje','Projetado','Projeção %','Falta projetada','Δ mês ant.','vs. média R$','vs. média %'];
+ function tableRow(a){
+ let r=a.at(-1);
+ return '<tr><td>'+link(r)+'<br><small>#'+(ranked.findIndex(y=>y.v===r.v)+1)+' por realizado · '+(r.m&&r.v>=r.m?'Já bateu':r.b===0?'Deve bater':'')+'</small> '+badge(r.b)+'</td>'+a.slice(1,-1).map((x,i)=>'<td>'+([2,5,7,9].includes(i)?pct(x):money(x))+(i===1&&[1,8].includes(x)?'<br><small>Verificar meta</small>':'')+'</td>').join('')+'</tr>'
+ }
+ const change=r=>link(r)+' '+pct(r.d)+'<br><small>Realizado '+money(r.v)+'</small>';
+ view.innerHTML='<h1>'+(m?(p>=m?'Projeção alcança a meta':'Projeção abaixo da meta')+' · '+pct(p/m):'Sem meta positiva')+'</h1><p>'+esc(names[k])+' · '+n+' lojas no recorte · <b>'+booked+' já bateram</b> · '+likely+' devem bater (verdes que ainda não atingiram a meta)'+(n===stores.length?' · Δ mês anterior '+pct(total[1][k][2]):n===1?' · Δ mês anterior '+pct(rows[0].d):'')+'</p>'+
+ '<div class=grid>'+card('Realizado',money(v),pct(m?v/m:null)+' da meta liberados')+card('Meta das lojas',money(m),'Soma das metas do BI')+card('Falta hoje',money(gap),'Saldo líquido sobre o realizado')+card('Projeção do BI',money(p),'Falta projetada '+money(forecast))+'</div>'+blocks+
+ '<p>As faltas de hoje somam <b>'+money(sum(rows,r=>r.h))+'</b> nas lojas. Na rede, o excedente de uma loja compensa o déficit de outra. A recuperação dos grupos não se soma à falta líquida.</p>'+
+ (rows.some(r=>[1,8].includes(r.m))?'<p class="tag neutral">ⓘ Meta baixa do BI (R$ 1 ou R$ 8) mantida. Confira a linha antes de comparar percentuais.</p>':'')+
+ '<h2>Ação hoje</h2><div class=pair>'+action(1,'Virar para verde')+action(2,'Maior impacto')+'</div>'+
+ '<div class=pair><section><h2>Mix por produto</h2><p>Peso no realizado total das lojas selecionadas, incluindo todos os produtos.</p>'+names.slice(1).map((name,i)=>{let a=sum(rows,r=>r.x[1][i+1][0]);return line(esc(name),money(a)+' · '+pct(mix?a/mix:null))}).join('')+'</section><section><h2>Concentração e variação</h2>'+line('Peso das 5 maiores por realizado',pct(v?sum(ranked.slice(0,5),r=>r.v)/v:null))+line('Média por loja',money(avg))+
+ (comp[0]?.d>0?line('Maior alta',change(comp[0])):'')+(comp.at(-1)?.d<0?line('Maior queda',change(comp.at(-1))):'')+'<p>Δ do BI em modo projetado. '+comp.length+' de '+n+' lojas comparáveis. Uma base pequena pode ampliar o percentual. O BI não trouxe o valor anterior em reais para verificar a base ou a variação absoluta.</p><small>Subidas no ranking dependem do histórico. Ritmo diário e esperado dependem da data de corte e do calendário útil.</small></section></div>'+
+ '<section><h2>Ranking de lojas</h2><p>Selecione o cabeçalho para ordenar ou a loja para ver produtos e consultores. Comparações usam a média do recorte.</p><div class=scroll tabindex=0 role=region aria-label="Ranking"><table><thead><tr>'+cols.map((l,i)=>'<th aria-sort="'+(i!==order?'none':dir>0?'ascending':'descending')+'"><button data-sort="'+i+'">'+l+(i===order?dir>0?' ↑':' ↓':' ↕')+'</button></th>').join('')+'</tr></thead><tbody>'+data.map(tableRow).join('')+'</tbody></table></div></section>'
+}
+// Inputs are scoped to one store/consultant row. Never compute an individual payout here.
+function consultantScenarios(s,x){
+ const host=document.createElement('section');
+ host.id='scenarios';
+ $('body').querySelector('h3').before(host);
+ host.innerHTML='<h3>Simuladores do consultor</h3><small>Vlr Liberado · '+period+' · '+short(s[0])+'</small><p>Valores do BI antes de exclusões. Ajustes abaixo são locais e não alteram o XLSX. Comparação com as faixas de novembro de 2026, sem apurar comissão.</p><div class=row><div><button id=cfTab>Favo de Mel</button> <button id=clTab>LIGA</button></div><button id=restoreBI>Restaurar BI</button></div><div id=cf></div><div id=cl hidden></div>';
+ const cents=i=>Math.round(x[1][i][0]*100);
+ const cards=cents(2)+cents(3),credit=cents(8);
+ function pane(favo){
+  const id=favo?'cf':'cl',box=$(id),rates=favo?favoRates:league;
+  const groups=favo?[[1],[8],[8],[7,4],[2,3]]:[[1],[8],[7],[2,3],[4],[],[]];
+  const inputs=favo?[cents(1),null,null,cents(7)+cents(4),cards]:[cents(1),credit,cents(7),cards,cents(4),null,null];
+  const saved=inputs.map(v=>v==null?'':(v/100).toFixed(2).replace('.',','));
+  const selectIndex=groups.findIndex(a=>a.includes(k));if(k&&selectIndex<0)box.insertAdjacentHTML('afterbegin','<p class="tag neutral">'+esc(names[k])+' não tem faixa direta nesta tabela. Exibindo CNC. Selecione outro produto abaixo.</p>');
+  box.innerHTML='<div class=filters><label>Produto da campanha<br><select id="'+id+'Product"></select></label><label><span id="'+id+'Unit"></span><br><input autocomplete=off inputmode=decimal id="'+id+'Value" style="width:100%" placeholder="Informar se disponível"></label></div><div id="'+id+'Source"></div><div id="'+id+'Extras"></div><div id="'+id+'Result" role=status></div>';
+  fill(id+'Product',rates.map(([l],i)=>[i,l]));
+  const sel=$(id+'Product'),field=$(id+'Value'),res=$(id+'Result');
+  sel.selectedIndex=selectIndex<0?0:selectIndex;
+  const extras={};
+  function evaluate(){
+   const i=+sel.value,count=!favo&&i>=5,raw=field.value.trim(),v=lread(raw,count);
+   saved[i]=raw;
+   if(v==null){res.textContent=raw?'Confira o valor informado.':'Sem detalhamento no BI. Informe somente a parcela confirmada.';return}
+   if(favo&&(i===1||i===2)){
+    const other=saved[3-i];
+    if(other&&lread(other,false)==null){res.textContent='Confira a outra parcela do consignado.';return}
+    if(v+(other?lread(other,false):0)>credit){res.textContent='Novo e portabilidade juntos superam o consignado do BI.';return}
+   }
+   if(!count&&inputs[i]!=null&&v>inputs[i]){res.textContent='A produção elegível supera o valor liberado no BI.';return}
+   const fmt=n=>count?n+' seguros':money(n/100);
+   const title=raw===(''+(inputs[i]/100).toFixed(2)).replace('.',',')&&inputs[i]!=null?'Cenário do BI':'Cenário ajustado';
+   let now,next,gap;
+   if(favo){
+    const floor=favoRates[i][1]*100;
+    now=v>=floor?'Mínimo atingido':'Abaixo do mínimo';
+    next=v>=floor?'Sem faixa superior':fmt(floor);gap=Math.max(0,floor-v);
+   }else{
+    const ex=$('clExtra'),fresh=$('clNew');
+    if(ex||fresh)extras[i]=[ex?.value||'',!!fresh?.checked];
+    const extra=lread(ex?.value.trim()||'0',count);
+    if(extra==null||(!count&&extra>v)){res.textContent='Confira o adicional informado.';return}
+    if(i===6&&extra<6){res.textContent='Requer ao menos 6 vendas Med + Familiar.';return}
+    if(i===2&&v>3999900&&v<4000000){res.textContent='Intervalo não definido na cartilha.';return}
+    const r=leagueCalc(i,v,extra,!!fresh?.checked,true);
+    now=r.label(r.at);next=r.next?r.label(r.at+1)+' · '+fmt(r.next[0]):'Sem faixa superior';gap=r.gap;
+   }
+   res.innerHTML='<h3>'+title+' · referência nov/26</h3>'+line('Faixa atual',now)+line('Próxima faixa',next)+line('Falta para subir',gap?fmt(gap):'—')+'<small>Premiação individual bloqueada. A referência de faixa não confirma elegibilidade ou pagamento.</small>';
+  }
+  function select(){
+   const i=+sel.value,g=groups[i],count=!favo&&i>=5;
+   field.value=saved[i];$(id+'Unit').textContent=count?'Quantidade':'Produção em R$';
+   $(id+'Source').innerHTML=g.map(h=>line(esc(names[h])+' · BI',money(cents(h)/100))).join('')+
+    (g.includes(8)?'<p>O BI agrega o consignado. '+(favo?'Separe novo e portabilidade manualmente.':'Exclua portabilidade e operações não elegíveis antes de comparar.')+'</p>':'')+
+    (favo?g.map(h=>{const a=metrics(s,h);return line('Loja · '+esc(names[h]),money(a.v)+' / '+money(a.m)+' · '+pct(a.a))}).join('')+(i===0?'<small>Meta CNC da loja: '+(!s[1][1][3]?'sem meta':s[1][1][0]>=s[1][1][3]?'atingida':'não atingida')+'</small>':'<small>Meta do grupo não presumida. Confira os produtos acima.</small>'):'<p>'+esc(league[i][2])+'</p>');
+   $(id+'Extras').innerHTML=!favo&&[0,2,6].includes(i)?'<label>'+(i===0?'Super Conta em R$':i===2?'Com seguro em R$':'Vendas Med + Familiar')+' <input id=clExtra inputmode=decimal></label>'+(i===0?'<br><label><input type=checkbox id=clNew style="min-height:16px"> Consultor novo</label>':''):'';
+   if(!favo&&$('clExtra')){$('clExtra').value=extras[i]?.[0]||'';$('clExtra').oninput=evaluate;if($('clNew')){$('clNew').checked=!!extras[i]?.[1];$('clNew').onchange=evaluate}}
+   evaluate()
+  }
+  sel.onchange=select;field.oninput=evaluate;select()
+ }
+ function tab(f){$('cf').hidden=!f;$('cl').hidden=f;$('cfTab').setAttribute('aria-pressed',f);$('clTab').setAttribute('aria-pressed',!f)}
+ $('cfTab').onclick=()=>tab(true);$('clTab').onclick=()=>tab(false);
+ $('restoreBI').onclick=()=>{pane(true);pane(false)};
+ $('restoreBI').onclick();tab(true)
+}
+
+function openShop(i,j=null){
+ current=i;person=j;
+ const s=stores[i],x=j==null?s:s[2][j],r=metrics(x,k),shop=j==null;
+ $('body').innerHTML='<small>'+esc(names[k])+' • '+period+'</small><h2>'+short(x[0])+'</h2>'+
+ (shop?badge(r.b)+' '+(r.m&&r.v>=r.m?'Já bateu':r.b===0?'Deve bater':''):'<p>'+short(s[0])+'</p>')+
+ line('Realizado',money(r.v))+(shop?line('Meta da loja',money(r.m))+line('Falta hoje',money(r.h))+line('Falta projetada',money(r.g)):
+ line('Participação na loja',pct(s[1][k][0]?r.v/s[1][k][0]:null))+line('Meta individual e falta hoje','Meta individual não informada')+line('Comissão estimada','Bloqueada • validação no servidor pendente'))+
+ '<h3>Produtos</h3><div class=scroll tabindex=0><table><tr><th>Produto</th><th>Realizado</th><th>Projetado</th>'+(shop?'<th>Meta</th><th>Falta hoje</th><th>Falta projetada</th>':'')+'<th>Δ mês ant.</th></tr>'+names.map((l,h)=>{const a=metrics(x,h);return '<tr><td>'+esc(l)+'</td><td>'+money(a.v)+'</td><td>'+money(a.p)+'</td>'+(shop?'<td>'+money(a.m)+'</td><td>'+money(a.h)+'</td><td>'+money(a.g)+'</td>':'')+'<td>'+pct(a.d)+'</td></tr>'}).join('')+'</table></div>'+
+ (shop?'<h3>Consultores • '+esc(names[k])+'</h3><p>Realizado · participação · comparação com a média da equipe</p>'+s[2].map((y,h)=>[y,h]).sort(([a],[b])=>b[1][k][0]-a[1][k][0]).map(([y,h])=>{const v=y[1][k][0],avg=r.v/s[2].length;return line('<button class=link data-person="'+h+'">'+esc(y[0])+'</button>',money(v)+' · '+pct(r.v?v/r.v:null)+' · '+money(v-avg)+' / '+pct(avg?(v-avg)/avg:null))}).join(''):'');
+ if(!shop)consultantScenarios(s,x);
+ if(!$('drawer').open)$('drawer').showModal();$('drawer').scrollTop=0;$('back').focus()
+}
+$('drawer').addEventListener('close',()=>{if(!$('drawer').open)$('body').replaceChildren()});
+$('close').onclick=()=>$('drawer').close();
+$('back').onclick=()=>person==null?$('drawer').close():openShop(current);
+$('clear').onclick=reset;$('overview').onclick=()=>mode(false);$('tiers').onclick=()=>mode(true);
+$('settings').onclick=()=>$('cfg').hidden=!$('cfg').hidden;
+$('cfg').onsubmit=e=>{e.preventDefault();if(+ $('low').value>=+$('high').value){$('error').textContent='O limite amarelo deve ser menor que o verde.';return}
+ lo=+$('low').value;hi=+$('high').value;$('error').textContent='';$('cfg').hidden=true;draw()};
+$('uf').onchange=()=>{shops();draw()};
+for(const x of ['store','product','color'])$(x).onchange=draw;
+$('query').oninput=draw;
+document.addEventListener('click',e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const {band,shop,sort,person}=b.dataset;
+ if(band!=null){$('color').value=$('color').value===band?'':band;draw();document.querySelector('[data-band="'+band+'"]').focus({preventScroll:true})}
+ if(shop!=null)openShop(+shop);
+ if(person!=null)openShop(current,+person);
+ if(sort!=null){dir=order===+sort?-dir:sort==='0'?1:-1;order=+sort;draw();document.querySelector('[data-sort="'+sort+'"]').focus()}
+})
+</script></html>
